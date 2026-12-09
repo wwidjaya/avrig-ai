@@ -6091,18 +6091,19 @@
           </div>
         </div>
 
-        <!-- Settings > Infrastructure (Image Registries, Compute Targets, IAM, Email & Vault) -->
+        <!-- Settings > Infrastructure (Control Plane, Image, Compute, Database, IAM, Email, Messaging & Vault) -->
         <div class="mgr-panel" id="set-deployment-panel" hidden>
           <div class="mgr-head" style="display:block;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;">
               <h3 style="margin:0;">Infrastructure</h3>
-              <button type="button" class="btn-primary compact" id="btn-add-deploy-item">+ Add Registry</button>
+              <button type="button" class="btn-primary compact" id="btn-add-deploy-item">+ Add Node</button>
             </div>
-            <p style="margin-top:4px;">Manage image registries, compute clusters, database, IAM, email, messaging, and Vault.</p>
+            <p style="margin-top:4px;">Manage nodes, image registries, compute clusters, database, IAM, email, messaging, and Vault.</p>
           </div>
 
           <div class="ov-tabs" id="deploy-sub-tabs" role="tablist" aria-label="Infrastructure sections" style="margin:0;align-self:flex-start;">
-            <button type="button" class="ov-tab" role="tab" data-deploy-tab="image" aria-selected="true">Image</button>
+            <button type="button" class="ov-tab" role="tab" data-deploy-tab="control_plane" aria-selected="true">Node</button>
+            <button type="button" class="ov-tab" role="tab" data-deploy-tab="image" aria-selected="false">Image</button>
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="cluster" aria-selected="false">Compute</button>
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="database" aria-selected="false">Database</button>
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="iam" aria-selected="false">IAM</button>
@@ -6111,7 +6112,8 @@
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="vault" aria-selected="false">Vault</button>
           </div>
 
-          <div id="deploy-sub-image" class="mgr-list"></div>
+          <div id="deploy-sub-control-plane" class="mgr-list"></div>
+          <div id="deploy-sub-image" class="mgr-list" hidden></div>
           <div id="deploy-sub-cluster" class="mgr-list" hidden></div>
           <div id="deploy-sub-database" class="mgr-list" hidden></div>
           <div id="deploy-sub-iam" class="mgr-list" hidden></div>
@@ -20208,23 +20210,30 @@
       });
 
       // ---- Settings > Menu (Application Menu Tree: Page & Page Tab) ----------
-      var MENU_KEY = "avrig-menus-v1";
+      var MENU_KEY = "avrig-menus-v2";
       var MENU_TYPES = [
         { value: "page", label: "Page (Top-level route)" },
         { value: "tab", label: "Page Tab (Sub-tab within page)" },
       ];
       var DEFAULT_MENUS = [
         {
-          id: "m-overview", code: "overview", name: "Overview", type: "page", desc: "Primary project workspace with Kanban board, live monitoring, and analytics.",
+          id: "m-overview", code: "overview", name: "Overview", type: "page", desc: "Primary workspace with Board & Gantt, workstreams, records, live activity, and cost analytics.",
           children: [
-            { id: "m-ov-board", code: "overview:board", name: "Board", type: "tab", desc: "Trello-style lifecycle stages and activities board.", children: [] },
-            { id: "m-ov-ws", code: "overview:workstream", name: "Workstream", type: "tab", desc: "Workstream instances and triggering Artifact or Record references.", children: [] },
-            { id: "m-ov-ongoing", code: "overview:ongoing", name: "Activity", type: "tab", desc: "Live per-agent activity monitoring with working and waiting durations.", children: [] },
-            { id: "m-ov-analytics", code: "overview:analytics", name: "Analytics", type: "tab", desc: "Lifecycle counts, token usage KPIs, contribution heatmap, and SLA analysis.", children: [] },
+            { id: "m-ov-board", code: "overview:board", name: "Board", type: "tab", desc: "Stages & Activities Kanban board and synced Gantt Chart with Late filter.", children: [] },
+            { id: "m-ov-ws", code: "overview:workstream", name: "Workstream", type: "tab", desc: "Paginated workstream instances and triggering Artifact or Record references.", children: [] },
+            { id: "m-ov-rec", code: "overview:record", name: "Record", type: "tab", desc: "Transaction records attached to the active workstream instance.", children: [] },
+            { id: "m-ov-ongoing", code: "overview:ongoing", name: "Activity", type: "tab", desc: "Paginated live per-job activity monitoring with working and waiting durations.", children: [] },
+            { id: "m-ov-analytics", code: "overview:analytics", name: "Analytics", type: "tab", desc: "Token, cache, and USD cost breakdown by stage/job plus human decision SLA telemetry.", children: [] },
           ],
         },
-        { id: "m-chat", code: "chat", name: "Chat", type: "page", desc: "Direct employee clarification and project Q&A threads.", children: [] },
-        { id: "m-office", code: "office", name: "Office", type: "page", desc: "DeskRPG 3D multi-floor office diorama and live office chat.", children: [] },
+        { id: "m-chat", code: "chat", name: "Chat", type: "page", desc: "Searchable omnichannel human-AI threads (Web, Telegram, WhatsApp, Slack).", children: [] },
+        {
+          id: "m-office", code: "office", name: "Office", type: "page", desc: "3D Virtual Office and auto-refreshing server infrastructure telemetry.",
+          children: [
+            { id: "m-off-virtual", code: "office:virtual", name: "Virtual", type: "tab", desc: "DeskRPG 3D virtual office floor with live AI position presence.", children: [] },
+            { id: "m-off-infra", code: "office:infrastructure", name: "Infrastructure", type: "tab", desc: "Auto-refreshing compute telemetry and root-cause error correlation chart.", children: [] },
+          ],
+        },
         {
           id: "m-repo", code: "repository", name: "Repository", type: "page", desc: "Source repositories, folder explorer, release tags, branches, and issues.",
           children: [
@@ -20234,19 +20243,83 @@
           ],
         },
         {
-          id: "m-knowledge", code: "knowledge", name: "Knowledge", type: "page", desc: "Accumulated project and platform knowledge repository.",
+          id: "m-knowledge", code: "knowledge", name: "Knowledge", type: "page", desc: "Searchable workspace and platform knowledge repository with epistemic status.",
           children: [
-            { id: "m-kn-project", code: "knowledge:project", name: "Project", type: "tab", desc: "Project-scoped accumulated knowledge by stage.", children: [] },
-            { id: "m-kn-platform", code: "knowledge:platform", name: "Platform", type: "tab", desc: "Platform-wide knowledge classified by Knowledge Tree (Architect & Founder).", children: [] },
+            { id: "m-kn-ws", code: "knowledge:workspace", name: "Workspace", type: "tab", desc: "Workspace knowledge organized by classification tree with inline search.", children: [] },
+            { id: "m-kn-platform", code: "knowledge:platform", name: "Platform", type: "tab", desc: "Platform-wide knowledge classified by Knowledge Tree.", children: [] },
           ],
         },
-        { id: "m-document", code: "artifact", name: "Artifact", type: "page", desc: "All output artifacts produced across lifecycle stages with native previewer.", children: [] },
+        { id: "m-document", code: "artifact", name: "Artifact", type: "page", desc: "Searchable output artifacts by stage with interactive Crow's Foot ERD diagramming tool.", children: [] },
         {
-          id: "m-settings", code: "settings", name: "Settings", type: "page", desc: "Platform governance, RBAC, AI providers, domains, and deployment setup.",
+          id: "m-profile", code: "profile", name: "Profile", type: "page", desc: "Personal account settings, language preference, SSO, and messaging connections.",
           children: [
-            { id: "m-set-menu", code: "settings:menu", name: "Menu", type: "tab", desc: "Application menu tree configuration.", children: [] },
-            { id: "m-set-role", code: "settings:role", name: "Role", type: "tab", desc: "Role definitions and menu access matrix.", children: [] },
-            { id: "m-set-deploy", code: "settings:deployment", name: "Deployment", type: "tab", desc: "Golden/proxy image registries and Docker/Kubernetes clusters.", children: [] },
+            { id: "m-prof-account", code: "profile:account", name: "Account", type: "tab", desc: "Display name, profile photo cropper, email, and phone number.", children: [] },
+            { id: "m-prof-lang", code: "profile:language", name: "Language", type: "tab", desc: "Workspace interface language (EN/ID) and AI reply language preference.", children: [] },
+            { id: "m-prof-sso", code: "profile:sso", name: "SSO", type: "tab", desc: "Google and Apple ID single sign-on connections.", children: [] },
+            { id: "m-prof-msg", code: "profile:messaging", name: "Messaging", type: "tab", desc: "Personal Telegram, WhatsApp, Slack, Discord, and Teams connections.", children: [] },
+          ],
+        },
+        {
+          id: "m-settings", code: "settings", name: "Settings", type: "page", desc: "Platform governance, Automation, Organization, RBAC, and Business configuration.",
+          children: [
+            {
+              id: "m-set-auto", code: "settings:automation", name: "Automation", type: "tab", desc: "AI providers, models, tools, skills, and infrastructure.",
+              children: [
+                { id: "m-set-provider", code: "settings:provider", name: "Provider", type: "tab", desc: "HTTP API and TUI/CLI model providers.", children: [] },
+                { id: "m-set-model", code: "settings:model", name: "Model", type: "tab", desc: "Model routing, capabilities, token optimization, default model, and cost estimator.", children: [] },
+                { id: "m-set-tools", code: "settings:tools", name: "Tool", type: "tab", desc: "Built-in and MCP tools with guardrail permissions.", children: [] },
+                { id: "m-set-skills", code: "settings:skills", name: "Skill", type: "tab", desc: "Multi-category reusable agent skills.", children: [] },
+                {
+                  id: "m-set-deploy", code: "settings:infrastructure", name: "Infrastructure", type: "tab", desc: "Nodes, registries, compute, database, IAM, email, messaging senders, and Vault.",
+                  children: [
+                    { id: "m-set-inf-node", code: "settings:infra:node", name: "Node", type: "tab", desc: "Control-plane node registration and odd-quorum health.", children: [] },
+                    { id: "m-set-inf-img", code: "settings:infra:image", name: "Image", type: "tab", desc: "Golden and proxy container image registries.", children: [] },
+                    { id: "m-set-inf-cls", code: "settings:infra:compute", name: "Compute", type: "tab", desc: "Docker, Kubernetes, and Kiri compute targets.", children: [] },
+                    { id: "m-set-inf-db", code: "settings:infra:database", name: "Database", type: "tab", desc: "Platform PostgreSQL database connection and pooling.", children: [] },
+                    { id: "m-set-inf-iam", code: "settings:infra:iam", name: "IAM", type: "tab", desc: "Rauthy OIDC identity provider configuration.", children: [] },
+                    { id: "m-set-inf-email", code: "settings:infra:email", name: "Email", type: "tab", desc: "Outbound SMTP / email relay settings.", children: [] },
+                    { id: "m-set-inf-msg", code: "settings:infra:messaging", name: "Messaging", type: "tab", desc: "Platform messaging sender accounts (Telegram, WhatsApp, Slack, Discord).", children: [] },
+                    { id: "m-set-inf-vault", code: "settings:infra:vault", name: "Vault", type: "tab", desc: "HashiCorp Vault secrets and PKI certificate authority.", children: [] },
+                  ],
+                },
+              ],
+            },
+            {
+              id: "m-set-org-grp", code: "settings:organization", name: "Organization", type: "tab", desc: "Office layout, jobs, positions, and employees.",
+              children: [
+                { id: "m-set-org", code: "settings:org", name: "Office & Unit", type: "tab", desc: "Office floors and organizational unit hierarchy.", children: [] },
+                { id: "m-set-job", code: "settings:job", name: "Job", type: "tab", desc: "Platform job catalogue and assigned models.", children: [] },
+                {
+                  id: "m-set-pos", code: "settings:position", name: "Position", type: "tab", desc: "Global AI instructions, levels, and position definitions.",
+                  children: [
+                    { id: "m-set-pos-inst", code: "settings:position:instruction", name: "Instruction", type: "tab", desc: "Global instructions for all AI positions with Polish and Summarize.", children: [] },
+                    { id: "m-set-pos-lvl", code: "settings:position:level", name: "Level", type: "tab", desc: "Organization seniority and authority levels.", children: [] },
+                    { id: "m-set-pos-def", code: "settings:position:position", name: "Position", type: "tab", desc: "Human and AI position definitions (including Senior Analyst).", children: [] },
+                  ],
+                },
+                { id: "m-set-emp", code: "settings:employee", name: "Employee", type: "tab", desc: "Human and AI employee assignments.", children: [] },
+              ],
+            },
+            {
+              id: "m-set-rbac", code: "settings:rbac", name: "RBAC", type: "tab", desc: "Menu tree, role access matrix, and user accounts.",
+              children: [
+                { id: "m-set-menu", code: "settings:menu", name: "Menu", type: "tab", desc: "Application menu tree configuration.", children: [] },
+                { id: "m-set-role", code: "settings:role", name: "Role", type: "tab", desc: "Role definitions (including Platform Administrator) and menu access matrix.", children: [] },
+                { id: "m-set-user", code: "settings:user", name: "User", type: "tab", desc: "IAM user sync, employee mapping, and inherited roles.", children: [] },
+              ],
+            },
+            {
+              id: "m-set-biz", code: "settings:business", name: "Business", type: "tab", desc: "Domains, repositories, knowledge, artifacts, references, records, and workflows.",
+              children: [
+                { id: "m-set-domain", code: "settings:domain", name: "Domain", type: "tab", desc: "Domain and sub-domain tree with Single-Stream or Repetitive process mode.", children: [] },
+                { id: "m-set-repo", code: "settings:repo", name: "Repository", type: "tab", desc: "Per-domain Git repositories and shared folders.", children: [] },
+                { id: "m-set-kn", code: "settings:knowledge", name: "Knowledge", type: "tab", desc: "Knowledge classification tree definitions.", children: [] },
+                { id: "m-set-art", code: "settings:artifact", name: "Artifact", type: "tab", desc: "Stage output artifact specifications and outlines.", children: [] },
+                { id: "m-set-ref", code: "settings:reference", name: "Reference", type: "tab", desc: "Common reference catalogs (Code-Value, List, Enum).", children: [] },
+                { id: "m-set-rec", code: "settings:record", name: "Record", type: "tab", desc: "Header and detail transaction record schemas.", children: [] },
+                { id: "m-set-wf", code: "settings:workflow", name: "Workflow", type: "tab", desc: "Lifecycle stages, Planning + Senior Analyst AI review, and human approval SLAs.", children: [] },
+              ],
+            },
           ],
         },
       ];
@@ -20488,6 +20561,41 @@
       // ---- Settings > Deployment (Image Registries & Docker/K8s Clusters) ----
       var DEPLOY_KEY = "avrig-deployment-v1";
       var DEFAULT_DEPLOY = {
+        controlPlaneHosts: [
+          {
+            id: "cp-1",
+            hostname: "node-01.avrig.ai",
+            ip: "10.24.0.11",
+            role: "leader",
+            zone: "ap-southeast-1a",
+            port: "6443",
+            tlsCertRef: "pki/issue/avrig-cp",
+            sshAuth: "avrig · Vault SSH CA",
+            voting: true,
+          },
+          {
+            id: "cp-2",
+            hostname: "node-02.avrig.ai",
+            ip: "10.24.0.12",
+            role: "follower",
+            zone: "ap-southeast-1b",
+            port: "6443",
+            tlsCertRef: "pki/issue/avrig-cp",
+            sshAuth: "avrig · Vault SSH CA",
+            voting: true,
+          },
+          {
+            id: "cp-3",
+            hostname: "node-03.avrig.ai",
+            ip: "10.24.0.13",
+            role: "follower",
+            zone: "ap-southeast-1c",
+            port: "6443",
+            tlsCertRef: "pki/issue/avrig-cp",
+            sshAuth: "avrig · Vault SSH CA",
+            voting: true,
+          },
+        ],
         images: [
           {
             id: "img-golden",
@@ -20683,6 +20791,7 @@
               if (!parsed.email) parsed.email = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.email));
               if (!parsed.vault) parsed.vault = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.vault));
               if (!parsed.database) parsed.database = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.database));
+              if (!Array.isArray(parsed.controlPlaneHosts)) parsed.controlPlaneHosts = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.controlPlaneHosts));
               if (!Array.isArray(parsed.messagingSenders)) parsed.messagingSenders = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.messagingSenders));
               return parsed;
             }
@@ -20696,7 +20805,170 @@
       }
       saveDeploy();
 
-      var deploySubTab = "image";
+      var deploySubTab = "control_plane";
+
+      var CP_ROLES = [
+        { value: "leader", label: "Leader", accent: "var(--gate)" },
+        { value: "follower", label: "Follower", accent: "var(--primary)" },
+        { value: "standby", label: "Standby (Non-Voting)", accent: "var(--muted-fg)" },
+      ];
+
+      function renderDeployControlPlane() {
+        var host = document.getElementById("deploy-sub-control-plane");
+        if (!host) return;
+        if (!Array.isArray(appDeploy.controlPlaneHosts)) {
+          appDeploy.controlPlaneHosts = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.controlPlaneHosts));
+        }
+        host.innerHTML = "";
+
+        var total = appDeploy.controlPlaneHosts.length;
+        var votingCount = appDeploy.controlPlaneHosts.filter(function (h) { return h.voting !== false && h.role !== "standby"; }).length;
+        var isOdd = votingCount % 2 === 1;
+        var faultTol = votingCount >= 3 ? Math.floor((votingCount - 1) / 2) : 0;
+
+        var banner = document.createElement("div");
+        banner.id = "cp-quorum-banner";
+        var bannerBg, bannerBorder, bannerTitle, bannerSub, pillCls, pillTxt;
+        if (votingCount >= 3 && isOdd) {
+          bannerBg = "color-mix(in oklab, var(--gate) 10%, var(--card))";
+          bannerBorder = "color-mix(in oklab, var(--gate) 38%, var(--border))";
+          pillCls = "mgr-pill gate";
+          pillTxt = "Odd Quorum · " + votingCount + " Voting Nodes";
+          bannerTitle = "High-availability quorum healthy (tolerates " + faultTol + " node " + (faultTol === 1 ? "failure" : "failures") + ")";
+          bannerSub = "An odd number of nodes (3, 5, or 7) ensures deterministic leader election and prevents split-brain.";
+        } else if (votingCount === 1) {
+          bannerBg = "color-mix(in oklab, var(--primary) 8%, var(--card))";
+          bannerBorder = "color-mix(in oklab, var(--primary) 32%, var(--border))";
+          pillCls = "mgr-pill iam";
+          pillTxt = "Single Node · 1 Voting Node";
+          bannerTitle = "Single node registered (dev / non-HA)";
+          bannerSub = "Odd count is valid for development. Register 3 or 5 voting nodes for production high availability.";
+        } else {
+          bannerBg = "color-mix(in oklab, #f59e0b 12%, var(--card))";
+          bannerBorder = "color-mix(in oklab, #f59e0b 45%, var(--border))";
+          pillCls = "mgr-pill";
+          pillTxt = (votingCount === 0 ? "No Quorum" : "Even Count · " + votingCount + " Voting Nodes");
+          bannerTitle = votingCount === 0
+            ? "No voting nodes registered"
+            : "Even number of voting nodes (" + votingCount + "): odd number is strongly encouraged";
+          bannerSub = "Add or remove a voting node so the total is odd (1, 3, or 5) to maintain Raft consensus and avoid split-brain.";
+        }
+        banner.style.cssText = "padding:11px 14px;border-radius:10px;border:1px solid " + bannerBorder + ";background:" + bannerBg + ";display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;";
+        banner.innerHTML =
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-size:12.5px;font-weight:600;color:var(--fg);">' + esc(bannerTitle) + "</div>" +
+            '<div style="font-size:11.5px;color:var(--muted-fg);margin-top:2px;">' + esc(bannerSub) + "</div>" +
+          "</div>" +
+          '<span class="' + pillCls + '" style="flex-shrink:0;">' + esc(pillTxt) + "</span>";
+        host.appendChild(banner);
+
+        if (!total) {
+          var empty = document.createElement("p");
+          empty.style.cssText = "margin:4px 0 0;font-size:13px;color:var(--muted-fg);";
+          empty.innerHTML = 'No nodes registered yet. Click <strong>+ Add Node</strong> to register your first node (1, 3, or 5 recommended).';
+          host.appendChild(empty);
+          return;
+        }
+
+        appDeploy.controlPlaneHosts.forEach(function (node, idx) {
+          var pKey = "dep-cp:" + node.id;
+          var isExp = expandedMgrPanels[pKey] !== undefined ? !!expandedMgrPanels[pKey] : idx === 0;
+          var roleMeta = CP_ROLES.filter(function (r) { return r.value === node.role; })[0] || CP_ROLES[1];
+          var card = document.createElement("div");
+          card.className = "mgr-card is-collapsible" + (isExp ? " is-expanded" : "");
+          card.dataset.cpHostId = node.id;
+          card.style.borderLeft = "3px solid " + roleMeta.accent;
+          card.innerHTML =
+            '<div class="mgr-card-head" data-cp-toggle>' +
+              '<div class="mgr-card-title">' +
+                '<span class="mgr-chev" aria-hidden="true">&#9656;</span>' +
+                '<span class="mgr-pill ' + (node.role === "leader" ? "gate" : (node.role === "follower" ? "iam" : "")) + '">' + esc(roleMeta.label) + "</span>" +
+                '<strong>' + esc(node.hostname || "cp-node") + "</strong>" +
+                '<span class="mgr-pill" style="font-family:ui-monospace,monospace;">' + esc(node.ip || "0.0.0.0") + ":" + esc(node.port || "6443") + "</span>" +
+              "</div>" +
+              '<div style="display:inline-flex;align-items:center;gap:6px;">' +
+                '<button type="button" class="btn-line" data-cp-check style="height:28px;padding:0 10px;font-size:11.5px;">Check Health</button>' +
+                '<button type="button" class="set-del" data-cp-del title="Remove node" aria-label="Remove ' + esc(node.hostname || "node") + '">' + TRASH_SVG + "</button>" +
+              "</div>" +
+            "</div>" +
+            '<div class="mgr-card-body"' + (isExp ? "" : " hidden") + ">" +
+              '<div class="mgr-grid">' +
+                '<div class="mgr-field"><label>Hostname / FQDN</label><input type="text" data-cp="hostname" value="' + esc(node.hostname || "") + '" placeholder="node-01.avrig.ai" style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
+                '<div class="mgr-field"><label>IP Address</label><input type="text" data-cp="ip" value="' + esc(node.ip || "") + '" placeholder="10.24.0.11" style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
+                '<div class="mgr-field"><label>Node Role</label><div data-cp-role-host></div></div>' +
+                '<div class="mgr-field"><label>Region / Availability Zone</label><input type="text" data-cp="zone" value="' + esc(node.zone || "") + '" placeholder="ap-southeast-1a"></div>' +
+                '<div class="mgr-field"><label>Control API Port</label><input type="text" data-cp="port" value="' + esc(node.port || "6443") + '" placeholder="6443" style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
+                '<div class="mgr-field"><label>Vault TLS Cert Ref</label><input type="text" data-cp="tlsCertRef" value="' + esc(node.tlsCertRef || "") + '" placeholder="pki/issue/avrig-cp" style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
+                '<div class="mgr-field" style="grid-column:1 / -1;"><label>SSH Access / Provisioning Identity</label><input type="text" data-cp="sshAuth" value="' + esc(node.sshAuth || "") + '" placeholder="avrig · Vault SSH CA"></div>' +
+              "</div>" +
+              '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:12.5px;color:var(--muted-fg);">' +
+                '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" data-cp-voting' + (node.voting !== false && node.role !== "standby" ? " checked" : "") + '><span>Voting member (participates in Raft quorum)</span></label>' +
+              "</div>" +
+              '<p data-cp-status role="status" aria-live="polite" style="margin:4px 0 0;font-size:12px;color:var(--muted-fg);"></p>' +
+            "</div>";
+
+          card.querySelector("[data-cp-toggle]").addEventListener("click", function (ev) {
+            if (ev.target.closest("button")) return;
+            var body = card.querySelector(".mgr-card-body");
+            var nextOpen = body.hidden;
+            body.hidden = !nextOpen;
+            card.classList.toggle("is-expanded", nextOpen);
+            expandedMgrPanels[pKey] = nextOpen;
+          });
+          var roleHost = card.querySelector("[data-cp-role-host]");
+          if (roleHost && typeof createShadcnSelect === "function") {
+            roleHost.appendChild(createShadcnSelect({
+              value: node.role || "follower",
+              options: CP_ROLES.map(function (r) { return { value: r.value, label: r.label }; }),
+              onChange: function (v) {
+                node.role = v;
+                if (v === "standby") node.voting = false;
+                else node.voting = true;
+                saveDeploy();
+                renderDeployControlPlane();
+              },
+            }));
+          }
+          [].forEach.call(card.querySelectorAll("[data-cp]"), function (inp) {
+            inp.addEventListener("input", function (e) {
+              var k = inp.dataset.cp;
+              node[k] = e.target.value;
+              if (k === "hostname") {
+                var strong = card.querySelector(".mgr-card-title strong");
+                if (strong) strong.textContent = node.hostname || "cp-node";
+              }
+              saveDeploy();
+            });
+          });
+          card.querySelector("[data-cp-voting]").addEventListener("change", function (e) {
+            node.voting = e.target.checked;
+            saveDeploy();
+            renderDeployControlPlane();
+          });
+          card.querySelector("[data-cp-check]").addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            var btn = ev.currentTarget;
+            var body = card.querySelector(".mgr-card-body");
+            if (body && body.hidden) { body.hidden = false; card.classList.add("is-expanded"); expandedMgrPanels[pKey] = true; }
+            var st = card.querySelector("[data-cp-status]");
+            btn.disabled = true;
+            btn.textContent = "Checking...";
+            if (st) { st.style.color = "var(--muted-fg)"; st.textContent = "Probing " + (node.hostname || node.ip) + ":" + (node.port || "6443") + "..."; }
+            setTimeout(function () {
+              btn.disabled = false;
+              btn.textContent = "Check Health";
+              if (st) { st.style.color = "var(--gate)"; st.textContent = "Healthy · Raft term 42 · RTT 3.2 ms · Vault TLS cert valid"; }
+            }, 280);
+          });
+          card.querySelector("[data-cp-del]").addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            appDeploy.controlPlaneHosts.splice(idx, 1);
+            saveDeploy();
+            renderDeployControlPlane();
+          });
+          host.appendChild(card);
+        });
+      }
 
       function renderDeployImages() {
         var host = document.getElementById("deploy-sub-image");
@@ -21457,6 +21729,7 @@
       }
 
       function renderDeployMgr() {
+        var cpPane = document.getElementById("deploy-sub-control-plane");
         var imgPane = document.getElementById("deploy-sub-image");
         var clsPane = document.getElementById("deploy-sub-cluster");
         var dbPane = document.getElementById("deploy-sub-database");
@@ -21465,6 +21738,7 @@
         var msgPane = document.getElementById("deploy-sub-messaging");
         var vtPane = document.getElementById("deploy-sub-vault");
         var addBtn = document.getElementById("btn-add-deploy-item");
+        if (cpPane) cpPane.hidden = deploySubTab !== "control_plane";
         if (imgPane) imgPane.hidden = deploySubTab !== "image";
         if (clsPane) clsPane.hidden = deploySubTab !== "cluster";
         if (dbPane) dbPane.hidden = deploySubTab !== "database";
@@ -21472,19 +21746,22 @@
         if (emPane) emPane.hidden = deploySubTab !== "email";
         if (msgPane) msgPane.hidden = deploySubTab !== "messaging";
         if (vtPane) vtPane.hidden = deploySubTab !== "vault";
-        var showAdd = deploySubTab === "image" || deploySubTab === "cluster" || deploySubTab === "messaging";
+        var showAdd = deploySubTab === "control_plane" || deploySubTab === "image" || deploySubTab === "cluster" || deploySubTab === "messaging";
         if (addBtn) {
           addBtn.hidden = false;
           addBtn.style.visibility = showAdd ? "visible" : "hidden";
           addBtn.style.pointerEvents = showAdd ? "" : "none";
           addBtn.setAttribute("aria-hidden", String(!showAdd));
           addBtn.tabIndex = showAdd ? 0 : -1;
-          addBtn.textContent = deploySubTab === "image" ? "+ Add Registry" : (deploySubTab === "cluster" ? "+ Add Compute" : "+ Add Sender");
+          addBtn.textContent = deploySubTab === "control_plane"
+            ? "+ Add Node"
+            : (deploySubTab === "image" ? "+ Add Registry" : (deploySubTab === "cluster" ? "+ Add Compute" : "+ Add Sender"));
         }
         [].forEach.call(document.querySelectorAll("#deploy-sub-tabs [data-deploy-tab]"), function (b) {
           b.setAttribute("aria-selected", String(b.dataset.deployTab === deploySubTab));
         });
-        if (deploySubTab === "image") renderDeployImages();
+        if (deploySubTab === "control_plane") renderDeployControlPlane();
+        else if (deploySubTab === "image") renderDeployImages();
         else if (deploySubTab === "cluster") renderDeployClusters();
         else if (deploySubTab === "database") renderDeployDatabase();
         else if (deploySubTab === "iam") renderDeployIam();
@@ -21500,7 +21777,24 @@
         renderDeployMgr();
       });
       document.getElementById("btn-add-deploy-item").addEventListener("click", function () {
-        if (deploySubTab === "image") {
+        if (deploySubTab === "control_plane") {
+          if (!Array.isArray(appDeploy.controlPlaneHosts)) appDeploy.controlPlaneHosts = [];
+          var num = appDeploy.controlPlaneHosts.length + 1;
+          var pad = String(num).padStart(2, "0");
+          var newCpId = "cp-" + Date.now();
+          appDeploy.controlPlaneHosts.push({
+            id: newCpId,
+            hostname: "node-" + pad + ".avrig.ai",
+            ip: "10.24.0." + (10 + num),
+            role: num === 1 ? "leader" : "follower",
+            zone: "ap-southeast-1" + String.fromCharCode(97 + ((num - 1) % 3)),
+            port: "6443",
+            tlsCertRef: "pki/issue/avrig-cp",
+            sshAuth: "avrig · Vault SSH CA",
+            voting: true,
+          });
+          expandedMgrPanels["dep-cp:" + newCpId] = true;
+        } else if (deploySubTab === "image") {
           var n = appDeploy.images.length + 1;
           var newImgId = "img-" + Date.now();
           appDeploy.images.push({

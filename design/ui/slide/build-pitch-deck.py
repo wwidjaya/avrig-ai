@@ -415,7 +415,7 @@ def build_deck():
             ("Planning + AI Reviewer + SLA:", "Planning activities support automated peer review by another AI position (Senior Analyst) plus configurable human approval SLAs."),
             ("HTTP API & TUI/CLI Providers:", "Configure cloud APIs and CLI agents (Claude Code, Codex, Gemini CLI, OpenCode, Antigravity) with per-model cost estimators and token optimization."),
             ("Global AI Instructions:", "Maintain organization-wide AI position instructions with one-click Polish, Summarize, Undo, and Reset controls."),
-            ("Full Infrastructure Suite:", "Manage Image, Compute (Docker, K8s, Kiri), PostgreSQL Database, IAM, Email, Messaging Senders (Telegram/WA/Slack), and Vault PKI."),
+            ("Full Infrastructure Suite:", "Manage Nodes (odd-quorum HA), Image, Compute (Docker, K8s, Kiri), PostgreSQL Database, IAM, Email, Messaging Senders, and Vault PKI."),
         ],
         size=12.0,
         color=MUTED,
@@ -554,7 +554,7 @@ def build_deck():
         ("Client & Omnichannel", "TypeScript Web Console, Tauri Desktop, Mobile, Bevy PET & Telegram/WhatsApp/Slack Gateways", BLUE),
         ("Core Rust Runtime", "avrig-harness, avrig-sdlc, Axum HTTP/WebSocket API, Guardrail Engine & HTTP/CLI Model Router", PURPLE),
         ("Identity & Security", "Rauthy OIDC/IAM, Google & Apple ID SSO, Platform Admin RBAC, Vault PKI & Messaging Senders", EMERALD),
-        ("Compute & Data Infra", "Docker, Kubernetes & Kiri Compute, PostgreSQL 16 EDM, Garage S3 & Token/Cost Telemetry", AMBER),
+        ("Compute & Data Infra", "Odd-Quorum Nodes, Docker/K8s/Kiri Compute, PostgreSQL 16 EDM, Garage S3 & Token/Cost Telemetry", AMBER),
     ]
     for i, (layer, desc, accent) in enumerate(layers):
         y = 2.52 + i * 1.02
