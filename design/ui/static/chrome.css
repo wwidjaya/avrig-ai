@@ -1,0 +1,384 @@
+/* Shared chrome for every avrig surface: tokens, base type, header, toggles,
+   buttons. Page layout stays in each page. */
+
+:root {
+  --bg: hsl(210 14% 98%);
+  --fg: hsl(210 16% 9%);
+  --card: hsl(0 0% 100%);
+  --muted-fg: hsl(210 8% 42%);
+  --border: hsl(210 12% 89%);
+  --border-soft: hsl(210 12% 89% / 0.7);
+  --primary: #0b5cff;
+  --primary-fg: #ffffff;
+  --secondary: hsl(210 13% 94%);
+  --accent: hsl(210 13% 94%);
+  --ring: hsl(168 48% 30%);
+  --gate: #1c7a63;
+  --gate-fg: #ffffff;
+  --gate-soft: rgb(28 122 99 / 10%);
+  --gate-line: rgb(28 122 99 / 30%);
+  --danger: #b42318;
+  --danger-soft: rgb(180 35 24 / 8%);
+  --danger-line: rgb(180 35 24 / 28%);
+  --shadow: 0 1px 2px rgb(16 20 24 / 4%), 0 24px 48px -24px rgb(16 20 24 / 16%);
+  --tint: hsl(0 0% 100% / 0.6);
+  /* The quiet ground of the contribution calendar and of an unfilled beat in
+     the ownership lane. One neutral, so absence reads as absence. */
+  --track: hsl(210 12% 92%);
+}
+
+[data-theme="dark"] {
+  --bg: hsl(210 14% 7%);
+  --fg: hsl(210 10% 96%);
+  --card: hsl(210 12% 9%);
+  --muted-fg: hsl(210 7% 62%);
+  --border: hsl(210 9% 19%);
+  --border-soft: hsl(210 9% 19% / 0.75);
+  --primary: #6f9dff;
+  --primary-fg: #08101f;
+  --secondary: hsl(210 10% 14%);
+  --accent: hsl(210 10% 16%);
+  --ring: hsl(168 52% 58%);
+  --gate: #4fbfa1;
+  --gate-fg: #08101f;
+  --gate-soft: rgb(79 191 161 / 14%);
+  --gate-line: rgb(79 191 161 / 32%);
+  --danger: #f2776b;
+  --danger-soft: rgb(242 119 107 / 12%);
+  --danger-line: rgb(242 119 107 / 34%);
+  --shadow: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 32px 64px -32px rgb(0 0 0 / 60%);
+  --tint: hsl(210 12% 9% / 0.6);
+  --track: hsl(210 9% 17%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3 { letter-spacing: -0.02em; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+::selection { background: var(--gate-soft); }
+img { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+.wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 24px; }
+@media (min-width: 1024px) { .wrap { padding-inline: 32px; } }
+
+.skip {
+  position: absolute; left: 16px; top: -60px; z-index: 60;
+  padding: 10px 16px; border-radius: 10px; background: var(--primary); color: var(--primary-fg);
+  text-decoration: none; font-size: 14px;
+}
+.skip:focus { top: 16px; }
+
+/* Header */
+.site-head {
+  position: sticky; top: 0; z-index: 40;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+}
+.head-inner { display: flex; align-items: center; gap: 24px; height: 64px; }
+.brand-wrap { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand b { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+.brand .suffix { color: var(--muted-fg); }
+.brand .brand-mark { display: block; flex: 0 0 auto; }
+
+.top-nav { display: none; align-items: center; gap: 4px; }
+@media (min-width: 768px) { .top-nav { display: flex; } }
+.navlink {
+  padding: 6px 12px; border: 0; border-radius: 8px; background: transparent;
+  font-size: 14px; color: var(--muted-fg); cursor: pointer; transition: background-color 150ms, color 150ms;
+}
+.navlink:hover { background: var(--accent); color: var(--fg); }
+
+.head-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* One button per control. The theme button shows the mode in force and moves
+   to the next one on click; the language button swaps EN and ID. Both change
+   their own content in place, so the header never grows a second row. */
+.tg {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 32px; padding: 0 11px 0 10px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: transparent; color: var(--fg);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
+}
+.tg:hover { background: var(--accent); }
+.tg:active { background: var(--secondary); }
+.tg svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--muted-fg); }
+.tg:hover svg { color: var(--fg); }
+.tg .tg-icon { display: inline-flex; }
+/* A fixed slot for the word, so "Light" and "System" occupy the same box and
+   the header does not shift when the choice changes. */
+.tg .tg-label { display: inline-block; text-align: left; width: 46px; }
+/* Theme: a mark only. The sun, monitor and moon are distinct at a glance, and
+   the word is in the label a screen reader reads, so no space is spent on it. */
+.tg.icon { width: 32px; padding: 0; justify-content: center; }
+/* Language: a globe and the code in force. EN and ID are the same length, so
+   the button measures the same in both and the header never shifts. */
+.tg.text { padding: 0 12px; }
+.tg.text .tg-label { width: 20px; text-align: center; }
+
+.version {
+  display: none; align-items: center; height: 24px; padding: 0 8px;
+  border: 1px solid var(--border); border-radius: 6px;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 12px; color: var(--muted-fg);
+}
+@media (min-width: 560px) { .version { display: inline-flex; } }
+
+/* Buttons */
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 20px; border: 0; border-radius: 12px;
+  background: var(--primary); color: var(--primary-fg);
+  font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 150ms;
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-primary svg { width: 16px; height: 16px; }
+/* The approval action keeps the green, because it is the one act the product
+   exists to make a person perform. Every other filled button is the primary,
+   and the primary is electric blue. */
+.btn-gate {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 20px; border: 0; border-radius: 12px;
+  background: var(--gate); color: var(--gate-fg);
+  font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 150ms;
+}
+.btn-gate:hover { opacity: 0.9; }
+.btn-gate:disabled { cursor: not-allowed; opacity: 0.5; }
+.btn-gate svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .btn-gate { transition: none; } }
+/* The one filled button. It was near-black until blue took over the default:
+   blue now marks every ordinary action, so a page no longer carries a second
+   loud colour beside it. Approval keeps the gate green, and destruction keeps
+   the red. A compact size drops it to 36px for a toolbar. */
+.btn-primary.compact { height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; }
+.btn-quiet {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 44px; padding: 0 12px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--fg); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: background-color 150ms;
+}
+.btn-quiet:hover { background: var(--accent); }
+
+.btn-sm {
+  display: none; height: 36px; align-items: center; padding: 0 14px; margin-left: 6px;
+  border: 0; border-radius: 8px; background: var(--primary); color: var(--primary-fg);
+  font-size: 13px; font-weight: 500; cursor: pointer; transition: opacity 150ms;
+}
+.btn-sm:hover { opacity: 0.9; }
+@media (min-width: 640px) { .btn-sm { display: inline-flex; } }
+
+/* Secondary action used by console and login: bordered, no fill. */
+.btn-line {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 36px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px;
+  background: transparent; color: var(--fg); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: background-color 150ms;
+}
+.btn-line:hover { background: var(--accent); }
+.btn-line:disabled, .btn-primary:disabled, .btn-gate:disabled { cursor: not-allowed; opacity: 0.5; }
+/* A label is one phrase, so it never breaks between its words. Narrow screens
+   stack the pair instead of squeezing the text. */
+.btn-line, .btn-primary, .btn-gate { white-space: nowrap; }
+.btn-line svg, .btn-sm svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+/* The same button classes are used on anchors, which are navigation. */
+a.btn-primary, a.btn-quiet, a.btn-sm, a.btn-line { text-decoration: none; }
+
+/* Shared fine vertical scrollbars: hidden in static state, smoothly animated fade-in/out on scroll or right-edge hover */
+@property --sb-alpha {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+html, body, .view, .doc-body, .exp-tree, .hist-list, .mgr-panel, .stage-pane, .editor-pane, .set-list, .set-detail, .sec-dialog {
+  --sb-alpha: 0;
+  transition: --sb-alpha 280ms ease;
+}
+[data-sb-hot="true"],
+[data-sb-scrolling="true"] {
+  --sb-alpha: 0.52;
+  transition: --sb-alpha 180ms ease-out;
+}
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  [data-sb-hot="true"], [data-sb-scrolling="true"] {
+    scrollbar-color: color-mix(in srgb, var(--muted-fg) 52%, transparent) transparent;
+  }
+}
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted-fg) calc(var(--sb-alpha) * 100%), transparent);
+  border-radius: 999px;
+}
+[data-sb-hot="true"]::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted-fg) 82%, transparent);
+}
+::-webkit-scrollbar-button { display: none; }
+
+/* Standard shadcn/ui Select & Multi-Select Component (shared across all prototype pages) */
+.ui-select { position: relative; display: inline-flex; width: 100%; }
+.ui-select-trigger {
+  width: 100%; min-height: 36px; padding: 5px 10px 5px 12px;
+  border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--fg);
+  font: inherit; font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  cursor: pointer; text-align: left;
+  transition: border-color 120ms, background-color 120ms;
+}
+.ui-select-trigger:hover { border-color: var(--muted-fg); background: var(--accent); }
+.ui-select-trigger:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.ui-select-val {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ui-select-chev {
+  width: 14px; height: 14px; flex: 0 0 auto; color: var(--muted-fg);
+  stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform 140ms;
+}
+.ui-select[data-open="true"] .ui-select-chev { transform: rotate(180deg); }
+.ui-select-menu {
+  position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 240px;
+  overflow-y: auto; z-index: 60; padding: 4px;
+  border-radius: 9px; border: 1px solid var(--border);
+  background: var(--card); color: var(--fg);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 28%);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.ui-select-menu[hidden] { display: none; }
+.ui-select-item {
+  width: 100%; padding: 7px 9px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--fg); font: inherit; font-size: 12.5px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  cursor: pointer; text-align: left; transition: background-color 100ms;
+}
+.ui-select-item:hover { background: var(--accent); }
+.ui-select-item[aria-selected="true"] { background: var(--secondary); font-weight: 500; }
+.ui-select-check {
+  width: 14px; height: 14px; flex: 0 0 auto; color: var(--primary);
+  stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0;
+}
+.ui-select-item[aria-selected="true"] .ui-select-check { opacity: 1; }
+
+/* Standard shadcn/ui Form Inputs across all modals and panels */
+dialog input[type="text"],
+dialog input[type="email"],
+dialog input[type="tel"],
+dialog input[type="password"],
+dialog input[type="url"],
+dialog textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+dialog input[type="text"],
+dialog input[type="email"],
+dialog input[type="tel"],
+dialog input[type="password"],
+dialog input[type="url"] {
+  height: 36px;
+  padding: 0 12px;
+}
+dialog textarea {
+  padding: 8px 12px;
+  line-height: 1.5;
+}
+dialog input[type="text"]:hover,
+dialog input[type="email"]:hover,
+dialog input[type="tel"]:hover,
+dialog input[type="password"]:hover,
+dialog input[type="url"]:hover,
+dialog textarea:hover {
+  border-color: var(--muted-fg);
+}
+dialog input[type="text"]:focus-visible,
+dialog input[type="email"]:focus-visible,
+dialog input[type="tel"]:focus-visible,
+dialog input[type="password"]:focus-visible,
+dialog input[type="url"]:focus-visible,
+dialog textarea:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent);
+}
+
+/* Global viewport-bottom-pinned animated horizontal scrollbar (all pages) */
+*::-webkit-scrollbar:horizontal {
+  height: 0 !important;
+  display: none;
+}
+.avrig-hsb-rail {
+  position: fixed;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  height: 14px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  padding: 0 2px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+.avrig-hsb-rail.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+.avrig-hsb-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border) 55%, transparent);
+  cursor: pointer;
+}
+.avrig-hsb-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(148 163 184 / 62%);
+  cursor: grab;
+  transition: background-color 140ms ease, height 140ms ease;
+}
+.avrig-hsb-rail:hover .avrig-hsb-thumb,
+.avrig-hsb-rail.is-dragging .avrig-hsb-thumb {
+  height: 6px;
+  background: rgb(148 163 184 / 88%);
+}
+.avrig-hsb-rail.is-dragging .avrig-hsb-thumb {
+  cursor: grabbing;
+}

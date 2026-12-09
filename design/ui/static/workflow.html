@@ -1,0 +1,2622 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · Workflow · avrig.ai</title>
+  <meta name="description" content="Configure engineering lifecycle stages, activities, agent assignments, and human approval gates.">
+  <link rel="icon" type="image/svg+xml" href="./avrig-mark.svg">
+  <script src="./theme-init.js"></script>
+  <link rel="stylesheet" href="./chrome.css">
+  <style>
+    /* Fine vertical scrollbars inherit smooth @property --sb-alpha animation from chrome.css */
+    .wf-resize-handle {
+      position: absolute; top: 0; bottom: 0; right: -3px; width: 6px; z-index: 15;
+      cursor: col-resize; background: transparent; transition: background-color 140ms;
+    }
+    .wf-resize-handle:hover,
+    .wf-resize-handle.is-dragging { background: var(--primary); opacity: 0.55; }
+    body.is-resizing { cursor: col-resize !important; user-select: none !important; }
+
+    /* Scoped exclusively to Settings > Workflow prototype */
+    .shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Left Settings Navigation (matches user screenshot) */
+    .settings-nav {
+      border-right: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      gap: 4px;
+    }
+    .settings-nav-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 8px;
+    }
+    .settings-nav-head h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .back-link {
+      font-size: 12px;
+      color: var(--muted-fg);
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--fg); }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted-fg);
+      text-decoration: none;
+      transition: background 120ms, color 120ms;
+    }
+    .nav-item:hover {
+      background: var(--accent);
+      color: var(--fg);
+    }
+    .nav-item[aria-current="page"] {
+      background: var(--accent);
+      color: var(--fg);
+      font-weight: 600;
+    }
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Main Content Area */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .topbar {
+      min-height: 60px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .wf-subbar {
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .wf-subbar-left, .wf-subbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    /* Trello-style horizontal Workflow Board */
+    .wf-board {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      padding: 16px 20px 26px;
+      align-items: flex-start;
+      background: var(--bg);
+      scrollbar-width: none;
+    }
+    .wf-col {
+      flex: 0 0 326px;
+      max-height: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--secondary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .wf-col-head {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .wf-col-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .wf-col-code {
+      width: 48px;
+      height: 26px;
+      flex: 0 0 auto;
+      padding: 0 5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--primary);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .wf-col-name {
+      flex: 1;
+      min-width: 0;
+      min-height: 26px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      resize: none;
+      overflow: hidden;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .wf-col-name:hover, .wf-col-name:focus {
+      border-color: var(--border);
+      background: var(--bg);
+      outline: none;
+    }
+    .wf-col-desc {
+      width: 100%;
+      min-height: 44px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted-fg);
+      font: inherit;
+      font-size: 11.5px;
+      line-height: 1.4;
+      resize: vertical;
+    }
+    .wf-col-desc:hover, .wf-col-desc:focus {
+      border-color: var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      outline: none;
+    }
+    .wf-col-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted-fg);
+    }
+    .wf-col-meta label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .wf-col-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wf-step-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--card);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wf-step-card.is-approval {
+      border-left: 3px solid var(--gate);
+      background: color-mix(in srgb, var(--gate-soft) 55%, var(--card));
+    }
+    .wf-step-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .wf-step-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .wf-step-title-txt {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--fg);
+      line-height: 1.35;
+    }
+    .wf-step-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .wf-fallback-pill {
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border));
+      background: var(--danger-soft);
+      color: var(--danger);
+      line-height: 1.2;
+    }
+    .wf-dep-pill {
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .wf-dep-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+    .wf-dep-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+      background: color-mix(in srgb, var(--primary) 10%, var(--bg));
+      color: var(--fg);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .wf-dep-chip > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wf-dep-rm {
+      border: 0;
+      background: transparent;
+      color: var(--muted-fg);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+    .wf-dep-rm:hover { color: var(--danger); }
+    .wf-step-body {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .wf-step-body[hidden] { display: none; }
+    .wf-step-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 4px;
+    }
+    .wf-col-foot {
+      padding: 0 9px 9px;
+    }
+    .wf-col-foot button {
+      width: 100%;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted-fg);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .wf-col-foot button:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--card);
+    }
+    .wf-add-col {
+      flex: 0 0 240px;
+      height: 92px;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted-fg);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .wf-add-col:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--card);
+    }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+    }
+    .dirty-pill {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--muted-fg);
+      border: 1px solid var(--border);
+    }
+    .dirty-pill.is-dirty {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: transparent;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Master-Detail Workflow Editor */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: var(--wf-stage-w, 290px) minmax(0, 1fr);
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Stage List Pane */
+    .stage-pane {
+      position: relative;
+      border-right: 1px solid var(--border);
+      background: var(--card);
+      overflow-y: auto;
+      padding: 16px 12px;
+    }
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 10px;
+      gap: 8px;
+    }
+    .pane-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-fg);
+      margin: 0;
+    }
+    .btn-add-stage {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .btn-add-stage:hover {
+      background: var(--accent);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .stage-edit-fields {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .stage-edit-fields input,
+    .stage-desc-input {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .stage-edit-fields input.code-input {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-weight: 600;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .stage-edit-fields input.name-input {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .stage-desc-input {
+      font-size: 13px;
+      color: var(--muted-fg);
+    }
+    .stage-edit-fields input:focus,
+    .stage-desc-input:focus {
+      outline: 2px solid var(--ring);
+      outline-offset: 1px;
+      color: var(--fg);
+    }
+    .stage-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stage-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 10px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      color: var(--fg);
+      font-family: inherit;
+    }
+    .stage-btn:hover {
+      background: var(--accent);
+    }
+    .stage-btn[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--border);
+    }
+    .stage-code {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 5px;
+      text-align: center;
+    }
+    .stage-btn[aria-selected="true"] .stage-code {
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .stage-meta {
+      min-width: 0;
+    }
+    .stage-meta strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-meta span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted-fg);
+      margin-top: 2px;
+    }
+    .gate-dot {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--gate-soft);
+      color: var(--gate);
+      border: 1px solid var(--gate-line);
+    }
+
+    /* Step Editor Pane */
+    .editor-pane {
+      padding: 24px 32px 48px;
+      overflow-y: auto;
+      max-width: 880px;
+    }
+    .stage-header {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stage-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stage-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .stage-header p {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--muted-fg);
+      line-height: 1.5;
+    }
+    .stage-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .stage-toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--fg);
+    }
+
+    /* Step Cards */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .step-card.is-approval {
+      border-color: var(--gate-line);
+      background: var(--gate-soft);
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-order {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      min-width: 24px;
+    }
+    .step-title-input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+    .step-title-input:hover,
+    .step-title-input:focus {
+      background: var(--bg);
+      border-color: var(--border);
+      outline: none;
+    }
+    .step-title-input:focus {
+      border-color: var(--primary);
+    }
+
+    .step-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--fg);
+      height: 32px;
+      min-width: 34px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background 120ms, border-color 120ms, color 120ms;
+    }
+    .icon-btn:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 1px;
+    }
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .stage-row-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4px;
+    }
+    .stage-del-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 120ms, color 120ms, border-color 120ms;
+    }
+    .stage-del-icon svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .stage-del-icon:hover:not(:disabled) {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: var(--danger-line);
+    }
+    .stage-del-icon:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 1px;
+    }
+    .stage-del-icon:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+    .icon-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .icon-btn.danger {
+      background: transparent;
+      color: var(--muted-fg);
+      min-width: 32px;
+      padding: 0 8px;
+      font-size: 15px;
+    }
+    .icon-btn.danger:hover:not(:disabled) {
+      color: var(--danger);
+      border-color: var(--danger-line);
+      background: var(--danger-soft);
+    }
+
+    .step-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted-fg);
+    }
+    .field select,
+    .field input[type="text"] {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .field select:focus,
+    .field input[type="text"]:focus {
+      outline: 2px solid var(--ring);
+      outline-offset: 1px;
+    }
+
+    .pic-banner {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted-fg);
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pic-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      white-space: nowrap;
+    }
+    .steps-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 10px;
+    }
+    .steps-bar-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-fg);
+    }
+    .step-toggle {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted-fg);
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-toggle:hover {
+      background: var(--accent);
+      color: var(--fg);
+    }
+    .step-summary-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .step-body[hidden] {
+      display: none;
+    }
+    .step-card.is-collapsed {
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    .step-card.is-collapsed .step-top {
+      margin-bottom: 0;
+    }
+
+    .gate-banner {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--gate);
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--gate-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .decision-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .decision-chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--gate-soft);
+      border: 1px solid var(--gate-line);
+      color: var(--gate);
+      font-weight: 500;
+    }
+
+    .add-step-row {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Native Dialog */
+    dialog {
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      width: min(440px, calc(100vw - 32px));
+      max-width: 440px;
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop {
+      background: rgb(0 0 0 / 50%);
+    }
+    dialog h3 { margin: 0 0 8px; font-size: 16px; }
+    dialog p { margin: 0 0 16px; font-size: 13.5px; color: var(--muted-fg); line-height: 1.5; }
+    .dialog-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .dialog-row {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 10px;
+    }
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Salient Hierarchical Treeview inside Domain Select Dropdown */
+    .ui-select.is-wrappable .ui-select-trigger { height: auto; min-height: 34px; padding: 6px 10px; align-items: center; }
+    .ui-select.is-wrappable .ui-select-val { white-space: normal; overflow: visible; text-overflow: unset; line-height: 1.35; text-align: left; word-break: break-word; overflow-wrap: anywhere; }
+    .ui-select.is-wrappable .ui-select-items { display: flex; flex-direction: column; gap: 2px; }
+    .ui-select.is-wrappable .ui-select-item { height: auto; min-height: 30px; padding: 6px 10px; align-items: flex-start; }
+    .ui-select.is-wrappable .ui-select-item > span { flex: 1 1 auto; min-width: 0; white-space: normal; line-height: 1.35; text-align: left; word-break: break-word; overflow-wrap: anywhere; }
+    .wf-step-pills .pic-pill { white-space: normal; word-break: break-word; line-height: 1.3; }
+    .ui-select-menu.is-tree { min-width: 296px; max-height: 340px; padding: 6px; }
+    .ui-select-item.is-tree-item { min-height: 30px; padding: 4px 8px; gap: 6px; align-items: center; }
+    .ui-select-item.is-tree-root {
+      margin-top: 4px; padding-top: 6px; padding-bottom: 6px;
+      border-top: 1px solid var(--border-soft); font-weight: 600; color: var(--fg);
+    }
+    .ui-select-item.is-tree-root:first-child { border-top: 0; margin-top: 0; }
+    .ui-tree-row-inner { display: inline-flex; align-items: stretch; flex: 1; min-width: 0; align-self: stretch; }
+    .ui-tree-guide { position: relative; width: 18px; flex-shrink: 0; align-self: stretch; }
+    .ui-tree-guide.has-line::before {
+      content: ""; position: absolute; left: 8px; top: -5px; bottom: -5px;
+      width: 1px; background: color-mix(in srgb, var(--muted-fg) 42%, transparent);
+    }
+    .ui-tree-branch { position: relative; width: 18px; flex-shrink: 0; align-self: stretch; }
+    .ui-tree-branch::before {
+      content: ""; position: absolute; left: 8px; top: -5px; bottom: -5px;
+      width: 1px; background: color-mix(in srgb, var(--muted-fg) 48%, transparent);
+    }
+    .ui-tree-branch.is-last::before { bottom: 50%; }
+    .ui-tree-branch::after {
+      content: ""; position: absolute; left: 8px; top: 50%; width: 9px; height: 1px;
+      background: color-mix(in srgb, var(--muted-fg) 48%, transparent);
+    }
+    .ui-tree-dot {
+      width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0;
+      align-self: center; margin-right: 7px; background: var(--primary);
+    }
+    .ui-tree-dot.is-leaf { width: 5px; height: 5px; background: color-mix(in srgb, var(--muted-fg) 70%, transparent); }
+    .ui-tree-lbl { align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+    .ui-tree-code {
+      margin-left: auto; padding: 1px 6px; border-radius: 5px;
+      font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 500;
+      color: var(--muted-fg); background: var(--bg); border: 1px solid var(--border-soft);
+      flex-shrink: 0; align-self: center;
+    }
+
+    /* Embed mode when loaded inside workspace Settings dialog */
+    body.is-embedded .settings-nav { display: none; }
+    body.is-embedded .shell { grid-template-columns: 1fr; }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .settings-nav { display: none; }
+      .workflow-grid { grid-template-columns: 1fr; }
+      .stage-pane { border-right: 0; border-bottom: 1px solid var(--border); max-height: 240px; }
+      .editor-pane { padding: 20px 16px; }
+      .step-fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Settings Navigation -->
+    <aside class="settings-nav" aria-label="Settings navigation">
+      <div class="settings-nav-head">
+        <h1>Settings</h1>
+        <a class="back-link" href="./workspace.html">← Workspace</a>
+      </div>
+      <a class="nav-item" href="#menu">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Menu
+      </a>
+      <a class="nav-item" href="#role">
+        <svg viewBox="0 0 24 24"><rect width="18" height="14" x="3" y="5" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16a3 3 0 0 1 6 0M14 10h4M14 14h4"/></svg>
+        Role
+      </a>
+      <a class="nav-item" href="#user">
+        <svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        User
+      </a>
+      <a class="nav-item" href="#domain">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        Domain
+      </a>
+      <a class="nav-item" href="#provider">
+        <svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        Provider
+      </a>
+      <a class="nav-item" href="#model">
+        <svg viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
+        Model
+      </a>
+      <a class="nav-item" href="#repository">
+        <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7M18 8.5a6.5 6.5 0 0 1-6.5 6.5H8.5"/></svg>
+        Repository
+      </a>
+      <a class="nav-item" href="#knowledge">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/></svg>
+        Knowledge
+      </a>
+      <a class="nav-item" href="#document">
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+        Document
+      </a>
+      <a class="nav-item" href="#tool">
+        <svg viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+        Tool
+      </a>
+      <a class="nav-item" href="#skill">
+        <svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        Skill
+      </a>
+      <a class="nav-item" href="#agent">
+        <svg viewBox="0 0 24 24"><rect width="18" height="10" x="3" y="11" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" x2="8" y1="16" y2="16"/><line x1="16" x2="16" y1="16" y2="16"/></svg>
+        Job
+      </a>
+      <a class="nav-item" href="#deployment">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
+        Deployment
+      </a>
+      <a class="nav-item" href="./workflow.html" aria-current="page">
+        <svg viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
+        Workflow
+      </a>
+      <a class="nav-item" href="#organization">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Organization
+      </a>
+      <a class="nav-item" href="#employee">
+        <svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Employee
+      </a>
+    </aside>
+
+    <!-- Main Workflow Surface -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div style="display:inline-flex;align-items:center;gap:8px;">
+            <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted-fg);">Domain</span>
+            <div id="wf-domain-host" style="width:220px;"></div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn-line" id="btn-reset">Reset to baseline</button>
+          <button type="button" class="btn-primary compact" id="btn-save">Save workflow</button>
+        </div>
+      </header>
+      <div class="wf-subbar">
+        <div class="wf-subbar-left">
+          <h2 class="topbar-title">Software Engineering Workflow</h2>
+          <span id="dirty-indicator" class="dirty-pill">Canonical baseline</span>
+          <span class="pane-label" id="stage-count-label">9 Stages</span>
+        </div>
+        <div class="wf-subbar-right">
+          <button type="button" class="btn-add-stage" id="btn-toggle-all-steps">Expand all</button>
+          <button type="button" class="btn-add-stage" id="btn-add-stage">+ Stage</button>
+        </div>
+      </div>
+
+      <main class="wf-board" id="wf-board" data-hscroll aria-label="Workflow stages Trello board"></main>
+    </div>
+  </div>
+
+  <!-- Native Add Stage Dialog -->
+  <dialog id="add-stage-dialog">
+    <h3>Add Lifecycle Stage</h3>
+    <p>Define a new stage in the canonical lifecycle and choose where it sits in the sequence.</p>
+    <form id="add-stage-form" class="dialog-form">
+      <div class="dialog-row">
+        <div class="field">
+          <label for="new-stage-code">Stage Code</label>
+          <input type="text" id="new-stage-code" maxlength="4" required placeholder="SEC" style="text-transform:uppercase;font-family:ui-monospace,monospace;">
+        </div>
+        <div class="field">
+          <label for="new-stage-name">Stage Name</label>
+          <input type="text" id="new-stage-name" required placeholder="Security & Compliance">
+        </div>
+      </div>
+      <div class="field">
+        <label for="new-stage-desc">Description</label>
+        <textarea id="new-stage-desc" rows="3" placeholder="What this stage produces and what it verifies." style="resize:vertical;"></textarea>
+      </div>
+      <div class="field">
+        <label>Insert Position</label>
+        <div id="new-stage-pos-host"></div>
+      </div>
+      <div class="stage-toggles" style="margin-top:4px;">
+        <label><input type="checkbox" id="new-stage-mandatory" checked> Mandatory stage</label>
+        <label><input type="checkbox" id="new-stage-gate" checked> Include Human Approval Gate</label>
+      </div>
+      <div class="dialog-actions" style="margin-top:6px;">
+        <button type="button" class="btn-line" id="add-stage-cancel">Cancel</button>
+        <button type="submit" class="btn-primary compact">Add stage</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Reset Confirmation Dialog -->
+  <dialog id="reset-dialog">
+    <h3>Reset workflow to canonical baseline?</h3>
+    <p>This restores all stages, activity assignments, and human approval gates to the Vault default specification. Unsaved edits will be discarded.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn-line" id="dialog-cancel">Cancel</button>
+      <button type="button" class="btn-primary compact" id="dialog-confirm">Reset baseline</button>
+    </div>
+  </dialog>
+
+  <script>
+    try {
+      ["avrig-workflow-v1", "avrig-employees-v1"].forEach((k) => {
+        const raw = localStorage.getItem(k);
+        if (raw && /\bagent:[a-z0-9_-]+/i.test(raw)) {
+          localStorage.setItem(k, raw.replace(/\bagent:([a-z0-9_-]+)/gi, "job:$1"));
+        }
+      });
+    } catch {}
+    if (new URLSearchParams(location.search).get("embed") === "1") {
+      document.body.classList.add("is-embedded");
+    }
+
+    const CHEV_SVG = `<svg class="ui-select-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+    const CHECK_SVG = `<svg class="ui-select-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+    function closeAllShadcnMenus(except) {
+      document.querySelectorAll('.ui-select[data-open="true"]').forEach((el) => {
+        if (el === except) return;
+        el.removeAttribute("data-open");
+        const m = el.querySelector(".ui-select-menu");
+        if (m) m.hidden = true;
+        const tr = el.querySelector(".ui-select-trigger");
+        if (tr) tr.setAttribute("aria-expanded", "false");
+      });
+    }
+    document.addEventListener("click", (e) => { if (!e.target.closest(".ui-select")) closeAllShadcnMenus(null); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAllShadcnMenus(null); });
+
+    function createShadcnSelect({ options, value, placeholder = "Select...", searchable = false, searchPlaceholder = "Search...", wrapText = false, onChange }) {
+      const wrap = document.createElement("div");
+      wrap.className = "ui-select" + (wrapText ? " is-wrappable" : "");
+      let currentVal = String(value);
+      const findOpt = (v) => options.find((o) => String(o.value) === String(v));
+      const initial = findOpt(currentVal);
+      const hasTree = options.some((o) => typeof o.depth === "number");
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "ui-select-trigger";
+      trigger.setAttribute("aria-haspopup", "listbox");
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.innerHTML = `<span class="ui-select-val">${initial ? (initial.triggerLabel || initial.label) : placeholder}</span>${CHEV_SVG}`;
+
+      const menu = document.createElement("div");
+      menu.className = "ui-select-menu" + (hasTree ? " is-tree" : "");
+      menu.setAttribute("role", "listbox");
+      menu.hidden = true;
+
+      let searchQuery = "";
+      let searchInp = null;
+      if (searchable) {
+        const searchWrap = document.createElement("div");
+        searchWrap.style.cssText = "position:sticky;top:0;z-index:2;padding:6px;background:var(--popover,var(--bg));border-bottom:1px solid var(--border-soft);";
+        searchInp = document.createElement("input");
+        searchInp.type = "search";
+        searchInp.className = "ui-select-search";
+        searchInp.placeholder = searchPlaceholder || "Search...";
+        searchInp.style.cssText = "width:100%;height:30px;padding:0 9px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:12px;box-sizing:border-box;";
+        searchInp.addEventListener("pointerdown", (e) => e.stopPropagation());
+        searchInp.addEventListener("click", (e) => e.stopPropagation());
+        searchInp.addEventListener("input", (e) => {
+          searchQuery = e.target.value;
+          paintMenu();
+        });
+        searchWrap.appendChild(searchInp);
+        menu.appendChild(searchWrap);
+      }
+
+      const itemsHost = document.createElement("div");
+      itemsHost.className = "ui-select-items";
+      menu.appendChild(itemsHost);
+
+      const paintMenu = () => {
+        const q = searchQuery.trim().toLowerCase();
+        const visible = q ? options.filter((o) => ((o.label || "") + " " + (o.triggerLabel || "") + " " + (o.value || "")).toLowerCase().includes(q)) : options;
+        if (!visible.length) {
+          itemsHost.innerHTML = `<div style="padding:10px 12px;font-size:12px;color:var(--muted-fg);text-align:center;">No matching items</div>`;
+          return;
+        }
+        itemsHost.innerHTML = visible.map((o) => {
+          if (hasTree) {
+            const depth = typeof o.depth === "number" ? o.depth : 0;
+            const cls = "ui-select-item is-tree-item" + (depth === 0 ? " is-tree-root" : "");
+            let guidesHtml = "";
+            if (depth > 0) {
+              const anc = Array.isArray(o.ancestorLines) ? o.ancestorLines : [];
+              for (let g = 0; g < depth - 1; g++) {
+                guidesHtml += `<span class="ui-tree-guide${anc[g] ? " has-line" : ""}" aria-hidden="true"></span>`;
+              }
+              guidesHtml += `<span class="ui-tree-branch${o.isLast ? " is-last" : ""}" aria-hidden="true"></span>`;
+            }
+            const dotHtml = `<span class="ui-tree-dot${depth > 0 && !o.hasChildren ? " is-leaf" : ""}" aria-hidden="true"></span>`;
+            const codeHtml = o.code ? `<span class="ui-tree-code">${o.code}</span>` : "";
+            return `<button type="button" class="${cls}" role="option" data-val="${String(o.value)}" aria-selected="${String(String(o.value) === currentVal)}"><span class="ui-tree-row-inner">${guidesHtml}${dotHtml}<span class="ui-tree-lbl">${o.label}</span>${codeHtml}</span>${CHECK_SVG}</button>`;
+          }
+          return `<button type="button" class="ui-select-item" role="option" data-val="${String(o.value)}" aria-selected="${String(String(o.value) === currentVal)}"><span>${o.label}</span>${CHECK_SVG}</button>`;
+        }).join("");
+      };
+      paintMenu();
+
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = wrap.getAttribute("data-open") === "true";
+        closeAllShadcnMenus(open ? null : wrap);
+        if (!open) {
+          if (searchInp) {
+            searchQuery = "";
+            searchInp.value = "";
+            paintMenu();
+          }
+          wrap.setAttribute("data-open", "true");
+          menu.hidden = false;
+          trigger.setAttribute("aria-expanded", "true");
+          const rect = trigger.getBoundingClientRect();
+          const menuW = hasTree ? Math.max(rect.width, 296) : rect.width;
+          const menuH = Math.min(340, menu.scrollHeight || 220);
+          const spaceBelow = window.innerHeight - rect.bottom - 12;
+          const placeAbove = spaceBelow < menuH && rect.top > spaceBelow;
+          menu.style.position = "fixed";
+          menu.style.left = `${Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.left))}px`;
+          menu.style.width = `${menuW}px`;
+          menu.style.minWidth = `${menuW}px`;
+          menu.style.top = placeAbove ? `${Math.max(8, rect.top - menuH - 4)}px` : `${rect.bottom + 4}px`;
+          menu.style.zIndex = "120";
+          if (searchInp) setTimeout(() => searchInp.focus(), 0);
+        }
+      });
+      menu.addEventListener("pointerdown", (e) => e.stopPropagation());
+      menu.addEventListener("click", (e) => {
+        const item = e.target.closest(".ui-select-item");
+        if (!item) return;
+        e.stopPropagation();
+        currentVal = item.dataset.val;
+        const hit = findOpt(currentVal);
+        trigger.querySelector(".ui-select-val").textContent = hit ? (hit.triggerLabel || hit.label) : currentVal;
+        paintMenu();
+        closeAllShadcnMenus(null);
+        if (onChange) setTimeout(() => onChange(currentVal), 0);
+      });
+
+      wrap.appendChild(trigger);
+      wrap.appendChild(menu);
+      return wrap;
+    }
+
+    const ACTIVITY_TYPES = [
+      { value: "PLANNING", label: "Planning" },
+      { value: "PERFORM", label: "Perform (Job execution)" },
+      { value: "AUDIT_GATE", label: "Audit Gate (Specialist check)" },
+      { value: "HUMAN_APPROVAL", label: "Human Approval (Mandatory sign-off)" }
+    ];
+
+    const DEFAULT_AI_POSITIONS = [
+      { id: "pos-3", code: "POS-ARCH-001", name: "Principal Solution Architect", jobId: "job:architect", actorType: "ai" },
+      { id: "pos-13", code: "POS-ANL-001", name: "Senior Analyst", jobId: "job:analyst", actorType: "ai" },
+      { id: "pos-4", code: "POS-BE-001", name: "Senior Backend Engineer", jobId: "job:be", actorType: "ai" },
+      { id: "pos-5", code: "POS-FE-001", name: "Senior Frontend Engineer", jobId: "job:fe", actorType: "ai" },
+      { id: "pos-6", code: "POS-EDM-001", name: "Enterprise Data Architect", jobId: "job:data-architect", actorType: "ai" },
+      { id: "pos-8", code: "POS-QA-001", name: "Quality Verification Specialist", jobId: "job:tester", actorType: "ai" },
+      { id: "pos-9", code: "POS-UX-001", name: "Product Designer", jobId: "job:designer", actorType: "ai" }
+    ];
+
+    function getAiPositions() {
+      try {
+        const raw = localStorage.getItem("avrig.positions.v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.positions) ? parsed.positions : []);
+          const aiList = list.filter((p) => p && p.actorType !== "human");
+          if (aiList.length) return aiList;
+        }
+      } catch {}
+      return DEFAULT_AI_POSITIONS;
+    }
+
+    function resolveAiPositionId(actorVal, aiPositions) {
+      if (!aiPositions.length) return actorVal || "";
+      if (aiPositions.some((p) => p.id === actorVal)) return actorVal;
+      const norm = String(actorVal || "").replace(/^agent:/, "job:");
+      const exact = aiPositions.find((p) => p.jobId === norm);
+      if (exact) return exact.id;
+      if (norm === "job:edm") {
+        const edm = aiPositions.find((p) => /data|edm/i.test(p.name) || /data|edm/i.test(p.code || ""));
+        if (edm) return edm.id;
+      }
+      if (norm === "job:plan" || norm === "job:analyst" || norm === "job:explore" || norm === "job:km") {
+        const arch = aiPositions.find((p) => p.jobId === "job:architect");
+        if (arch) return arch.id;
+      }
+      if (norm === "job:build" || norm === "job:infra") {
+        const be = aiPositions.find((p) => p.jobId === "job:be");
+        if (be) return be.id;
+      }
+      return aiPositions[0].id;
+    }
+
+    const DEFAULT_HUMAN_ROLES = [
+      { id: "human:platform_admin", code: "ROL-006", name: "Platform Administrator", canApprove: true },
+      { id: "human:product_owner", code: "ROL-001", name: "Product Owner", canApprove: true },
+      { id: "human:lead_architect", code: "ROL-002", name: "Lead Architect", canApprove: true },
+      { id: "human:design_authority", code: "ROL-003", name: "Design Authority", canApprove: true },
+      { id: "human:qa_lead", code: "ROL-004", name: "QA Lead", canApprove: true },
+      { id: "human:security_officer", code: "ROL-005", name: "Security Officer", canApprove: true }
+    ];
+
+    function getHumanRoles() {
+      try {
+        const raw = localStorage.getItem("avrig-human-roles-v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            const normalized = parsed.map((r, idx) => ({
+              ...r,
+              code: r.code || `ROL-${String(idx + 1).padStart(3, "0")}`,
+            }));
+            const eligible = normalized.filter((r) => r.canApprove !== false);
+            return eligible.length ? eligible : normalized;
+          }
+        }
+      } catch {}
+      return DEFAULT_HUMAN_ROLES;
+    }
+
+    function getEmployeesForAgent(agentId) {
+      try {
+        const raw = localStorage.getItem("avrig-employees-v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter((e) => e.active !== false && e.agent === agentId);
+          }
+        }
+      } catch {}
+      return [];
+    }
+
+    function getUsersForRole(roleId) {
+      try {
+        const rawUsers = localStorage.getItem("avrig-users-v1");
+        const users = rawUsers ? JSON.parse(rawUsers) : [];
+        if (!Array.isArray(users) || !users.length) return [];
+
+        const rawRoles = localStorage.getItem("avrig-human-roles-v1");
+        const roles = rawRoles ? JSON.parse(rawRoles) : DEFAULT_HUMAN_ROLES;
+        const targetRole = Array.isArray(roles) ? roles.find((r) => r.id === roleId) : null;
+        const rolePosIds = targetRole
+          ? (Array.isArray(targetRole.positionIds) ? targetRole.positionIds : (targetRole.positionId ? [targetRole.positionId] : []))
+          : [];
+
+        const rawEmps = localStorage.getItem("avrig-employees-v1");
+        const emps = rawEmps ? JSON.parse(rawEmps) : [];
+        const empById = new Map();
+        if (Array.isArray(emps)) emps.forEach((e) => empById.set(e.id, e));
+
+        return users.filter((u) => {
+          if (u.employeeId && empById.has(u.employeeId) && rolePosIds.length) {
+            const emp = empById.get(u.employeeId);
+            if (emp && emp.positionId && rolePosIds.includes(emp.positionId)) return true;
+          }
+          return Array.isArray(u.roleIds) ? u.roleIds.includes(roleId) : u.roleId === roleId;
+        });
+      } catch {}
+      return [];
+    }
+
+    const CANONICAL_BASELINE = [
+      {
+        id: "PR",
+        name: "Project & Intent",
+        description: "Establish project scope, vision, mission, and working context.",
+        mandatory: true,
+        sequential: true,
+        steps: [
+          { id: "pr-1", title: "Scope & Vision Synthesis", type: "PLANNING", actor: "job:architect", artifact: "Project Context Brief" },
+          { id: "pr-2", title: "Intent Sign-off", type: "HUMAN_APPROVAL", actor: "human:product_owner", artifact: "Approved Project Charter" }
+        ]
+      },
+      {
+        id: "BA",
+        name: "Business Architecture",
+        description: "Model business capabilities, value streams, and organizational alignment into executable activities.",
+        mandatory: true,
+        sequential: true,
+        steps: [
+          { id: "ba-1", title: "Capability & Value Stream Modeling", type: "PERFORM", actor: "job:plan", artifact: "Business Architecture Blueprint" }
+        ]
+      },
+      {
+        id: "US",
+        name: "User Stories",
+        description: "Identify participating business roles and derive user stories with acceptance criteria.",
+        mandatory: true,
+        sequential: true,
+        steps: [
+          { id: "us-1", title: "Role & User Story Formulation", type: "PERFORM", actor: "job:plan", artifact: "User Stories + AC" },
+          { id: "us-2", title: "Traceability & Standards Audit", type: "AUDIT_GATE", actor: "job:analyst", artifact: "Traceability Report" },
+          { id: "us-3", title: "Requirements Baseline Gate", type: "HUMAN_APPROVAL", actor: "human:product_owner", artifact: "Approved Requirements Baseline" }
+        ]
+      },
+      {
+        id: "UI",
+        name: "UI/UX Design",
+        description: "Set visual direction and build clickable prototypes in design/ui/ before architecture planning.",
+        mandatory: true,
+        sequential: true,
+        steps: [
+          { id: "ui-1", title: "Direction & Token Proposal", type: "PLANNING", actor: "job:designer", artifact: "design/ui/design.md" },
+          { id: "ui-2", title: "Clickable Prototype Build", type: "PERFORM", actor: "job:designer", artifact: "design/ui/prototype/" },
+          { id: "ui-3", title: "9-Pass Unslop & Modern Web Audit", type: "AUDIT_GATE", actor: "job:analyst", artifact: "DOM Snapshot & Craft Report" },
+          { id: "ui-4", title: "Visual Experience Sign-off", type: "HUMAN_APPROVAL", actor: "human:design_authority", artifact: "Approved Design Candidate" }
+        ]
+      },
+      {
+        id: "DM",
+        name: "Data Model (EDM)",
+        description: "Define conceptual and logical entities, attributes, constraints, and migrations.",
+        mandatory: true,
+        sequential: true,
+        steps: [
+          { id: "dm-1", title: "Entity & Schema Modeling", type: "PERFORM", actor: "job:edm", artifact: "Schema DDL & ERD" },
+          { id: "dm-2", title: "Data Integrity & Impact Audit", type: "AUDIT_GATE", actor: "job:analyst", artifact: "DMC-03 Validation Result" },
+          { id: "dm-3", title: "Data Baseline Gate", type: "HUMAN_APPROVAL", actor: "human:lead_architect", artifact: "Approved Data Baseline", onFailReturnTo: "dm-1" }
+        ]
+      },
+      {
+        id: "SA",
+        name: "System & Tech Architecture",
+        description: "Explore codebase via graphify and formulate step-by-step implementation plans.",
+        mandatory: true,
+        sequential: true,
+        steps: [
+          { id: "sa-1", title: "Graphify Codebase Exploration", type: "PERFORM", actor: "job:explore", artifact: "Symbol & Dependency Graph" },
+          { id: "sa-2", title: "Architecture & Plan Formulation", type: "PLANNING", actor: "job:architect", aiReview: { enabled: true, reviewerPositionId: "pos-13" }, artifact: "plans/YYYY-MM-DD-<task>.md" },
+          { id: "sa-3", title: "Pre-Implementation Test Matrix", type: "AUDIT_GATE", actor: "job:tester", artifact: "Test Specification Matrix" },
+          { id: "sa-4", title: "Architecture Baseline Sign-off", type: "HUMAN_APPROVAL", actor: "human:lead_architect", artifact: "Authorized Implementation Plan", onFailReturnTo: "sa-2", onApproveTrigger: { enabled: true, targetDomain: "swe-factory", refKind: "record", refId: "REC-CHANGE" } }
+        ]
+      },
+      {
+        id: "DV",
+        name: "Development",
+        description: "Execute work items across backend, frontend, and database under Ponytail minimalism.",
+        mandatory: true,
+        sequential: false,
+        steps: [
+          { id: "dv-1", title: "Backend & API Implementation", type: "PERFORM", actor: "job:be", artifact: "Rust crates & Axum routes" },
+          { id: "dv-2", title: "Frontend & UI Porting", type: "PERFORM", actor: "job:fe", artifact: "apps/web components" },
+          { id: "dv-3", title: "Workspace Compilation Gate", type: "AUDIT_GATE", actor: "job:build", artifact: "cargo check & pnpm build" }
+        ]
+      },
+      {
+        id: "TE",
+        name: "Test & Verification",
+        description: "Execute automated suites and verify implementation satisfies plan goals.",
+        mandatory: true,
+        sequential: true,
+        steps: [
+          { id: "te-1", title: "Automated Playwright & API Suites", type: "PERFORM", actor: "job:tester", artifact: "Test Execution Evidence" },
+          { id: "te-2", title: "Goal Achievement Audit", type: "AUDIT_GATE", actor: "job:analyst", artifact: "Plan Review Findings" },
+          { id: "te-3", title: "Release Candidate Gate", type: "HUMAN_APPROVAL", actor: "human:qa_lead", artifact: "Approved Candidate Tag", onFailReturnTo: "dv-1" }
+        ]
+      },
+      {
+        id: "DP",
+        name: "Deploy & Knowledge Capture",
+        description: "Deploy verified builds, bump SemVer tags, and publish retrospectives to Vault.",
+        mandatory: false,
+        sequential: true,
+        steps: [
+          { id: "dp-1", title: "Daemon & Reverse Proxy Deployment", type: "PERFORM", actor: "job:infra", artifact: "Running Production Service" },
+          { id: "dp-2", title: "Live Smoke Verification", type: "AUDIT_GATE", actor: "job:tester", artifact: "HTTP 200 Health Report" },
+          { id: "dp-3", title: "SemVer Release & Multi-Repo Push", type: "PERFORM", actor: "job:build", artifact: "Git Tag X.Y.Z" },
+          { id: "dp-4", title: "Vault Retrospective Update", type: "PERFORM", actor: "job:km", artifact: "Obsidian Vault Note" }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "avrig-workflow-prototype-v1";
+    let wfDomainFilter = "swe";
+
+    const DOMAIN_WORKFLOW_BASELINES = {
+      swe: CANONICAL_BASELINE,
+      finops: [
+        {
+          id: "IN",
+          name: "Settlement Ingestion",
+          description: "Ingest daily bank, payment gateway, and clearinghouse settlement files from Shared Folder repositories.",
+          mandatory: true,
+          sequential: true,
+          steps: [
+            { id: "fin-in-1", title: "Ingest & Validate Settlement Files", type: "PERFORM", actor: "job:be", artifact: "Normalized Settlement Batch" },
+            { id: "fin-in-2", title: "Schema & Checksum Audit", type: "AUDIT_GATE", actor: "job:analyst", artifact: "Ingestion Integrity Report" }
+          ]
+        },
+        {
+          id: "RC",
+          name: "Automated Reconciliation",
+          description: "Match incoming settlement transactions against general ledger entries and isolate variances.",
+          mandatory: true,
+          sequential: true,
+          steps: [
+            { id: "fin-rc-1", title: "Ledger-to-Settlement Matching", type: "PERFORM", actor: "job:edm", artifact: "Reconciliation Match Matrix" },
+            { id: "fin-rc-2", title: "Exception & Variance Triage", type: "PLANNING", actor: "job:analyst", artifact: "Variance Resolution Proposal" }
+          ]
+        },
+        {
+          id: "AU",
+          name: "Compliance & Audit Check",
+          description: "Verify tax rules, internal controls, and obtain human finance approval before posting.",
+          mandatory: true,
+          sequential: true,
+          steps: [
+            { id: "fin-au-1", title: "Regulatory & Policy Compliance Check", type: "AUDIT_GATE", actor: "job:analyst", artifact: "Compliance Attestation" },
+            { id: "fin-au-2", title: "Finance Controller Sign-off", type: "HUMAN_APPROVAL", actor: "human:product_owner", artifact: "Approved Reconciliation Sign-off", onFailReturnTo: "fin-rc-2" }
+          ]
+        },
+        {
+          id: "CL",
+          name: "Period Close & Posting",
+          description: "Post approved journal adjustments and publish executive variance reports.",
+          mandatory: true,
+          sequential: true,
+          steps: [
+            { id: "fin-cl-1", title: "Post Reconciled Journal Entries", type: "PERFORM", actor: "job:be", artifact: "Posted Ledger Batch" },
+            { id: "fin-cl-2", title: "Publish Period Close Report", type: "PERFORM", actor: "job:km", artifact: "Executive P&L & Variance Pack" }
+          ]
+        }
+      ],
+      product: [
+        {
+          id: "DS",
+          name: "Market & User Discovery",
+          description: "Synthesize customer interviews, funnel telemetry, and competitive benchmarks.",
+          mandatory: true,
+          sequential: false,
+          steps: [
+            { id: "prd-ds-1", title: "Synthesize Customer Research & Feedback", type: "PERFORM", actor: "job:explore", artifact: "Discovery Insights Brief" },
+            { id: "prd-ds-2", title: "Opportunity & Impact Sizing", type: "PLANNING", actor: "job:analyst", artifact: "Opportunity Tree & Sizing" }
+          ]
+        },
+        {
+          id: "ST",
+          name: "Strategy & Roadmap",
+          description: "Define quarterly product bets, measurable KPIs, and obtain leadership sign-off.",
+          mandatory: true,
+          sequential: true,
+          steps: [
+            { id: "prd-st-1", title: "Draft Product Strategy & KPI Targets", type: "PLANNING", actor: "job:plan", artifact: "Quarterly Roadmap Baseline" },
+            { id: "prd-st-2", title: "Product Leadership Sign-off", type: "HUMAN_APPROVAL", actor: "human:product_owner", artifact: "Approved Product Roadmap", onFailReturnTo: "prd-ds-2" }
+          ]
+        },
+        {
+          id: "EX",
+          name: "Experimentation & Launch",
+          description: "Design A/B experiments, coordinate release messaging, and verify launch readiness.",
+          mandatory: true,
+          sequential: true,
+          steps: [
+            { id: "prd-ex-1", title: "Design Experiment & Instrumentation Spec", type: "PERFORM", actor: "job:designer", artifact: "Experiment Plan & Metrics" },
+            { id: "prd-ex-2", title: "Launch Readiness Audit", type: "AUDIT_GATE", actor: "job:tester", artifact: "Go-To-Market Checklist" }
+          ]
+        },
+        {
+          id: "RV",
+          name: "Outcome Review",
+          description: "Evaluate post-launch adoption metrics and capture product lessons learned.",
+          mandatory: false,
+          sequential: true,
+          steps: [
+            { id: "prd-rv-1", title: "Post-Launch KPI & Cohort Retrospective", type: "PERFORM", actor: "job:km", artifact: "Product Outcome Retrospective" }
+          ]
+        }
+      ]
+    };
+
+    function baselineForDomain(domainCode, domainName) {
+      if (DOMAIN_WORKFLOW_BASELINES[domainCode]) {
+        return structuredClone(DOMAIN_WORKFLOW_BASELINES[domainCode]);
+      }
+      const label = domainName || domainCode || "Domain";
+      return [
+        {
+          id: "IN",
+          name: `${label} Intake & Scope`,
+          description: `Capture objectives, constraints, and inputs for ${label} deliverables.`,
+          mandatory: true,
+          sequential: true,
+          steps: [
+            { id: `${domainCode}-in-1`, title: `Formulate ${label} Scope & Plan`, type: "PLANNING", actor: "job:plan", artifact: `${label} Scope Brief` },
+            { id: `${domainCode}-in-2`, title: "Scope Approval Gate", type: "HUMAN_APPROVAL", actor: "human:product_owner", artifact: "Approved Scope Baseline" }
+          ]
+        },
+        {
+          id: "EX",
+          name: `${label} Execution & Audit`,
+          description: `Execute core ${label} work items and verify quality standards.`,
+          mandatory: true,
+          sequential: true,
+          steps: [
+            { id: `${domainCode}-ex-1`, title: `Execute ${label} Deliverables`, type: "PERFORM", actor: "job:analyst", artifact: `${label} Output Package` },
+            { id: `${domainCode}-ex-2`, title: "Quality & Compliance Audit", type: "AUDIT_GATE", actor: "job:tester", artifact: "Verification Report" }
+          ]
+        },
+        {
+          id: "AP",
+          name: "Final Sign-off & Knowledge Capture",
+          description: "Human authority approves final outputs and captures institutional lessons.",
+          mandatory: true,
+          sequential: true,
+          steps: [
+            { id: `${domainCode}-ap-1`, title: "Final Human Approval Gate", type: "HUMAN_APPROVAL", actor: "human:lead_architect", artifact: "Approved Delivery Baseline" },
+            { id: `${domainCode}-ap-2`, title: "Publish Lessons Learned", type: "PERFORM", actor: "job:km", artifact: "Knowledge Vault Note" }
+          ]
+        }
+      ];
+    }
+
+    function storageKeyFor(domainCode) {
+      return `${STORAGE_KEY}:${domainCode || "swe"}`;
+    }
+
+    function loadState(domainCode, domainName) {
+      const code = domainCode || wfDomainFilter || "swe";
+      try {
+        const raw = localStorage.getItem(storageKeyFor(code)) || (code === "swe" ? localStorage.getItem(STORAGE_KEY) : null);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return baselineForDomain(code, domainName);
+    }
+
+    let stages = loadState(wfDomainFilter, "Software Engineering");
+    let activeStageId = stages[5] ? stages[5].id : (stages[0]?.id || null);
+    let isDirty = false;
+
+    function markDirty(dirty) {
+      isDirty = dirty;
+      const pill = document.getElementById("dirty-indicator");
+      if (dirty) {
+        pill.textContent = "Unsaved changes";
+        pill.classList.add("is-dirty");
+      } else {
+        pill.textContent = "Saved";
+        pill.classList.remove("is-dirty");
+      }
+    }
+
+    function escapeAttr(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function findStepRef(stepId) {
+      if (!stepId) return null;
+      for (let sIdx = 0; sIdx < stages.length; sIdx++) {
+        const st = stages[sIdx];
+        for (let i = 0; i < st.steps.length; i++) {
+          if (st.steps[i].id === stepId) {
+            return { stageIdx: sIdx, stageId: st.id, stageName: st.name, stepIdx: i, step: st.steps[i] };
+          }
+        }
+      }
+      return null;
+    }
+
+    function getPriorStepOptions(stageIdx, stepIdx) {
+      const opts = [];
+      for (let s = 0; s < stageIdx; s++) {
+        const st = stages[s];
+        st.steps.forEach((pStep, pIdx) => {
+          opts.push({ value: pStep.id, label: `${st.id} · ${pIdx + 1}. ${pStep.title}` });
+        });
+      }
+      const curStage = stages[stageIdx];
+      if (curStage) {
+        for (let pIdx = 0; pIdx < stepIdx; pIdx++) {
+          const pStep = curStage.steps[pIdx];
+          opts.push({ value: pStep.id, label: `${curStage.id} · ${pIdx + 1}. ${pStep.title}` });
+        }
+      }
+      if (opts.length === 0) {
+        return [{ value: "", label: "None (First activity in workflow)" }];
+      }
+      return [{ value: "", label: "None (Halt stage on rejection)" }, ...opts];
+    }
+
+    function renderTrelloWorkflow() {
+      const countLabel = document.getElementById("stage-count-label");
+      const totalSteps = stages.reduce((acc, s) => acc + s.steps.length, 0);
+      if (countLabel) {
+        countLabel.textContent = `${stages.length} ${stages.length === 1 ? "Stage" : "Stages"} · ${totalSteps} ${totalSteps === 1 ? "Activity" : "Activities"}`;
+      }
+
+      if (!window.__wfExpandedSteps) window.__wfExpandedSteps = new Set();
+      const expandedSteps = window.__wfExpandedSteps;
+
+      const allStepIds = stages.flatMap((s) => s.steps.map((st) => st.id));
+      const allExpanded = allStepIds.length > 0 && allStepIds.every((id) => expandedSteps.has(id));
+      const toggleAllBtn = document.getElementById("btn-toggle-all-steps");
+      if (toggleAllBtn) {
+        toggleAllBtn.textContent = allExpanded ? "Collapse all" : "Expand all";
+        toggleAllBtn.onclick = () => {
+          if (allExpanded) {
+            allStepIds.forEach((id) => expandedSteps.delete(id));
+          } else {
+            allStepIds.forEach((id) => expandedSteps.add(id));
+          }
+          renderTrelloWorkflow();
+        };
+      }
+
+      const board = document.getElementById("wf-board");
+      if (!board) return;
+      const prevScrollLeft = board.scrollLeft;
+      const prevColScrolls = new Map();
+      board.querySelectorAll(".wf-col").forEach((c) => {
+        const b = c.querySelector(".wf-col-body");
+        if (b && c.dataset.stageId) prevColScrolls.set(c.dataset.stageId, b.scrollTop);
+      });
+      board.innerHTML = "";
+
+      const dynamicHumanRoles = getHumanRoles();
+
+      stages.forEach((stage, stageIdx) => {
+        const col = document.createElement("section");
+        col.className = "wf-col";
+        col.dataset.stageId = stage.id;
+        col.setAttribute("aria-label", `${stage.id} ${stage.name}`);
+
+        const head = document.createElement("div");
+        head.className = "wf-col-head";
+        head.innerHTML = `
+          <div class="wf-col-top">
+            <input type="text" class="wf-col-code" value="${escapeAttr(stage.id)}" maxlength="4" aria-label="Stage code" title="Stage code">
+            <textarea class="wf-col-name" rows="1" aria-label="Stage name" placeholder="Stage name">${escapeHtml(stage.name)}</textarea>
+            <div class="step-controls">
+              <button type="button" class="icon-btn" data-col-act="left" ${stageIdx === 0 ? "disabled" : ""} title="Move stage left" aria-label="Move stage left">←</button>
+              <button type="button" class="icon-btn" data-col-act="right" ${stageIdx === stages.length - 1 ? "disabled" : ""} title="Move stage right" aria-label="Move stage right">→</button>
+              <button type="button" class="icon-btn danger" data-col-act="del" ${stages.length <= 1 ? "disabled" : ""} title="Delete stage" aria-label="Delete stage">×</button>
+            </div>
+          </div>
+          <textarea class="wf-col-desc" rows="2" aria-label="Stage description" placeholder="Describe this stage">${escapeHtml(stage.description)}</textarea>
+          <div class="wf-col-meta">
+            <div style="display:inline-flex;align-items:center;gap:10px;">
+              <label><input type="checkbox" data-col-flag="mandatory" ${stage.mandatory ? "checked" : ""}> Mandatory</label>
+              <label><input type="checkbox" data-col-flag="sequential" ${stage.sequential ? "checked" : ""}> Sequential</label>
+            </div>
+            <span>${stage.steps.length} ${stage.steps.length === 1 ? "activity" : "activities"}</span>
+          </div>
+        `;
+
+        head.querySelector(".wf-col-code").addEventListener("input", (e) => {
+          const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          e.target.value = val;
+          if (val) {
+            stage.id = val;
+            col.dataset.stageId = val;
+            markDirty(true);
+          }
+        });
+        const colNameEl = head.querySelector(".wf-col-name");
+        const autoSizeColName = () => {
+          colNameEl.style.height = "auto";
+          colNameEl.style.height = `${Math.max(26, colNameEl.scrollHeight)}px`;
+        };
+        colNameEl.addEventListener("input", (e) => {
+          stage.name = e.target.value.replace(/\r?\n/g, " ");
+          if (e.target.value !== stage.name) e.target.value = stage.name;
+          autoSizeColName();
+          markDirty(true);
+        });
+        colNameEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            colNameEl.blur();
+          }
+        });
+        requestAnimationFrame(autoSizeColName);
+        head.querySelector(".wf-col-desc").addEventListener("input", (e) => {
+          stage.description = e.target.value;
+          markDirty(true);
+        });
+        head.querySelector('[data-col-flag="mandatory"]').addEventListener("change", (e) => {
+          stage.mandatory = e.target.checked;
+          markDirty(true);
+        });
+        head.querySelector('[data-col-flag="sequential"]').addEventListener("change", (e) => {
+          stage.sequential = e.target.checked;
+          markDirty(true);
+        });
+        head.querySelector('[data-col-act="left"]').addEventListener("click", () => {
+          [stages[stageIdx - 1], stages[stageIdx]] = [stages[stageIdx], stages[stageIdx - 1]];
+          markDirty(true);
+          render();
+        });
+        head.querySelector('[data-col-act="right"]').addEventListener("click", () => {
+          [stages[stageIdx], stages[stageIdx + 1]] = [stages[stageIdx + 1], stages[stageIdx]];
+          markDirty(true);
+          render();
+        });
+        head.querySelector('[data-col-act="del"]').addEventListener("click", () => {
+          stages.splice(stageIdx, 1);
+          markDirty(true);
+          render();
+        });
+        col.appendChild(head);
+
+        const body = document.createElement("div");
+        body.className = "wf-col-body";
+
+        const dynamicAiPositions = getAiPositions();
+        const aiPosOptions = dynamicAiPositions.map((p) => ({
+          value: p.id,
+          label: `${p.code ? p.code + " · " : ""}${p.name || "Untitled Position"}`,
+        }));
+        stage.steps.forEach((step, idx) => {
+          if (step.type === "RECOMMENDATION") step.type = "PLANNING";
+          const isApproval = step.type === "HUMAN_APPROVAL";
+          const isPlanning = step.type === "PLANNING";
+          const isExpanded = expandedSteps.has(step.id);
+          const roleOptions = isApproval
+            ? dynamicHumanRoles.map((r) => ({ value: r.id, label: `${r.code ? r.code + " · " : ""}${r.name}` }))
+            : aiPosOptions;
+          if (!isApproval) {
+            step.actor = resolveAiPositionId(step.actor, dynamicAiPositions);
+          } else if (!roleOptions.some((r) => r.value === step.actor)) {
+            step.actor = roleOptions[0] ? roleOptions[0].value : "human:lead_architect";
+          }
+          const attachedRole = isApproval ? dynamicHumanRoles.find((r) => r.id === step.actor) : null;
+          const attachedPos = !isApproval ? dynamicAiPositions.find((p) => p.id === step.actor) : null;
+          const approvers = isApproval ? getUsersForRole(step.actor) : [];
+
+          const aiReview = step.aiReview && typeof step.aiReview === "object"
+            ? step.aiReview
+            : { enabled: false, reviewerPositionId: "" };
+          const reviewerPosOptions = aiPosOptions.filter((o) => o.value !== step.actor);
+          const defaultReviewerOpt = reviewerPosOptions.find((o) => o.value === "pos-13" || /senior analyst/i.test(o.label))
+            || reviewerPosOptions.find((o) => /analyst/i.test(o.label))
+            || reviewerPosOptions[0]
+            || aiPosOptions[0];
+          if (isPlanning && aiReview.enabled) {
+            if (!aiReview.reviewerPositionId || !reviewerPosOptions.some((o) => o.value === aiReview.reviewerPositionId)) {
+              aiReview.reviewerPositionId = defaultReviewerOpt ? defaultReviewerOpt.value : "";
+            }
+          }
+          const reviewerPos = isPlanning && aiReview.enabled
+            ? dynamicAiPositions.find((p) => p.id === aiReview.reviewerPositionId)
+            : null;
+
+          const priorOptions = getPriorStepOptions(stageIdx, idx);
+          if (step.onFailReturnTo && !priorOptions.some((o) => o.value === step.onFailReturnTo)) {
+            step.onFailReturnTo = "";
+          }
+          const failRef = step.onFailReturnTo ? findStepRef(step.onFailReturnTo) : null;
+
+          if (!Array.isArray(step.dependsOn)) step.dependsOn = [];
+          const depRefs = step.dependsOn
+            .map((depId) => ({ id: depId, ref: findStepRef(depId) }))
+            .filter((item) => !!item.ref && item.id !== step.id);
+          step.dependsOn = depRefs.map((item) => item.id);
+          const availDepOptions = [];
+          stages.forEach((stItem) => {
+            stItem.steps.forEach((sItem, sItemIdx) => {
+              if (sItem.id === step.id || step.dependsOn.includes(sItem.id)) return;
+              availDepOptions.push({
+                value: sItem.id,
+                label: `${stItem.id} · ${sItemIdx + 1}. ${sItem.title}`,
+              });
+            });
+          });
+
+          const trig = step.onApproveTrigger && typeof step.onApproveTrigger === "object"
+            ? step.onApproveTrigger
+            : { enabled: false, targetDomain: "", refKind: "artifact", refId: "" };
+          const allDomains = loadDomains();
+          const targetDomList = allDomains.filter((d) => d.code !== wfDomainFilter);
+          const targetDomOpts = flattenDomainTreeOptions(targetDomList.length ? targetDomList : allDomains);
+          const trigDomObj = trig.enabled ? allDomains.find((d) => d.code === trig.targetDomain) : null;
+          const trigRefOpts = trig.refKind === "record" ? loadRecordSchemaOptions() : loadArtifactTypeOptions();
+          if (trig.enabled) {
+            if (!trig.targetDomain || !targetDomOpts.some((o) => o.value === trig.targetDomain)) {
+              trig.targetDomain = targetDomOpts[0] ? targetDomOpts[0].value : "";
+            }
+            if (!trig.refId || !trigRefOpts.some((o) => o.value === trig.refId)) {
+              trig.refId = trigRefOpts[0] ? trigRefOpts[0].value : "";
+            }
+          }
+          const trigRefHit = trig.enabled ? trigRefOpts.find((o) => o.value === trig.refId) : null;
+
+          if (!step.code) step.code = `ACT-${stage.id}-${String(idx + 1).padStart(2, "0")}`;
+          if (isApproval) {
+            if (!step.slaValue || Number(step.slaValue) < 1) step.slaValue = 30;
+            if (step.slaUnit !== "minutes" && step.slaUnit !== "hours") step.slaUnit = "minutes";
+          }
+          const slaPillText = isApproval ? `SLA: ${step.slaValue}${step.slaUnit === "hours" ? "h" : "m"}` : "";
+          const card = document.createElement("article");
+          card.className = `wf-step-card${isApproval ? " is-approval" : ""}${isExpanded ? " is-expanded" : ""}`;
+          card.innerHTML = `
+            <div class="wf-step-head" data-act="toggle" role="button" tabindex="0" aria-expanded="${isExpanded}">
+              <button type="button" class="step-toggle" tabindex="-1" aria-hidden="true">${isExpanded ? "▾" : "▸"}</button>
+              <div class="wf-step-main">
+                <div class="wf-step-title-txt">${idx + 1}. ${escapeHtml(step.title)}</div>
+                <div class="wf-step-pills">
+                  <span class="pic-pill" data-step-code-pill style="font-family:ui-monospace,monospace;">${escapeHtml(step.code)}</span>
+                  <span class="pic-pill" style="${isApproval ? "border-color:var(--gate);color:var(--gate);" : ""}">${escapeHtml(isApproval ? (attachedRole ? ((attachedRole.code ? attachedRole.code + " · " : "") + attachedRole.name) : step.actor) : (attachedPos ? ((attachedPos.code ? attachedPos.code + " · " : "") + attachedPos.name) : step.actor))}</span>
+                  ${isPlanning && aiReview.enabled && reviewerPos ? `<span class="pic-pill" data-step-review-pill style="border-color:var(--primary);color:var(--primary);" title="AI peer review by another AI position">AI Review: ${escapeHtml((reviewerPos.code ? reviewerPos.code + " · " : "") + reviewerPos.name)}</span>` : ""}
+                  ${isApproval ? `<span class="pic-pill" data-step-sla-pill style="font-family:ui-monospace,monospace;" title="Human approval response SLA (office hours)">${escapeHtml(slaPillText)}</span>` : ""}
+                  ${depRefs.length ? `<span class="wf-dep-pill" title="Direct dependencies: ${escapeAttr(depRefs.map((d) => d.ref.stageId + " · " + (d.ref.stepIdx + 1) + ". " + d.ref.step.title).join(", "))}">Deps: ${escapeHtml(depRefs.map((d) => d.ref.stageId + "-" + (d.ref.stepIdx + 1)).join(", "))}</span>` : ""}
+                  ${failRef ? `<span class="wf-fallback-pill" title="If human approval fails, return to ${escapeAttr(failRef.stageId + " · " + (failRef.stepIdx + 1) + ". " + failRef.step.title)}">↩ ${escapeHtml(failRef.stageId)} · ${failRef.stepIdx + 1}. ${escapeHtml(failRef.step.title)}</span>` : ""}
+                  ${isApproval && trig.enabled && trigDomObj ? `<span class="pic-pill" style="border-color:var(--gate-line);background:var(--gate-soft);color:var(--gate);" title="Upon approval, trigger new workstream in ${escapeAttr(trigDomObj.name)}">⚡ → ${escapeHtml(trigDomObj.name)}${trigRefHit ? " · " + escapeHtml(trigRefHit.shortCode || trigRefHit.value) : ""}</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="wf-step-body" ${isExpanded ? "" : "hidden"}>
+              <div class="field">
+                <label>Activity Code</label>
+                <input type="text" data-field="code" value="${escapeAttr(step.code)}" aria-label="Activity code" style="font-family:ui-monospace,monospace;">
+                <span data-field-err="code" role="alert" hidden style="font-size:11px;color:var(--danger);"></span>
+              </div>
+              <div class="field">
+                <label>Activity Title</label>
+                <input type="text" data-field="title" value="${escapeAttr(step.title)}" aria-label="Activity title">
+              </div>
+              <div class="field">
+                <label>Activity Type</label>
+                <div data-field-host="type"></div>
+              </div>
+              <div class="field">
+                <label>${isApproval ? "Assigned Approval Role (Human)" : "PIC (AI Position)"}</label>
+                <div data-field-host="actor"></div>
+              </div>
+              ${isPlanning ? `
+                <div class="field" style="padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);gap:8px;">
+                  <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;color:var(--fg);font-weight:600;margin:0;">
+                    <input type="checkbox" data-field="aiReviewEnabled"${aiReview.enabled ? " checked" : ""}>
+                    Review by another AI Position
+                  </label>
+                  ${aiReview.enabled ? `
+                    <div class="field">
+                      <label>Reviewer (AI Position)</label>
+                      <div data-field-host="aiReviewer"></div>
+                    </div>
+                  ` : `<span style="font-size:11px;color:var(--muted-fg);">Enable to have a different AI position audit and review the plan before proceeding.</span>`}
+                </div>
+              ` : ""}
+              ${isApproval ? `
+                <div class="field">
+                  <label>Approval SLA (Office Hours)</label>
+                  <div style="display:grid;grid-template-columns:minmax(72px,0.7fr) 1fr;gap:6px;align-items:center;">
+                    <input type="number" min="1" max="999" data-field="slaValue" value="${escapeAttr(String(step.slaValue))}" aria-label="Approval SLA duration" style="height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:12.5px;">
+                    <div data-field-host="slaUnit"></div>
+                  </div>
+                </div>
+              ` : ""}
+              <div class="field">
+                <label>Deliverable / Output Artifact</label>
+                <input type="text" data-field="artifact" value="${escapeAttr(step.artifact)}">
+              </div>
+              <div class="field">
+                <label>Direct Dependencies (Activities)</label>
+                <div class="wf-dep-list" data-dep-list>
+                  ${depRefs.length
+                    ? depRefs.map((d) => `<span class="wf-dep-chip" title="${escapeAttr(d.ref.stageId + " · " + (d.ref.stepIdx + 1) + ". " + d.ref.step.title)}"><span>${escapeHtml(d.ref.stageId)} · ${d.ref.stepIdx + 1}. ${escapeHtml(d.ref.step.title)}</span><button type="button" class="wf-dep-rm" data-dep-rm="${escapeAttr(d.id)}" aria-label="Remove dependency" title="Remove dependency">×</button></span>`).join("")
+                    : `<span style="font-size:11px;color:var(--muted-fg);">No direct dependencies defined.</span>`
+                  }
+                </div>
+                <div data-field-host="addDep"></div>
+              </div>
+              <div class="field">
+                <label>On Approval Failure → Return to Activity</label>
+                <div data-field-host="onFailReturnTo"></div>
+              </div>
+              ${isApproval ? `
+                <div class="field" style="padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);gap:8px;">
+                  <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;color:var(--fg);font-weight:600;margin:0;">
+                    <input type="checkbox" data-field="trigEnabled"${trig.enabled ? " checked" : ""}>
+                    On Approval → Trigger New Workstream
+                  </label>
+                  ${trig.enabled ? `
+                    <div class="field">
+                      <label>Target Sub-Domain</label>
+                      <div data-field-host="trigDomain"></div>
+                    </div>
+                    <div class="field">
+                      <label>Reference Type</label>
+                      <div data-field-host="trigRefKind"></div>
+                    </div>
+                    <div class="field">
+                      <label>${trig.refKind === "record" ? "Reference Record Schema" : "Reference Artifact Type"}</label>
+                      <div data-field-host="trigRefId"></div>
+                    </div>
+                  ` : `<span style="font-size:11px;color:var(--muted-fg);">Enable to automatically launch a workstream in another sub-domain with an artifact type or record schema as reference.</span>`}
+                </div>
+                <div class="gate-banner" style="padding:7px 9px;font-size:11.5px;">
+                  <span>
+                    <strong>Approvers:</strong> ${approvers.length ? escapeHtml(approvers.map((u) => u.name).join(", ")) : "<em>No user assigned</em>"}
+                  </span>
+                  <div class="decision-chips">
+                    <span class="decision-chip">Adopt</span>
+                    <span class="decision-chip">Modify</span>
+                    <span class="decision-chip">Reject</span>
+                    <span class="decision-chip">Defer</span>
+                  </div>
+                </div>
+              ` : ""}
+              <div class="wf-step-foot">
+                <div class="step-controls">
+                  <button type="button" class="icon-btn" data-act="up" ${idx === 0 ? "disabled" : ""} title="Move activity up">↑ Up</button>
+                  <button type="button" class="icon-btn" data-act="down" ${idx === stage.steps.length - 1 ? "disabled" : ""} title="Move activity down">↓ Down</button>
+                </div>
+                <button type="button" class="icon-btn danger" data-act="del" title="Remove activity">Remove</button>
+              </div>
+            </div>
+          `;
+
+          const headEl = card.querySelector('[data-act="toggle"]');
+          const toggleStep = () => {
+            if (expandedSteps.has(step.id)) expandedSteps.delete(step.id);
+            else expandedSteps.add(step.id);
+            renderTrelloWorkflow();
+          };
+          headEl.addEventListener("click", toggleStep);
+          headEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleStep();
+            }
+          });
+
+          card.querySelector('[data-field="code"]').addEventListener("input", (e) => {
+            const val = e.target.value.trim();
+            const norm = val.toLowerCase();
+            const errEl = card.querySelector('[data-field-err="code"]');
+            const dup = stages.some((st) => st.steps.some((s) => s !== step && String(s.code || "").trim().toLowerCase() === norm));
+            if (!val || dup) {
+              e.target.setAttribute("aria-invalid", "true");
+              if (errEl) { errEl.textContent = !val ? "Code is required." : "Code must be unique."; errEl.hidden = false; }
+              return;
+            }
+            e.target.removeAttribute("aria-invalid");
+            if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+            step.code = val;
+            const pill = card.querySelector("[data-step-code-pill]");
+            if (pill) pill.textContent = step.code;
+            markDirty(true);
+          });
+          card.querySelector('[data-field="title"]').addEventListener("input", (e) => {
+            step.title = e.target.value;
+            card.querySelector(".wf-step-title-txt").textContent = `${idx + 1}. ${step.title}`;
+            markDirty(true);
+          });
+          card.querySelector('[data-field-host="type"]').appendChild(createShadcnSelect({
+            options: ACTIVITY_TYPES,
+            value: step.type,
+            onChange: (val) => {
+              step.type = val;
+              markDirty(true);
+              renderTrelloWorkflow();
+            }
+          }));
+          card.querySelector('[data-field-host="actor"]').appendChild(createShadcnSelect({
+            options: roleOptions,
+            value: step.actor,
+            searchable: true,
+            searchPlaceholder: isApproval ? "Search approval role..." : "Search AI position...",
+            wrapText: true,
+            onChange: (val) => {
+              step.actor = val;
+              markDirty(true);
+              renderTrelloWorkflow();
+            }
+          }));
+          if (isPlanning) {
+            const revChk = card.querySelector('[data-field="aiReviewEnabled"]');
+            if (revChk) {
+              revChk.addEventListener("change", (e) => {
+                step.aiReview = {
+                  enabled: e.target.checked,
+                  reviewerPositionId: aiReview.reviewerPositionId || (defaultReviewerOpt ? defaultReviewerOpt.value : ""),
+                };
+                markDirty(true);
+                renderTrelloWorkflow();
+              });
+            }
+            const revHost = card.querySelector('[data-field-host="aiReviewer"]');
+            if (revHost && aiReview.enabled) {
+              revHost.appendChild(createShadcnSelect({
+                options: reviewerPosOptions.length ? reviewerPosOptions : aiPosOptions,
+                value: aiReview.reviewerPositionId,
+                searchable: true,
+                searchPlaceholder: "Search reviewer AI position...",
+                wrapText: true,
+                onChange: (val) => {
+                  step.aiReview = { enabled: true, reviewerPositionId: val };
+                  markDirty(true);
+                  renderTrelloWorkflow();
+                }
+              }));
+            }
+          }
+          if (isApproval) {
+            const slaInp = card.querySelector('[data-field="slaValue"]');
+            const slaPill = card.querySelector("[data-step-sla-pill]");
+            const syncSlaPill = () => {
+              if (slaPill) slaPill.textContent = `SLA: ${step.slaValue}${step.slaUnit === "hours" ? "h" : "m"}`;
+            };
+            if (slaInp) {
+              slaInp.addEventListener("input", (e) => {
+                step.slaValue = Math.max(1, Math.min(999, Number(e.target.value) || 1));
+                syncSlaPill();
+                markDirty(true);
+              });
+            }
+            const slaUnitHost = card.querySelector('[data-field-host="slaUnit"]');
+            if (slaUnitHost) {
+              slaUnitHost.appendChild(createShadcnSelect({
+                options: [
+                  { value: "minutes", label: "Minutes" },
+                  { value: "hours", label: "Hours" },
+                ],
+                value: step.slaUnit || "minutes",
+                onChange: (val) => {
+                  step.slaUnit = val === "hours" ? "hours" : "minutes";
+                  syncSlaPill();
+                  markDirty(true);
+                }
+              }));
+            }
+          }
+          card.querySelector('[data-field="artifact"]').addEventListener("input", (e) => {
+            step.artifact = e.target.value;
+            markDirty(true);
+          });
+          const addDepHost = card.querySelector('[data-field-host="addDep"]');
+          if (addDepHost) {
+            if (availDepOptions.length) {
+              addDepHost.appendChild(createShadcnSelect({
+                options: [{ value: "", label: "+ Add dependency activity..." }].concat(availDepOptions),
+                value: "",
+                onChange: (val) => {
+                  if (!val) return;
+                  if (!Array.isArray(step.dependsOn)) step.dependsOn = [];
+                  if (!step.dependsOn.includes(val)) {
+                    step.dependsOn.push(val);
+                    markDirty(true);
+                    renderTrelloWorkflow();
+                  }
+                }
+              }));
+            } else {
+              addDepHost.innerHTML = '<span style="font-size:11px;color:var(--muted-fg);">All other workflow activities are already linked.</span>';
+            }
+          }
+          const depListEl = card.querySelector("[data-dep-list]");
+          if (depListEl) {
+            depListEl.addEventListener("click", (e) => {
+              const rm = e.target.closest("[data-dep-rm]");
+              if (!rm) return;
+              const targetId = rm.dataset.depRm;
+              step.dependsOn = (step.dependsOn || []).filter((id) => id !== targetId);
+              markDirty(true);
+              renderTrelloWorkflow();
+            });
+          }
+          card.querySelector('[data-field-host="onFailReturnTo"]').appendChild(createShadcnSelect({
+            options: priorOptions,
+            value: step.onFailReturnTo || "",
+            onChange: (val) => {
+              step.onFailReturnTo = val || "";
+              markDirty(true);
+              renderTrelloWorkflow();
+            }
+          }));
+          if (isApproval) {
+            const trigChk = card.querySelector('[data-field="trigEnabled"]');
+            if (trigChk) {
+              trigChk.addEventListener("change", (e) => {
+                step.onApproveTrigger = {
+                  enabled: e.target.checked,
+                  targetDomain: trig.targetDomain || (targetDomOpts[0] ? targetDomOpts[0].value : ""),
+                  refKind: trig.refKind || "artifact",
+                  refId: trig.refId || "",
+                };
+                markDirty(true);
+                renderTrelloWorkflow();
+              });
+            }
+            if (trig.enabled) {
+              const tdHost = card.querySelector('[data-field-host="trigDomain"]');
+              const rkHost = card.querySelector('[data-field-host="trigRefKind"]');
+              const riHost = card.querySelector('[data-field-host="trigRefId"]');
+              if (tdHost) {
+                tdHost.appendChild(createShadcnSelect({
+                  options: targetDomOpts,
+                  value: trig.targetDomain,
+                  onChange: (val) => {
+                    step.onApproveTrigger = Object.assign({}, trig, { enabled: true, targetDomain: val });
+                    markDirty(true);
+                    renderTrelloWorkflow();
+                  }
+                }));
+              }
+              if (rkHost) {
+                rkHost.appendChild(createShadcnSelect({
+                  options: [
+                    { value: "artifact", label: "Artifact Type" },
+                    { value: "record", label: "Record Schema" },
+                  ],
+                  value: trig.refKind || "artifact",
+                  onChange: (val) => {
+                    const nextOpts = val === "record" ? loadRecordSchemaOptions() : loadArtifactTypeOptions();
+                    step.onApproveTrigger = Object.assign({}, trig, {
+                      enabled: true,
+                      refKind: val,
+                      refId: nextOpts[0] ? nextOpts[0].value : "",
+                    });
+                    markDirty(true);
+                    renderTrelloWorkflow();
+                  }
+                }));
+              }
+              if (riHost) {
+                riHost.appendChild(createShadcnSelect({
+                  options: trigRefOpts,
+                  value: trig.refId,
+                  onChange: (val) => {
+                    step.onApproveTrigger = Object.assign({}, trig, { enabled: true, refId: val });
+                    markDirty(true);
+                    renderTrelloWorkflow();
+                  }
+                }));
+              }
+            }
+          }
+          card.querySelector('[data-act="up"]').addEventListener("click", () => {
+            [stage.steps[idx - 1], stage.steps[idx]] = [stage.steps[idx], stage.steps[idx - 1]];
+            markDirty(true);
+            renderTrelloWorkflow();
+          });
+          card.querySelector('[data-act="down"]').addEventListener("click", () => {
+            [stage.steps[idx], stage.steps[idx + 1]] = [stage.steps[idx + 1], stage.steps[idx]];
+            markDirty(true);
+            renderTrelloWorkflow();
+          });
+          card.querySelector('[data-act="del"]').addEventListener("click", () => {
+            stage.steps.splice(idx, 1);
+            markDirty(true);
+            renderTrelloWorkflow();
+          });
+
+          body.appendChild(card);
+        });
+        col.appendChild(body);
+
+        const foot = document.createElement("div");
+        foot.className = "wf-col-foot";
+        const addStepBtn = document.createElement("button");
+        addStepBtn.type = "button";
+        addStepBtn.textContent = "+ Add activity";
+        addStepBtn.addEventListener("click", () => {
+          const newId = `${stage.id.toLowerCase()}-${Date.now()}`;
+          stage.steps.push({
+            id: newId,
+            title: "New activity",
+            type: "PERFORM",
+            actor: "job:architect",
+            artifact: "Deliverable artifact",
+            onFailReturnTo: ""
+          });
+          expandedSteps.add(newId);
+          markDirty(true);
+          renderTrelloWorkflow();
+        });
+        foot.appendChild(addStepBtn);
+        col.appendChild(foot);
+
+        board.appendChild(col);
+        if (prevColScrolls.has(stage.id)) {
+          body.scrollTop = prevColScrolls.get(stage.id);
+        }
+      });
+
+      const addColBtn = document.createElement("button");
+      addColBtn.type = "button";
+      addColBtn.className = "wf-add-col";
+      addColBtn.textContent = "+ Add Stage";
+      addColBtn.addEventListener("click", () => {
+        const trigger = document.getElementById("btn-add-stage");
+        if (trigger) trigger.click();
+      });
+      board.appendChild(addColBtn);
+
+      board.scrollLeft = prevScrollLeft;
+    }
+
+    // Allow vertical mouse-wheel scrolling inside an overflowing activity viewport (.wf-col-body);
+    // otherwise convert vertical wheel motion into horizontal Trello board scrolling.
+    const wfBoardEl = document.getElementById("wf-board");
+    if (wfBoardEl) {
+      wfBoardEl.addEventListener("wheel", (e) => {
+        if (e.target && e.target.closest && e.target.closest(".ui-select-menu")) return;
+        const colBody = e.target && e.target.closest ? e.target.closest(".wf-col-body") : null;
+        if (colBody && colBody.scrollHeight > colBody.clientHeight + 2) {
+          return;
+        }
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && wfBoardEl.scrollWidth > wfBoardEl.clientWidth) {
+          wfBoardEl.scrollLeft += e.deltaY;
+          e.preventDefault();
+        }
+      }, { passive: false });
+      wfBoardEl.addEventListener("scroll", (e) => {
+        if (!e.target || !e.target.closest || !e.target.closest(".ui-select-menu")) closeAllShadcnMenus(null);
+      }, { capture: true, passive: true });
+    }
+
+    function render() {
+      renderTrelloWorkflow();
+    }
+
+    const addStageDialog = document.getElementById("add-stage-dialog");
+    const addStageForm = document.getElementById("add-stage-form");
+    const newStagePosHost = document.getElementById("new-stage-pos-host");
+    let newStagePosVal = "0";
+
+    document.getElementById("btn-add-stage").addEventListener("click", () => {
+      addStageForm.reset();
+      document.getElementById("new-stage-code").value = `S${stages.length + 1}`;
+      const posOpts = [
+        { value: "0", label: `At the beginning (before ${stages[0]?.id || "first"})` },
+        ...stages.map((s, i) => ({ value: String(i + 1), label: `After ${s.id} · ${s.name}` }))
+      ];
+      newStagePosVal = String(stages.length);
+      newStagePosHost.innerHTML = "";
+      newStagePosHost.appendChild(createShadcnSelect({
+        options: posOpts,
+        value: newStagePosVal,
+        onChange: (v) => { newStagePosVal = v; }
+      }));
+      addStageDialog.showModal();
+      document.getElementById("new-stage-name").focus();
+    });
+
+    document.getElementById("add-stage-cancel").addEventListener("click", () => addStageDialog.close());
+
+    addStageForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let code = document.getElementById("new-stage-code").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const name = document.getElementById("new-stage-name").value.trim();
+      if (!code || !name) return;
+      if (stages.some((s) => s.id === code)) {
+        code = `${code.slice(0, 3)}${stages.length + 1}`;
+      }
+      const desc = document.getElementById("new-stage-desc").value.trim() || "Describe what this stage produces and who signs it off.";
+      const insertAt = Number(newStagePosVal);
+      const mandatory = document.getElementById("new-stage-mandatory").checked;
+      const includeGate = document.getElementById("new-stage-gate").checked;
+
+      const steps = [
+        { id: `${code.toLowerCase()}-1`, title: `${name} Execution`, type: "PERFORM", actor: "job:architect", artifact: `${name} Deliverable`, onFailReturnTo: "" }
+      ];
+      if (includeGate) {
+        steps.push({ id: `${code.toLowerCase()}-2`, title: `${name} Sign-off`, type: "HUMAN_APPROVAL", actor: "human:lead_architect", artifact: `Approved ${name} Baseline`, onFailReturnTo: `${code.toLowerCase()}-1` });
+      }
+
+      stages.splice(insertAt, 0, {
+        id: code,
+        name,
+        description: desc,
+        mandatory,
+        sequential: true,
+        steps
+      });
+      activeStageId = code;
+      markDirty(true);
+      addStageDialog.close();
+      renderWfDomainFilter();
+      render();
+      const addedCol = document.querySelector(`.wf-col[data-stage-id="${code}"]`);
+      if (addedCol) addedCol.scrollIntoView({ inline: "center", behavior: "smooth" });
+    });
+
+    document.getElementById("btn-save").addEventListener("click", () => {
+      localStorage.setItem(storageKeyFor(wfDomainFilter), JSON.stringify(stages));
+      markDirty(false);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "avrig-workflow-updated", domain: wfDomainFilter }, "*");
+      }
+    });
+
+    const resetDialog = document.getElementById("reset-dialog");
+    document.getElementById("btn-reset").addEventListener("click", () => resetDialog.showModal());
+    document.getElementById("dialog-cancel").addEventListener("click", () => resetDialog.close());
+    document.getElementById("dialog-confirm").addEventListener("click", () => {
+      const doms = loadDomains();
+      const activeDom = doms.find(d => d.code === wfDomainFilter);
+      stages = baselineForDomain(wfDomainFilter, activeDom ? activeDom.name : wfDomainFilter);
+      localStorage.removeItem(storageKeyFor(wfDomainFilter));
+      if (wfDomainFilter === "swe") localStorage.removeItem(STORAGE_KEY);
+      activeStageId = stages[0]?.id || null;
+      markDirty(false);
+      resetDialog.close();
+      renderWfDomainFilter();
+      render();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "avrig-workflow-updated", domain: wfDomainFilter }, "*");
+      }
+    });
+
+    // Sync when Human Roles or Users change in Settings
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "avrig-roles-updated") render();
+    });
+    function loadDomains() {
+      try {
+        const raw = localStorage.getItem("avrig-domains-v2") || localStorage.getItem("avrig-domains-v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return [
+        { code: "swe", name: "Software Engineering" },
+        { code: "finops", name: "Finance & Operations" },
+        { code: "product", name: "Product & Growth" },
+      ];
+    }
+    function loadArtifactTypeOptions() {
+      try {
+        const raw = localStorage.getItem("avrig-stage-doc-specs-v2") || localStorage.getItem("avrig-stage-doc-specs-v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            return parsed.map((s) => ({
+              value: s.code || s.id,
+              shortCode: s.code || s.id,
+              label: `${s.code || s.id} · ${s.name}${s.type ? " (" + s.type + ")" : ""}`,
+            }));
+          }
+        }
+      } catch (e) {}
+      return [
+        { value: "DOC-PR-CHARTER", shortCode: "DOC-PR-CHARTER", label: "DOC-PR-CHARTER · Approved Project Charter (Markdown)" },
+        { value: "DOC-US-BASELINE", shortCode: "DOC-US-BASELINE", label: "DOC-US-BASELINE · Requirements Baseline (Markdown)" },
+        { value: "DOC-SA-PLAN", shortCode: "DOC-SA-PLAN", label: "DOC-SA-PLAN · Authorized Implementation Plan (Markdown)" },
+        { value: "DOC-DM-DDL", shortCode: "DOC-DM-DDL", label: "DOC-DM-DDL · Schema DDL & Migrations (SQL)" },
+        { value: "DOC-FIN-RECON", shortCode: "DOC-FIN-RECON", label: "DOC-FIN-RECON · Reconciliation Match Matrix (JSON)" },
+      ];
+    }
+    function loadRecordSchemaOptions() {
+      try {
+        const raw = localStorage.getItem("avrig-record-schemas-v2") || localStorage.getItem("avrig-record-schemas-v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            return parsed.map((r) => ({
+              value: r.code || r.id,
+              shortCode: r.code || r.id,
+              label: `${r.code || r.id} · ${r.name}`,
+            }));
+          }
+        }
+      } catch (e) {}
+      return [
+        { value: "REC-CHANGE", shortCode: "REC-CHANGE", label: "REC-CHANGE · Change & Release Record" },
+        { value: "REC-INVOICE", shortCode: "REC-INVOICE", label: "REC-INVOICE · Vendor & Settlement Invoice" },
+        { value: "REC-SETTLEMENT", shortCode: "REC-SETTLEMENT", label: "REC-SETTLEMENT · Settlement Transaction Record" },
+        { value: "REC-JOURNAL", shortCode: "REC-JOURNAL", label: "REC-JOURNAL · GL Journal Adjustment" },
+      ];
+    }
+    function flattenDomainTreeOptions(doms) {
+      const byParent = Object.create(null);
+      const codeSet = new Set(doms.map((d) => d.code));
+      doms.forEach((d) => {
+        const p = d.parentCode && codeSet.has(d.parentCode) && d.parentCode !== d.code ? d.parentCode : "__root__";
+        if (!byParent[p]) byParent[p] = [];
+        byParent[p].push(d);
+      });
+      const out = [];
+      const visited = new Set();
+      function walk(parentKey, depth, ancestorLines) {
+        const siblings = byParent[parentKey] || [];
+        siblings.forEach((d, idx) => {
+          if (visited.has(d.code)) return;
+          visited.add(d.code);
+          const isLast = idx === siblings.length - 1;
+          const kids = byParent[d.code] || [];
+          out.push({
+            value: d.code,
+            label: d.name,
+            triggerLabel: d.name,
+            code: d.code,
+            depth,
+            hasChildren: kids.length > 0,
+            isLast,
+            ancestorLines: ancestorLines.slice(),
+          });
+          walk(d.code, depth + 1, depth === 0 ? ancestorLines : ancestorLines.concat([!isLast]));
+        });
+      }
+      walk("__root__", 0, []);
+      return out;
+    }
+    function renderWfDomainFilter() {
+      const host = document.getElementById("wf-domain-host");
+      if (!host || typeof createShadcnSelect !== "function") return;
+      const doms = loadDomains();
+      if (!doms.some(d => d.code === wfDomainFilter)) wfDomainFilter = doms[0] ? doms[0].code : "swe";
+      const activeDom = doms.find(d => d.code === wfDomainFilter);
+      const titleEl = document.querySelector(".topbar-title");
+      if (titleEl && activeDom) titleEl.textContent = activeDom.name + " Workflow";
+      host.innerHTML = "";
+      host.appendChild(createShadcnSelect({
+        value: wfDomainFilter,
+        options: flattenDomainTreeOptions(doms),
+        onChange: (v) => {
+          wfDomainFilter = v;
+          const nextDom = doms.find(d => d.code === v);
+          if (titleEl && nextDom) titleEl.textContent = nextDom.name + " Workflow";
+          stages = loadState(wfDomainFilter, nextDom ? nextDom.name : wfDomainFilter);
+          activeStageId = wfDomainFilter === "swe" && stages[5] ? stages[5].id : (stages[0]?.id || null);
+          if (window.__wfExpandedSteps) window.__wfExpandedSteps.clear();
+          const pill = document.getElementById("dirty-indicator");
+          if (pill) { pill.textContent = "Canonical baseline"; pill.classList.remove("is-dirty"); }
+          isDirty = false;
+          render();
+        },
+      }));
+    }
+
+    window.addEventListener("storage", (event) => {
+      if (event.key === "avrig-human-roles-v1" || event.key === "avrig-users-v1" || event.key === "avrig-employees-v1" || event.key === "avrig.positions.v1" || event.key === "avrig-jobs-v1") render();
+      if (event.key === "avrig-domains-v1" || event.key === "avrig-domains-v2") renderWfDomainFilter();
+    });
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "avrig-domains-updated") renderWfDomainFilter();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.shiftKey && e.target && e.target.tagName === "TEXTAREA") {
+        e.stopPropagation();
+      }
+    }, true);
+
+    renderWfDomainFilter();
+    render();
+  </script>
+  <script src="./chrome.js"></script>
+</body>
+</html>

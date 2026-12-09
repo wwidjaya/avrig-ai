@@ -212,14 +212,16 @@
     }
     .wf-col-desc {
       width: 100%;
-      height: 26px;
-      padding: 0 7px;
+      min-height: 44px;
+      padding: 5px 7px;
       border-radius: 6px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted-fg);
       font: inherit;
       font-size: 11.5px;
+      line-height: 1.4;
+      resize: vertical;
     }
     .wf-col-desc:hover, .wf-col-desc:focus {
       border-color: var(--border);
@@ -300,6 +302,51 @@
       color: var(--danger);
       line-height: 1.2;
     }
+    .wf-dep-pill {
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .wf-dep-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+    .wf-dep-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+      background: color-mix(in srgb, var(--primary) 10%, var(--bg));
+      color: var(--fg);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .wf-dep-chip > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wf-dep-rm {
+      border: 0;
+      background: transparent;
+      color: var(--muted-fg);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+    .wf-dep-rm:hover { color: var(--danger); }
     .wf-step-body {
       display: flex;
       flex-direction: column;
@@ -910,6 +957,49 @@
       gap: 8px;
     }
 
+    /* Salient Hierarchical Treeview inside Domain Select Dropdown */
+    .ui-select.is-wrappable .ui-select-trigger { height: auto; min-height: 34px; padding: 6px 10px; align-items: center; }
+    .ui-select.is-wrappable .ui-select-val { white-space: normal; overflow: visible; text-overflow: unset; line-height: 1.35; text-align: left; word-break: break-word; overflow-wrap: anywhere; }
+    .ui-select.is-wrappable .ui-select-items { display: flex; flex-direction: column; gap: 2px; }
+    .ui-select.is-wrappable .ui-select-item { height: auto; min-height: 30px; padding: 6px 10px; align-items: flex-start; }
+    .ui-select.is-wrappable .ui-select-item > span { flex: 1 1 auto; min-width: 0; white-space: normal; line-height: 1.35; text-align: left; word-break: break-word; overflow-wrap: anywhere; }
+    .wf-step-pills .pic-pill { white-space: normal; word-break: break-word; line-height: 1.3; }
+    .ui-select-menu.is-tree { min-width: 296px; max-height: 340px; padding: 6px; }
+    .ui-select-item.is-tree-item { min-height: 30px; padding: 4px 8px; gap: 6px; align-items: center; }
+    .ui-select-item.is-tree-root {
+      margin-top: 4px; padding-top: 6px; padding-bottom: 6px;
+      border-top: 1px solid var(--border-soft); font-weight: 600; color: var(--fg);
+    }
+    .ui-select-item.is-tree-root:first-child { border-top: 0; margin-top: 0; }
+    .ui-tree-row-inner { display: inline-flex; align-items: stretch; flex: 1; min-width: 0; align-self: stretch; }
+    .ui-tree-guide { position: relative; width: 18px; flex-shrink: 0; align-self: stretch; }
+    .ui-tree-guide.has-line::before {
+      content: ""; position: absolute; left: 8px; top: -5px; bottom: -5px;
+      width: 1px; background: color-mix(in srgb, var(--muted-fg) 42%, transparent);
+    }
+    .ui-tree-branch { position: relative; width: 18px; flex-shrink: 0; align-self: stretch; }
+    .ui-tree-branch::before {
+      content: ""; position: absolute; left: 8px; top: -5px; bottom: -5px;
+      width: 1px; background: color-mix(in srgb, var(--muted-fg) 48%, transparent);
+    }
+    .ui-tree-branch.is-last::before { bottom: 50%; }
+    .ui-tree-branch::after {
+      content: ""; position: absolute; left: 8px; top: 50%; width: 9px; height: 1px;
+      background: color-mix(in srgb, var(--muted-fg) 48%, transparent);
+    }
+    .ui-tree-dot {
+      width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0;
+      align-self: center; margin-right: 7px; background: var(--primary);
+    }
+    .ui-tree-dot.is-leaf { width: 5px; height: 5px; background: color-mix(in srgb, var(--muted-fg) 70%, transparent); }
+    .ui-tree-lbl { align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+    .ui-tree-code {
+      margin-left: auto; padding: 1px 6px; border-radius: 5px;
+      font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 500;
+      color: var(--muted-fg); background: var(--bg); border: 1px solid var(--border-soft);
+      flex-shrink: 0; align-self: center;
+    }
+
     /* Embed mode when loaded inside workspace Settings dialog */
     body.is-embedded .settings-nav { display: none; }
     body.is-embedded .shell { grid-template-columns: 1fr; }
@@ -978,7 +1068,7 @@
       </a>
       <a class="nav-item" href="#agent">
         <svg viewBox="0 0 24 24"><rect width="18" height="10" x="3" y="11" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" x2="8" y1="16" y2="16"/><line x1="16" x2="16" y1="16" y2="16"/></svg>
-        Agent
+        Job
       </a>
       <a class="nav-item" href="#deployment">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
@@ -1045,7 +1135,7 @@
       </div>
       <div class="field">
         <label for="new-stage-desc">Description</label>
-        <input type="text" id="new-stage-desc" placeholder="What this stage produces and what it verifies.">
+        <textarea id="new-stage-desc" rows="3" placeholder="What this stage produces and what it verifies." style="resize:vertical;"></textarea>
       </div>
       <div class="field">
         <label>Insert Position</label>
@@ -1073,6 +1163,14 @@
   </dialog>
 
   <script>
+    try {
+      ["avrig-workflow-v1", "avrig-employees-v1"].forEach((k) => {
+        const raw = localStorage.getItem(k);
+        if (raw && /\bagent:[a-z0-9_-]+/i.test(raw)) {
+          localStorage.setItem(k, raw.replace(/\bagent:([a-z0-9_-]+)/gi, "job:$1"));
+        }
+      });
+    } catch {}
     if (new URLSearchParams(location.search).get("embed") === "1") {
       document.body.classList.add("is-embedded");
     }
@@ -1093,29 +1191,75 @@
     document.addEventListener("click", (e) => { if (!e.target.closest(".ui-select")) closeAllShadcnMenus(null); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAllShadcnMenus(null); });
 
-    function createShadcnSelect({ options, value, placeholder = "Select...", onChange }) {
+    function createShadcnSelect({ options, value, placeholder = "Select...", searchable = false, searchPlaceholder = "Search...", wrapText = false, onChange }) {
       const wrap = document.createElement("div");
-      wrap.className = "ui-select";
+      wrap.className = "ui-select" + (wrapText ? " is-wrappable" : "");
       let currentVal = String(value);
       const findOpt = (v) => options.find((o) => String(o.value) === String(v));
       const initial = findOpt(currentVal);
+      const hasTree = options.some((o) => typeof o.depth === "number");
 
       const trigger = document.createElement("button");
       trigger.type = "button";
       trigger.className = "ui-select-trigger";
       trigger.setAttribute("aria-haspopup", "listbox");
       trigger.setAttribute("aria-expanded", "false");
-      trigger.innerHTML = `<span class="ui-select-val">${initial ? initial.label : placeholder}</span>${CHEV_SVG}`;
+      trigger.innerHTML = `<span class="ui-select-val">${initial ? (initial.triggerLabel || initial.label) : placeholder}</span>${CHEV_SVG}`;
 
       const menu = document.createElement("div");
-      menu.className = "ui-select-menu";
+      menu.className = "ui-select-menu" + (hasTree ? " is-tree" : "");
       menu.setAttribute("role", "listbox");
       menu.hidden = true;
 
+      let searchQuery = "";
+      let searchInp = null;
+      if (searchable) {
+        const searchWrap = document.createElement("div");
+        searchWrap.style.cssText = "position:sticky;top:0;z-index:2;padding:6px;background:var(--popover,var(--bg));border-bottom:1px solid var(--border-soft);";
+        searchInp = document.createElement("input");
+        searchInp.type = "search";
+        searchInp.className = "ui-select-search";
+        searchInp.placeholder = searchPlaceholder || "Search...";
+        searchInp.style.cssText = "width:100%;height:30px;padding:0 9px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:12px;box-sizing:border-box;";
+        searchInp.addEventListener("pointerdown", (e) => e.stopPropagation());
+        searchInp.addEventListener("click", (e) => e.stopPropagation());
+        searchInp.addEventListener("input", (e) => {
+          searchQuery = e.target.value;
+          paintMenu();
+        });
+        searchWrap.appendChild(searchInp);
+        menu.appendChild(searchWrap);
+      }
+
+      const itemsHost = document.createElement("div");
+      itemsHost.className = "ui-select-items";
+      menu.appendChild(itemsHost);
+
       const paintMenu = () => {
-        menu.innerHTML = options.map((o) =>
-          `<button type="button" class="ui-select-item" role="option" data-val="${String(o.value)}" aria-selected="${String(String(o.value) === currentVal)}"><span>${o.label}</span>${CHECK_SVG}</button>`
-        ).join("");
+        const q = searchQuery.trim().toLowerCase();
+        const visible = q ? options.filter((o) => ((o.label || "") + " " + (o.triggerLabel || "") + " " + (o.value || "")).toLowerCase().includes(q)) : options;
+        if (!visible.length) {
+          itemsHost.innerHTML = `<div style="padding:10px 12px;font-size:12px;color:var(--muted-fg);text-align:center;">No matching items</div>`;
+          return;
+        }
+        itemsHost.innerHTML = visible.map((o) => {
+          if (hasTree) {
+            const depth = typeof o.depth === "number" ? o.depth : 0;
+            const cls = "ui-select-item is-tree-item" + (depth === 0 ? " is-tree-root" : "");
+            let guidesHtml = "";
+            if (depth > 0) {
+              const anc = Array.isArray(o.ancestorLines) ? o.ancestorLines : [];
+              for (let g = 0; g < depth - 1; g++) {
+                guidesHtml += `<span class="ui-tree-guide${anc[g] ? " has-line" : ""}" aria-hidden="true"></span>`;
+              }
+              guidesHtml += `<span class="ui-tree-branch${o.isLast ? " is-last" : ""}" aria-hidden="true"></span>`;
+            }
+            const dotHtml = `<span class="ui-tree-dot${depth > 0 && !o.hasChildren ? " is-leaf" : ""}" aria-hidden="true"></span>`;
+            const codeHtml = o.code ? `<span class="ui-tree-code">${o.code}</span>` : "";
+            return `<button type="button" class="${cls}" role="option" data-val="${String(o.value)}" aria-selected="${String(String(o.value) === currentVal)}"><span class="ui-tree-row-inner">${guidesHtml}${dotHtml}<span class="ui-tree-lbl">${o.label}</span>${codeHtml}</span>${CHECK_SVG}</button>`;
+          }
+          return `<button type="button" class="ui-select-item" role="option" data-val="${String(o.value)}" aria-selected="${String(String(o.value) === currentVal)}"><span>${o.label}</span>${CHECK_SVG}</button>`;
+        }).join("");
       };
       paintMenu();
 
@@ -1124,19 +1268,26 @@
         const open = wrap.getAttribute("data-open") === "true";
         closeAllShadcnMenus(open ? null : wrap);
         if (!open) {
+          if (searchInp) {
+            searchQuery = "";
+            searchInp.value = "";
+            paintMenu();
+          }
           wrap.setAttribute("data-open", "true");
           menu.hidden = false;
           trigger.setAttribute("aria-expanded", "true");
           const rect = trigger.getBoundingClientRect();
-          const menuH = Math.min(240, menu.scrollHeight || 180);
+          const menuW = hasTree ? Math.max(rect.width, 296) : rect.width;
+          const menuH = Math.min(340, menu.scrollHeight || 220);
           const spaceBelow = window.innerHeight - rect.bottom - 12;
           const placeAbove = spaceBelow < menuH && rect.top > spaceBelow;
           menu.style.position = "fixed";
-          menu.style.left = `${Math.max(8, Math.min(window.innerWidth - rect.width - 8, rect.left))}px`;
-          menu.style.width = `${rect.width}px`;
-          menu.style.minWidth = `${rect.width}px`;
+          menu.style.left = `${Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.left))}px`;
+          menu.style.width = `${menuW}px`;
+          menu.style.minWidth = `${menuW}px`;
           menu.style.top = placeAbove ? `${Math.max(8, rect.top - menuH - 4)}px` : `${rect.bottom + 4}px`;
           menu.style.zIndex = "120";
+          if (searchInp) setTimeout(() => searchInp.focus(), 0);
         }
       });
       menu.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -1146,7 +1297,7 @@
         e.stopPropagation();
         currentVal = item.dataset.val;
         const hit = findOpt(currentVal);
-        trigger.querySelector(".ui-select-val").textContent = hit ? hit.label : currentVal;
+        trigger.querySelector(".ui-select-val").textContent = hit ? (hit.triggerLabel || hit.label) : currentVal;
         paintMenu();
         closeAllShadcnMenus(null);
         if (onChange) setTimeout(() => onChange(currentVal), 0);
@@ -1158,33 +1309,63 @@
     }
 
     const ACTIVITY_TYPES = [
-      { value: "RECOMMENDATION", label: "Recommendation (Agent proposal)" },
-      { value: "PERFORM", label: "Perform (Agent execution)" },
+      { value: "PLANNING", label: "Planning" },
+      { value: "PERFORM", label: "Perform (Job execution)" },
       { value: "AUDIT_GATE", label: "Audit Gate (Specialist check)" },
       { value: "HUMAN_APPROVAL", label: "Human Approval (Mandatory sign-off)" }
     ];
 
-    const AGENT_ROLES = [
-      "agent:architect",
-      "agent:plan",
-      "agent:analyst",
-      "agent:designer",
-      "agent:edm",
-      "agent:explore",
-      "agent:be",
-      "agent:fe",
-      "agent:build",
-      "agent:tester",
-      "agent:infra",
-      "agent:km"
+    const DEFAULT_AI_POSITIONS = [
+      { id: "pos-3", code: "POS-ARCH-001", name: "Principal Solution Architect", jobId: "job:architect", actorType: "ai" },
+      { id: "pos-13", code: "POS-ANL-001", name: "Senior Analyst", jobId: "job:analyst", actorType: "ai" },
+      { id: "pos-4", code: "POS-BE-001", name: "Senior Backend Engineer", jobId: "job:be", actorType: "ai" },
+      { id: "pos-5", code: "POS-FE-001", name: "Senior Frontend Engineer", jobId: "job:fe", actorType: "ai" },
+      { id: "pos-6", code: "POS-EDM-001", name: "Enterprise Data Architect", jobId: "job:data-architect", actorType: "ai" },
+      { id: "pos-8", code: "POS-QA-001", name: "Quality Verification Specialist", jobId: "job:tester", actorType: "ai" },
+      { id: "pos-9", code: "POS-UX-001", name: "Product Designer", jobId: "job:designer", actorType: "ai" }
     ];
 
+    function getAiPositions() {
+      try {
+        const raw = localStorage.getItem("avrig.positions.v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.positions) ? parsed.positions : []);
+          const aiList = list.filter((p) => p && p.actorType !== "human");
+          if (aiList.length) return aiList;
+        }
+      } catch {}
+      return DEFAULT_AI_POSITIONS;
+    }
+
+    function resolveAiPositionId(actorVal, aiPositions) {
+      if (!aiPositions.length) return actorVal || "";
+      if (aiPositions.some((p) => p.id === actorVal)) return actorVal;
+      const norm = String(actorVal || "").replace(/^agent:/, "job:");
+      const exact = aiPositions.find((p) => p.jobId === norm);
+      if (exact) return exact.id;
+      if (norm === "job:edm") {
+        const edm = aiPositions.find((p) => /data|edm/i.test(p.name) || /data|edm/i.test(p.code || ""));
+        if (edm) return edm.id;
+      }
+      if (norm === "job:plan" || norm === "job:analyst" || norm === "job:explore" || norm === "job:km") {
+        const arch = aiPositions.find((p) => p.jobId === "job:architect");
+        if (arch) return arch.id;
+      }
+      if (norm === "job:build" || norm === "job:infra") {
+        const be = aiPositions.find((p) => p.jobId === "job:be");
+        if (be) return be.id;
+      }
+      return aiPositions[0].id;
+    }
+
     const DEFAULT_HUMAN_ROLES = [
-      { id: "human:product_owner", name: "Product Owner", canApprove: true },
-      { id: "human:lead_architect", name: "Lead Architect", canApprove: true },
-      { id: "human:design_authority", name: "Design Authority", canApprove: true },
-      { id: "human:qa_lead", name: "QA Lead", canApprove: true },
-      { id: "human:security_officer", name: "Security Officer", canApprove: true }
+      { id: "human:platform_admin", code: "ROL-006", name: "Platform Administrator", canApprove: true },
+      { id: "human:product_owner", code: "ROL-001", name: "Product Owner", canApprove: true },
+      { id: "human:lead_architect", code: "ROL-002", name: "Lead Architect", canApprove: true },
+      { id: "human:design_authority", code: "ROL-003", name: "Design Authority", canApprove: true },
+      { id: "human:qa_lead", code: "ROL-004", name: "QA Lead", canApprove: true },
+      { id: "human:security_officer", code: "ROL-005", name: "Security Officer", canApprove: true }
     ];
 
     function getHumanRoles() {
@@ -1193,8 +1374,12 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length) {
-            const eligible = parsed.filter((r) => r.canApprove !== false);
-            return eligible.length ? eligible : parsed;
+            const normalized = parsed.map((r, idx) => ({
+              ...r,
+              code: r.code || `ROL-${String(idx + 1).padStart(3, "0")}`,
+            }));
+            const eligible = normalized.filter((r) => r.canApprove !== false);
+            return eligible.length ? eligible : normalized;
           }
         }
       } catch {}
@@ -1216,13 +1401,29 @@
 
     function getUsersForRole(roleId) {
       try {
-        const raw = localStorage.getItem("avrig-users-v1");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            return parsed.filter((u) => (Array.isArray(u.roleIds) ? u.roleIds.includes(roleId) : u.roleId === roleId));
+        const rawUsers = localStorage.getItem("avrig-users-v1");
+        const users = rawUsers ? JSON.parse(rawUsers) : [];
+        if (!Array.isArray(users) || !users.length) return [];
+
+        const rawRoles = localStorage.getItem("avrig-human-roles-v1");
+        const roles = rawRoles ? JSON.parse(rawRoles) : DEFAULT_HUMAN_ROLES;
+        const targetRole = Array.isArray(roles) ? roles.find((r) => r.id === roleId) : null;
+        const rolePosIds = targetRole
+          ? (Array.isArray(targetRole.positionIds) ? targetRole.positionIds : (targetRole.positionId ? [targetRole.positionId] : []))
+          : [];
+
+        const rawEmps = localStorage.getItem("avrig-employees-v1");
+        const emps = rawEmps ? JSON.parse(rawEmps) : [];
+        const empById = new Map();
+        if (Array.isArray(emps)) emps.forEach((e) => empById.set(e.id, e));
+
+        return users.filter((u) => {
+          if (u.employeeId && empById.has(u.employeeId) && rolePosIds.length) {
+            const emp = empById.get(u.employeeId);
+            if (emp && emp.positionId && rolePosIds.includes(emp.positionId)) return true;
           }
-        }
+          return Array.isArray(u.roleIds) ? u.roleIds.includes(roleId) : u.roleId === roleId;
+        });
       } catch {}
       return [];
     }
@@ -1235,7 +1436,7 @@
         mandatory: true,
         sequential: true,
         steps: [
-          { id: "pr-1", title: "Scope & Vision Synthesis", type: "RECOMMENDATION", actor: "agent:architect", artifact: "Project Context Brief" },
+          { id: "pr-1", title: "Scope & Vision Synthesis", type: "PLANNING", actor: "job:architect", artifact: "Project Context Brief" },
           { id: "pr-2", title: "Intent Sign-off", type: "HUMAN_APPROVAL", actor: "human:product_owner", artifact: "Approved Project Charter" }
         ]
       },
@@ -1246,7 +1447,7 @@
         mandatory: true,
         sequential: true,
         steps: [
-          { id: "ba-1", title: "Capability & Value Stream Modeling", type: "PERFORM", actor: "agent:plan", artifact: "Business Architecture Blueprint" }
+          { id: "ba-1", title: "Capability & Value Stream Modeling", type: "PERFORM", actor: "job:plan", artifact: "Business Architecture Blueprint" }
         ]
       },
       {
@@ -1256,8 +1457,8 @@
         mandatory: true,
         sequential: true,
         steps: [
-          { id: "us-1", title: "Role & User Story Formulation", type: "PERFORM", actor: "agent:plan", artifact: "User Stories + AC" },
-          { id: "us-2", title: "Traceability & Standards Audit", type: "AUDIT_GATE", actor: "agent:analyst", artifact: "Traceability Report" },
+          { id: "us-1", title: "Role & User Story Formulation", type: "PERFORM", actor: "job:plan", artifact: "User Stories + AC" },
+          { id: "us-2", title: "Traceability & Standards Audit", type: "AUDIT_GATE", actor: "job:analyst", artifact: "Traceability Report" },
           { id: "us-3", title: "Requirements Baseline Gate", type: "HUMAN_APPROVAL", actor: "human:product_owner", artifact: "Approved Requirements Baseline" }
         ]
       },
@@ -1268,9 +1469,9 @@
         mandatory: true,
         sequential: true,
         steps: [
-          { id: "ui-1", title: "Direction & Token Proposal", type: "RECOMMENDATION", actor: "agent:designer", artifact: "design/ui/design.md" },
-          { id: "ui-2", title: "Clickable Prototype Build", type: "PERFORM", actor: "agent:designer", artifact: "design/ui/prototype/" },
-          { id: "ui-3", title: "9-Pass Unslop & Modern Web Audit", type: "AUDIT_GATE", actor: "agent:analyst", artifact: "DOM Snapshot & Craft Report" },
+          { id: "ui-1", title: "Direction & Token Proposal", type: "PLANNING", actor: "job:designer", artifact: "design/ui/design.md" },
+          { id: "ui-2", title: "Clickable Prototype Build", type: "PERFORM", actor: "job:designer", artifact: "design/ui/prototype/" },
+          { id: "ui-3", title: "9-Pass Unslop & Modern Web Audit", type: "AUDIT_GATE", actor: "job:analyst", artifact: "DOM Snapshot & Craft Report" },
           { id: "ui-4", title: "Visual Experience Sign-off", type: "HUMAN_APPROVAL", actor: "human:design_authority", artifact: "Approved Design Candidate" }
         ]
       },
@@ -1281,8 +1482,8 @@
         mandatory: true,
         sequential: true,
         steps: [
-          { id: "dm-1", title: "Entity & Schema Modeling", type: "PERFORM", actor: "agent:edm", artifact: "Schema DDL & ERD" },
-          { id: "dm-2", title: "Data Integrity & Impact Audit", type: "AUDIT_GATE", actor: "agent:analyst", artifact: "DMC-03 Validation Result" },
+          { id: "dm-1", title: "Entity & Schema Modeling", type: "PERFORM", actor: "job:edm", artifact: "Schema DDL & ERD" },
+          { id: "dm-2", title: "Data Integrity & Impact Audit", type: "AUDIT_GATE", actor: "job:analyst", artifact: "DMC-03 Validation Result" },
           { id: "dm-3", title: "Data Baseline Gate", type: "HUMAN_APPROVAL", actor: "human:lead_architect", artifact: "Approved Data Baseline", onFailReturnTo: "dm-1" }
         ]
       },
@@ -1293,10 +1494,10 @@
         mandatory: true,
         sequential: true,
         steps: [
-          { id: "sa-1", title: "Graphify Codebase Exploration", type: "PERFORM", actor: "agent:explore", artifact: "Symbol & Dependency Graph" },
-          { id: "sa-2", title: "Architecture & Plan Formulation", type: "RECOMMENDATION", actor: "agent:architect", artifact: "plans/YYYY-MM-DD-<task>.md" },
-          { id: "sa-3", title: "Pre-Implementation Test Matrix", type: "AUDIT_GATE", actor: "agent:tester", artifact: "Test Specification Matrix" },
-          { id: "sa-4", title: "Architecture Baseline Sign-off", type: "HUMAN_APPROVAL", actor: "human:lead_architect", artifact: "Authorized Implementation Plan", onFailReturnTo: "sa-2" }
+          { id: "sa-1", title: "Graphify Codebase Exploration", type: "PERFORM", actor: "job:explore", artifact: "Symbol & Dependency Graph" },
+          { id: "sa-2", title: "Architecture & Plan Formulation", type: "PLANNING", actor: "job:architect", aiReview: { enabled: true, reviewerPositionId: "pos-13" }, artifact: "plans/YYYY-MM-DD-<task>.md" },
+          { id: "sa-3", title: "Pre-Implementation Test Matrix", type: "AUDIT_GATE", actor: "job:tester", artifact: "Test Specification Matrix" },
+          { id: "sa-4", title: "Architecture Baseline Sign-off", type: "HUMAN_APPROVAL", actor: "human:lead_architect", artifact: "Authorized Implementation Plan", onFailReturnTo: "sa-2", onApproveTrigger: { enabled: true, targetDomain: "swe-factory", refKind: "record", refId: "REC-CHANGE" } }
         ]
       },
       {
@@ -1306,9 +1507,9 @@
         mandatory: true,
         sequential: false,
         steps: [
-          { id: "dv-1", title: "Backend & API Implementation", type: "PERFORM", actor: "agent:be", artifact: "Rust crates & Axum routes" },
-          { id: "dv-2", title: "Frontend & UI Porting", type: "PERFORM", actor: "agent:fe", artifact: "apps/web components" },
-          { id: "dv-3", title: "Workspace Compilation Gate", type: "AUDIT_GATE", actor: "agent:build", artifact: "cargo check & pnpm build" }
+          { id: "dv-1", title: "Backend & API Implementation", type: "PERFORM", actor: "job:be", artifact: "Rust crates & Axum routes" },
+          { id: "dv-2", title: "Frontend & UI Porting", type: "PERFORM", actor: "job:fe", artifact: "apps/web components" },
+          { id: "dv-3", title: "Workspace Compilation Gate", type: "AUDIT_GATE", actor: "job:build", artifact: "cargo check & pnpm build" }
         ]
       },
       {
@@ -1318,8 +1519,8 @@
         mandatory: true,
         sequential: true,
         steps: [
-          { id: "te-1", title: "Automated Playwright & API Suites", type: "PERFORM", actor: "agent:tester", artifact: "Test Execution Evidence" },
-          { id: "te-2", title: "Goal Achievement Audit", type: "AUDIT_GATE", actor: "agent:analyst", artifact: "Plan Review Findings" },
+          { id: "te-1", title: "Automated Playwright & API Suites", type: "PERFORM", actor: "job:tester", artifact: "Test Execution Evidence" },
+          { id: "te-2", title: "Goal Achievement Audit", type: "AUDIT_GATE", actor: "job:analyst", artifact: "Plan Review Findings" },
           { id: "te-3", title: "Release Candidate Gate", type: "HUMAN_APPROVAL", actor: "human:qa_lead", artifact: "Approved Candidate Tag", onFailReturnTo: "dv-1" }
         ]
       },
@@ -1330,10 +1531,10 @@
         mandatory: false,
         sequential: true,
         steps: [
-          { id: "dp-1", title: "Daemon & Reverse Proxy Deployment", type: "PERFORM", actor: "agent:infra", artifact: "Running Production Service" },
-          { id: "dp-2", title: "Live Smoke Verification", type: "AUDIT_GATE", actor: "agent:tester", artifact: "HTTP 200 Health Report" },
-          { id: "dp-3", title: "SemVer Release & Multi-Repo Push", type: "PERFORM", actor: "agent:build", artifact: "Git Tag X.Y.Z" },
-          { id: "dp-4", title: "Vault Retrospective Update", type: "PERFORM", actor: "agent:km", artifact: "Obsidian Vault Note" }
+          { id: "dp-1", title: "Daemon & Reverse Proxy Deployment", type: "PERFORM", actor: "job:infra", artifact: "Running Production Service" },
+          { id: "dp-2", title: "Live Smoke Verification", type: "AUDIT_GATE", actor: "job:tester", artifact: "HTTP 200 Health Report" },
+          { id: "dp-3", title: "SemVer Release & Multi-Repo Push", type: "PERFORM", actor: "job:build", artifact: "Git Tag X.Y.Z" },
+          { id: "dp-4", title: "Vault Retrospective Update", type: "PERFORM", actor: "job:km", artifact: "Obsidian Vault Note" }
         ]
       }
     ];
@@ -1351,8 +1552,8 @@
           mandatory: true,
           sequential: true,
           steps: [
-            { id: "fin-in-1", title: "Ingest & Validate Settlement Files", type: "PERFORM", actor: "agent:be", artifact: "Normalized Settlement Batch" },
-            { id: "fin-in-2", title: "Schema & Checksum Audit", type: "AUDIT_GATE", actor: "agent:analyst", artifact: "Ingestion Integrity Report" }
+            { id: "fin-in-1", title: "Ingest & Validate Settlement Files", type: "PERFORM", actor: "job:be", artifact: "Normalized Settlement Batch" },
+            { id: "fin-in-2", title: "Schema & Checksum Audit", type: "AUDIT_GATE", actor: "job:analyst", artifact: "Ingestion Integrity Report" }
           ]
         },
         {
@@ -1362,8 +1563,8 @@
           mandatory: true,
           sequential: true,
           steps: [
-            { id: "fin-rc-1", title: "Ledger-to-Settlement Matching", type: "PERFORM", actor: "agent:edm", artifact: "Reconciliation Match Matrix" },
-            { id: "fin-rc-2", title: "Exception & Variance Triage", type: "RECOMMENDATION", actor: "agent:analyst", artifact: "Variance Resolution Proposal" }
+            { id: "fin-rc-1", title: "Ledger-to-Settlement Matching", type: "PERFORM", actor: "job:edm", artifact: "Reconciliation Match Matrix" },
+            { id: "fin-rc-2", title: "Exception & Variance Triage", type: "PLANNING", actor: "job:analyst", artifact: "Variance Resolution Proposal" }
           ]
         },
         {
@@ -1373,7 +1574,7 @@
           mandatory: true,
           sequential: true,
           steps: [
-            { id: "fin-au-1", title: "Regulatory & Policy Compliance Check", type: "AUDIT_GATE", actor: "agent:analyst", artifact: "Compliance Attestation" },
+            { id: "fin-au-1", title: "Regulatory & Policy Compliance Check", type: "AUDIT_GATE", actor: "job:analyst", artifact: "Compliance Attestation" },
             { id: "fin-au-2", title: "Finance Controller Sign-off", type: "HUMAN_APPROVAL", actor: "human:product_owner", artifact: "Approved Reconciliation Sign-off", onFailReturnTo: "fin-rc-2" }
           ]
         },
@@ -1384,8 +1585,8 @@
           mandatory: true,
           sequential: true,
           steps: [
-            { id: "fin-cl-1", title: "Post Reconciled Journal Entries", type: "PERFORM", actor: "agent:be", artifact: "Posted Ledger Batch" },
-            { id: "fin-cl-2", title: "Publish Period Close Report", type: "PERFORM", actor: "agent:km", artifact: "Executive P&L & Variance Pack" }
+            { id: "fin-cl-1", title: "Post Reconciled Journal Entries", type: "PERFORM", actor: "job:be", artifact: "Posted Ledger Batch" },
+            { id: "fin-cl-2", title: "Publish Period Close Report", type: "PERFORM", actor: "job:km", artifact: "Executive P&L & Variance Pack" }
           ]
         }
       ],
@@ -1397,8 +1598,8 @@
           mandatory: true,
           sequential: false,
           steps: [
-            { id: "prd-ds-1", title: "Synthesize Customer Research & Feedback", type: "PERFORM", actor: "agent:explore", artifact: "Discovery Insights Brief" },
-            { id: "prd-ds-2", title: "Opportunity & Impact Sizing", type: "RECOMMENDATION", actor: "agent:analyst", artifact: "Opportunity Tree & Sizing" }
+            { id: "prd-ds-1", title: "Synthesize Customer Research & Feedback", type: "PERFORM", actor: "job:explore", artifact: "Discovery Insights Brief" },
+            { id: "prd-ds-2", title: "Opportunity & Impact Sizing", type: "PLANNING", actor: "job:analyst", artifact: "Opportunity Tree & Sizing" }
           ]
         },
         {
@@ -1408,7 +1609,7 @@
           mandatory: true,
           sequential: true,
           steps: [
-            { id: "prd-st-1", title: "Draft Product Strategy & KPI Targets", type: "RECOMMENDATION", actor: "agent:plan", artifact: "Quarterly Roadmap Baseline" },
+            { id: "prd-st-1", title: "Draft Product Strategy & KPI Targets", type: "PLANNING", actor: "job:plan", artifact: "Quarterly Roadmap Baseline" },
             { id: "prd-st-2", title: "Product Leadership Sign-off", type: "HUMAN_APPROVAL", actor: "human:product_owner", artifact: "Approved Product Roadmap", onFailReturnTo: "prd-ds-2" }
           ]
         },
@@ -1419,8 +1620,8 @@
           mandatory: true,
           sequential: true,
           steps: [
-            { id: "prd-ex-1", title: "Design Experiment & Instrumentation Spec", type: "PERFORM", actor: "agent:designer", artifact: "Experiment Plan & Metrics" },
-            { id: "prd-ex-2", title: "Launch Readiness Audit", type: "AUDIT_GATE", actor: "agent:tester", artifact: "Go-To-Market Checklist" }
+            { id: "prd-ex-1", title: "Design Experiment & Instrumentation Spec", type: "PERFORM", actor: "job:designer", artifact: "Experiment Plan & Metrics" },
+            { id: "prd-ex-2", title: "Launch Readiness Audit", type: "AUDIT_GATE", actor: "job:tester", artifact: "Go-To-Market Checklist" }
           ]
         },
         {
@@ -1430,7 +1631,7 @@
           mandatory: false,
           sequential: true,
           steps: [
-            { id: "prd-rv-1", title: "Post-Launch KPI & Cohort Retrospective", type: "PERFORM", actor: "agent:km", artifact: "Product Outcome Retrospective" }
+            { id: "prd-rv-1", title: "Post-Launch KPI & Cohort Retrospective", type: "PERFORM", actor: "job:km", artifact: "Product Outcome Retrospective" }
           ]
         }
       ]
@@ -1449,7 +1650,7 @@
           mandatory: true,
           sequential: true,
           steps: [
-            { id: `${domainCode}-in-1`, title: `Formulate ${label} Scope & Plan`, type: "RECOMMENDATION", actor: "agent:plan", artifact: `${label} Scope Brief` },
+            { id: `${domainCode}-in-1`, title: `Formulate ${label} Scope & Plan`, type: "PLANNING", actor: "job:plan", artifact: `${label} Scope Brief` },
             { id: `${domainCode}-in-2`, title: "Scope Approval Gate", type: "HUMAN_APPROVAL", actor: "human:product_owner", artifact: "Approved Scope Baseline" }
           ]
         },
@@ -1460,8 +1661,8 @@
           mandatory: true,
           sequential: true,
           steps: [
-            { id: `${domainCode}-ex-1`, title: `Execute ${label} Deliverables`, type: "PERFORM", actor: "agent:analyst", artifact: `${label} Output Package` },
-            { id: `${domainCode}-ex-2`, title: "Quality & Compliance Audit", type: "AUDIT_GATE", actor: "agent:tester", artifact: "Verification Report" }
+            { id: `${domainCode}-ex-1`, title: `Execute ${label} Deliverables`, type: "PERFORM", actor: "job:analyst", artifact: `${label} Output Package` },
+            { id: `${domainCode}-ex-2`, title: "Quality & Compliance Audit", type: "AUDIT_GATE", actor: "job:tester", artifact: "Verification Report" }
           ]
         },
         {
@@ -1472,7 +1673,7 @@
           sequential: true,
           steps: [
             { id: `${domainCode}-ap-1`, title: "Final Human Approval Gate", type: "HUMAN_APPROVAL", actor: "human:lead_architect", artifact: "Approved Delivery Baseline" },
-            { id: `${domainCode}-ap-2`, title: "Publish Lessons Learned", type: "PERFORM", actor: "agent:km", artifact: "Knowledge Vault Note" }
+            { id: `${domainCode}-ap-2`, title: "Publish Lessons Learned", type: "PERFORM", actor: "job:km", artifact: "Knowledge Vault Note" }
           ]
         }
       ];
@@ -1611,7 +1812,7 @@
               <button type="button" class="icon-btn danger" data-col-act="del" ${stages.length <= 1 ? "disabled" : ""} title="Delete stage" aria-label="Delete stage">×</button>
             </div>
           </div>
-          <input type="text" class="wf-col-desc" value="${escapeAttr(stage.description)}" aria-label="Stage description" placeholder="Describe this stage">
+          <textarea class="wf-col-desc" rows="2" aria-label="Stage description" placeholder="Describe this stage">${escapeHtml(stage.description)}</textarea>
           <div class="wf-col-meta">
             <div style="display:inline-flex;align-items:center;gap:10px;">
               <label><input type="checkbox" data-col-flag="mandatory" ${stage.mandatory ? "checked" : ""}> Mandatory</label>
@@ -1680,17 +1881,44 @@
         const body = document.createElement("div");
         body.className = "wf-col-body";
 
+        const dynamicAiPositions = getAiPositions();
+        const aiPosOptions = dynamicAiPositions.map((p) => ({
+          value: p.id,
+          label: `${p.code ? p.code + " · " : ""}${p.name || "Untitled Position"}`,
+        }));
         stage.steps.forEach((step, idx) => {
+          if (step.type === "RECOMMENDATION") step.type = "PLANNING";
           const isApproval = step.type === "HUMAN_APPROVAL";
+          const isPlanning = step.type === "PLANNING";
           const isExpanded = expandedSteps.has(step.id);
           const roleOptions = isApproval
-            ? dynamicHumanRoles.map((r) => ({ value: r.id, label: `${r.name} (${r.id})` }))
-            : AGENT_ROLES.map((r) => ({ value: r, label: r }));
-          if (!roleOptions.some((r) => r.value === step.actor)) {
+            ? dynamicHumanRoles.map((r) => ({ value: r.id, label: `${r.code ? r.code + " · " : ""}${r.name}` }))
+            : aiPosOptions;
+          if (!isApproval) {
+            step.actor = resolveAiPositionId(step.actor, dynamicAiPositions);
+          } else if (!roleOptions.some((r) => r.value === step.actor)) {
             step.actor = roleOptions[0] ? roleOptions[0].value : "human:lead_architect";
           }
           const attachedRole = isApproval ? dynamicHumanRoles.find((r) => r.id === step.actor) : null;
+          const attachedPos = !isApproval ? dynamicAiPositions.find((p) => p.id === step.actor) : null;
           const approvers = isApproval ? getUsersForRole(step.actor) : [];
+
+          const aiReview = step.aiReview && typeof step.aiReview === "object"
+            ? step.aiReview
+            : { enabled: false, reviewerPositionId: "" };
+          const reviewerPosOptions = aiPosOptions.filter((o) => o.value !== step.actor);
+          const defaultReviewerOpt = reviewerPosOptions.find((o) => o.value === "pos-13" || /senior analyst/i.test(o.label))
+            || reviewerPosOptions.find((o) => /analyst/i.test(o.label))
+            || reviewerPosOptions[0]
+            || aiPosOptions[0];
+          if (isPlanning && aiReview.enabled) {
+            if (!aiReview.reviewerPositionId || !reviewerPosOptions.some((o) => o.value === aiReview.reviewerPositionId)) {
+              aiReview.reviewerPositionId = defaultReviewerOpt ? defaultReviewerOpt.value : "";
+            }
+          }
+          const reviewerPos = isPlanning && aiReview.enabled
+            ? dynamicAiPositions.find((p) => p.id === aiReview.reviewerPositionId)
+            : null;
 
           const priorOptions = getPriorStepOptions(stageIdx, idx);
           if (step.onFailReturnTo && !priorOptions.some((o) => o.value === step.onFailReturnTo)) {
@@ -1698,6 +1926,46 @@
           }
           const failRef = step.onFailReturnTo ? findStepRef(step.onFailReturnTo) : null;
 
+          if (!Array.isArray(step.dependsOn)) step.dependsOn = [];
+          const depRefs = step.dependsOn
+            .map((depId) => ({ id: depId, ref: findStepRef(depId) }))
+            .filter((item) => !!item.ref && item.id !== step.id);
+          step.dependsOn = depRefs.map((item) => item.id);
+          const availDepOptions = [];
+          stages.forEach((stItem) => {
+            stItem.steps.forEach((sItem, sItemIdx) => {
+              if (sItem.id === step.id || step.dependsOn.includes(sItem.id)) return;
+              availDepOptions.push({
+                value: sItem.id,
+                label: `${stItem.id} · ${sItemIdx + 1}. ${sItem.title}`,
+              });
+            });
+          });
+
+          const trig = step.onApproveTrigger && typeof step.onApproveTrigger === "object"
+            ? step.onApproveTrigger
+            : { enabled: false, targetDomain: "", refKind: "artifact", refId: "" };
+          const allDomains = loadDomains();
+          const targetDomList = allDomains.filter((d) => d.code !== wfDomainFilter);
+          const targetDomOpts = flattenDomainTreeOptions(targetDomList.length ? targetDomList : allDomains);
+          const trigDomObj = trig.enabled ? allDomains.find((d) => d.code === trig.targetDomain) : null;
+          const trigRefOpts = trig.refKind === "record" ? loadRecordSchemaOptions() : loadArtifactTypeOptions();
+          if (trig.enabled) {
+            if (!trig.targetDomain || !targetDomOpts.some((o) => o.value === trig.targetDomain)) {
+              trig.targetDomain = targetDomOpts[0] ? targetDomOpts[0].value : "";
+            }
+            if (!trig.refId || !trigRefOpts.some((o) => o.value === trig.refId)) {
+              trig.refId = trigRefOpts[0] ? trigRefOpts[0].value : "";
+            }
+          }
+          const trigRefHit = trig.enabled ? trigRefOpts.find((o) => o.value === trig.refId) : null;
+
+          if (!step.code) step.code = `ACT-${stage.id}-${String(idx + 1).padStart(2, "0")}`;
+          if (isApproval) {
+            if (!step.slaValue || Number(step.slaValue) < 1) step.slaValue = 30;
+            if (step.slaUnit !== "minutes" && step.slaUnit !== "hours") step.slaUnit = "minutes";
+          }
+          const slaPillText = isApproval ? `SLA: ${step.slaValue}${step.slaUnit === "hours" ? "h" : "m"}` : "";
           const card = document.createElement("article");
           card.className = `wf-step-card${isApproval ? " is-approval" : ""}${isExpanded ? " is-expanded" : ""}`;
           card.innerHTML = `
@@ -1706,12 +1974,22 @@
               <div class="wf-step-main">
                 <div class="wf-step-title-txt">${idx + 1}. ${escapeHtml(step.title)}</div>
                 <div class="wf-step-pills">
-                  <span class="pic-pill" style="${isApproval ? "border-color:var(--gate);color:var(--gate);" : ""}">${escapeHtml(isApproval ? (attachedRole ? attachedRole.name : step.actor) : step.actor)}</span>
+                  <span class="pic-pill" data-step-code-pill style="font-family:ui-monospace,monospace;">${escapeHtml(step.code)}</span>
+                  <span class="pic-pill" style="${isApproval ? "border-color:var(--gate);color:var(--gate);" : ""}">${escapeHtml(isApproval ? (attachedRole ? ((attachedRole.code ? attachedRole.code + " · " : "") + attachedRole.name) : step.actor) : (attachedPos ? ((attachedPos.code ? attachedPos.code + " · " : "") + attachedPos.name) : step.actor))}</span>
+                  ${isPlanning && aiReview.enabled && reviewerPos ? `<span class="pic-pill" data-step-review-pill style="border-color:var(--primary);color:var(--primary);" title="AI peer review by another AI position">AI Review: ${escapeHtml((reviewerPos.code ? reviewerPos.code + " · " : "") + reviewerPos.name)}</span>` : ""}
+                  ${isApproval ? `<span class="pic-pill" data-step-sla-pill style="font-family:ui-monospace,monospace;" title="Human approval response SLA (office hours)">${escapeHtml(slaPillText)}</span>` : ""}
+                  ${depRefs.length ? `<span class="wf-dep-pill" title="Direct dependencies: ${escapeAttr(depRefs.map((d) => d.ref.stageId + " · " + (d.ref.stepIdx + 1) + ". " + d.ref.step.title).join(", "))}">Deps: ${escapeHtml(depRefs.map((d) => d.ref.stageId + "-" + (d.ref.stepIdx + 1)).join(", "))}</span>` : ""}
                   ${failRef ? `<span class="wf-fallback-pill" title="If human approval fails, return to ${escapeAttr(failRef.stageId + " · " + (failRef.stepIdx + 1) + ". " + failRef.step.title)}">↩ ${escapeHtml(failRef.stageId)} · ${failRef.stepIdx + 1}. ${escapeHtml(failRef.step.title)}</span>` : ""}
+                  ${isApproval && trig.enabled && trigDomObj ? `<span class="pic-pill" style="border-color:var(--gate-line);background:var(--gate-soft);color:var(--gate);" title="Upon approval, trigger new workstream in ${escapeAttr(trigDomObj.name)}">⚡ → ${escapeHtml(trigDomObj.name)}${trigRefHit ? " · " + escapeHtml(trigRefHit.shortCode || trigRefHit.value) : ""}</span>` : ""}
                 </div>
               </div>
             </div>
             <div class="wf-step-body" ${isExpanded ? "" : "hidden"}>
+              <div class="field">
+                <label>Activity Code</label>
+                <input type="text" data-field="code" value="${escapeAttr(step.code)}" aria-label="Activity code" style="font-family:ui-monospace,monospace;">
+                <span data-field-err="code" role="alert" hidden style="font-size:11px;color:var(--danger);"></span>
+              </div>
               <div class="field">
                 <label>Activity Title</label>
                 <input type="text" data-field="title" value="${escapeAttr(step.title)}" aria-label="Activity title">
@@ -1721,18 +1999,71 @@
                 <div data-field-host="type"></div>
               </div>
               <div class="field">
-                <label>${isApproval ? "Assigned Approval Role (Human)" : "PIC (Agent Type)"}</label>
+                <label>${isApproval ? "Assigned Approval Role (Human)" : "PIC (AI Position)"}</label>
                 <div data-field-host="actor"></div>
               </div>
+              ${isPlanning ? `
+                <div class="field" style="padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);gap:8px;">
+                  <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;color:var(--fg);font-weight:600;margin:0;">
+                    <input type="checkbox" data-field="aiReviewEnabled"${aiReview.enabled ? " checked" : ""}>
+                    Review by another AI Position
+                  </label>
+                  ${aiReview.enabled ? `
+                    <div class="field">
+                      <label>Reviewer (AI Position)</label>
+                      <div data-field-host="aiReviewer"></div>
+                    </div>
+                  ` : `<span style="font-size:11px;color:var(--muted-fg);">Enable to have a different AI position audit and review the plan before proceeding.</span>`}
+                </div>
+              ` : ""}
+              ${isApproval ? `
+                <div class="field">
+                  <label>Approval SLA (Office Hours)</label>
+                  <div style="display:grid;grid-template-columns:minmax(72px,0.7fr) 1fr;gap:6px;align-items:center;">
+                    <input type="number" min="1" max="999" data-field="slaValue" value="${escapeAttr(String(step.slaValue))}" aria-label="Approval SLA duration" style="height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:12.5px;">
+                    <div data-field-host="slaUnit"></div>
+                  </div>
+                </div>
+              ` : ""}
               <div class="field">
                 <label>Deliverable / Output Artifact</label>
                 <input type="text" data-field="artifact" value="${escapeAttr(step.artifact)}">
+              </div>
+              <div class="field">
+                <label>Direct Dependencies (Activities)</label>
+                <div class="wf-dep-list" data-dep-list>
+                  ${depRefs.length
+                    ? depRefs.map((d) => `<span class="wf-dep-chip" title="${escapeAttr(d.ref.stageId + " · " + (d.ref.stepIdx + 1) + ". " + d.ref.step.title)}"><span>${escapeHtml(d.ref.stageId)} · ${d.ref.stepIdx + 1}. ${escapeHtml(d.ref.step.title)}</span><button type="button" class="wf-dep-rm" data-dep-rm="${escapeAttr(d.id)}" aria-label="Remove dependency" title="Remove dependency">×</button></span>`).join("")
+                    : `<span style="font-size:11px;color:var(--muted-fg);">No direct dependencies defined.</span>`
+                  }
+                </div>
+                <div data-field-host="addDep"></div>
               </div>
               <div class="field">
                 <label>On Approval Failure → Return to Activity</label>
                 <div data-field-host="onFailReturnTo"></div>
               </div>
               ${isApproval ? `
+                <div class="field" style="padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);gap:8px;">
+                  <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;color:var(--fg);font-weight:600;margin:0;">
+                    <input type="checkbox" data-field="trigEnabled"${trig.enabled ? " checked" : ""}>
+                    On Approval → Trigger New Workstream
+                  </label>
+                  ${trig.enabled ? `
+                    <div class="field">
+                      <label>Target Sub-Domain</label>
+                      <div data-field-host="trigDomain"></div>
+                    </div>
+                    <div class="field">
+                      <label>Reference Type</label>
+                      <div data-field-host="trigRefKind"></div>
+                    </div>
+                    <div class="field">
+                      <label>${trig.refKind === "record" ? "Reference Record Schema" : "Reference Artifact Type"}</label>
+                      <div data-field-host="trigRefId"></div>
+                    </div>
+                  ` : `<span style="font-size:11px;color:var(--muted-fg);">Enable to automatically launch a workstream in another sub-domain with an artifact type or record schema as reference.</span>`}
+                </div>
                 <div class="gate-banner" style="padding:7px 9px;font-size:11.5px;">
                   <span>
                     <strong>Approvers:</strong> ${approvers.length ? escapeHtml(approvers.map((u) => u.name).join(", ")) : "<em>No user assigned</em>"}
@@ -1769,6 +2100,23 @@
             }
           });
 
+          card.querySelector('[data-field="code"]').addEventListener("input", (e) => {
+            const val = e.target.value.trim();
+            const norm = val.toLowerCase();
+            const errEl = card.querySelector('[data-field-err="code"]');
+            const dup = stages.some((st) => st.steps.some((s) => s !== step && String(s.code || "").trim().toLowerCase() === norm));
+            if (!val || dup) {
+              e.target.setAttribute("aria-invalid", "true");
+              if (errEl) { errEl.textContent = !val ? "Code is required." : "Code must be unique."; errEl.hidden = false; }
+              return;
+            }
+            e.target.removeAttribute("aria-invalid");
+            if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+            step.code = val;
+            const pill = card.querySelector("[data-step-code-pill]");
+            if (pill) pill.textContent = step.code;
+            markDirty(true);
+          });
           card.querySelector('[data-field="title"]').addEventListener("input", (e) => {
             step.title = e.target.value;
             card.querySelector(".wf-step-title-txt").textContent = `${idx + 1}. ${step.title}`;
@@ -1786,16 +2134,107 @@
           card.querySelector('[data-field-host="actor"]').appendChild(createShadcnSelect({
             options: roleOptions,
             value: step.actor,
+            searchable: true,
+            searchPlaceholder: isApproval ? "Search approval role..." : "Search AI position...",
+            wrapText: true,
             onChange: (val) => {
               step.actor = val;
               markDirty(true);
               renderTrelloWorkflow();
             }
           }));
+          if (isPlanning) {
+            const revChk = card.querySelector('[data-field="aiReviewEnabled"]');
+            if (revChk) {
+              revChk.addEventListener("change", (e) => {
+                step.aiReview = {
+                  enabled: e.target.checked,
+                  reviewerPositionId: aiReview.reviewerPositionId || (defaultReviewerOpt ? defaultReviewerOpt.value : ""),
+                };
+                markDirty(true);
+                renderTrelloWorkflow();
+              });
+            }
+            const revHost = card.querySelector('[data-field-host="aiReviewer"]');
+            if (revHost && aiReview.enabled) {
+              revHost.appendChild(createShadcnSelect({
+                options: reviewerPosOptions.length ? reviewerPosOptions : aiPosOptions,
+                value: aiReview.reviewerPositionId,
+                searchable: true,
+                searchPlaceholder: "Search reviewer AI position...",
+                wrapText: true,
+                onChange: (val) => {
+                  step.aiReview = { enabled: true, reviewerPositionId: val };
+                  markDirty(true);
+                  renderTrelloWorkflow();
+                }
+              }));
+            }
+          }
+          if (isApproval) {
+            const slaInp = card.querySelector('[data-field="slaValue"]');
+            const slaPill = card.querySelector("[data-step-sla-pill]");
+            const syncSlaPill = () => {
+              if (slaPill) slaPill.textContent = `SLA: ${step.slaValue}${step.slaUnit === "hours" ? "h" : "m"}`;
+            };
+            if (slaInp) {
+              slaInp.addEventListener("input", (e) => {
+                step.slaValue = Math.max(1, Math.min(999, Number(e.target.value) || 1));
+                syncSlaPill();
+                markDirty(true);
+              });
+            }
+            const slaUnitHost = card.querySelector('[data-field-host="slaUnit"]');
+            if (slaUnitHost) {
+              slaUnitHost.appendChild(createShadcnSelect({
+                options: [
+                  { value: "minutes", label: "Minutes" },
+                  { value: "hours", label: "Hours" },
+                ],
+                value: step.slaUnit || "minutes",
+                onChange: (val) => {
+                  step.slaUnit = val === "hours" ? "hours" : "minutes";
+                  syncSlaPill();
+                  markDirty(true);
+                }
+              }));
+            }
+          }
           card.querySelector('[data-field="artifact"]').addEventListener("input", (e) => {
             step.artifact = e.target.value;
             markDirty(true);
           });
+          const addDepHost = card.querySelector('[data-field-host="addDep"]');
+          if (addDepHost) {
+            if (availDepOptions.length) {
+              addDepHost.appendChild(createShadcnSelect({
+                options: [{ value: "", label: "+ Add dependency activity..." }].concat(availDepOptions),
+                value: "",
+                onChange: (val) => {
+                  if (!val) return;
+                  if (!Array.isArray(step.dependsOn)) step.dependsOn = [];
+                  if (!step.dependsOn.includes(val)) {
+                    step.dependsOn.push(val);
+                    markDirty(true);
+                    renderTrelloWorkflow();
+                  }
+                }
+              }));
+            } else {
+              addDepHost.innerHTML = '<span style="font-size:11px;color:var(--muted-fg);">All other workflow activities are already linked.</span>';
+            }
+          }
+          const depListEl = card.querySelector("[data-dep-list]");
+          if (depListEl) {
+            depListEl.addEventListener("click", (e) => {
+              const rm = e.target.closest("[data-dep-rm]");
+              if (!rm) return;
+              const targetId = rm.dataset.depRm;
+              step.dependsOn = (step.dependsOn || []).filter((id) => id !== targetId);
+              markDirty(true);
+              renderTrelloWorkflow();
+            });
+          }
           card.querySelector('[data-field-host="onFailReturnTo"]').appendChild(createShadcnSelect({
             options: priorOptions,
             value: step.onFailReturnTo || "",
@@ -1805,6 +2244,67 @@
               renderTrelloWorkflow();
             }
           }));
+          if (isApproval) {
+            const trigChk = card.querySelector('[data-field="trigEnabled"]');
+            if (trigChk) {
+              trigChk.addEventListener("change", (e) => {
+                step.onApproveTrigger = {
+                  enabled: e.target.checked,
+                  targetDomain: trig.targetDomain || (targetDomOpts[0] ? targetDomOpts[0].value : ""),
+                  refKind: trig.refKind || "artifact",
+                  refId: trig.refId || "",
+                };
+                markDirty(true);
+                renderTrelloWorkflow();
+              });
+            }
+            if (trig.enabled) {
+              const tdHost = card.querySelector('[data-field-host="trigDomain"]');
+              const rkHost = card.querySelector('[data-field-host="trigRefKind"]');
+              const riHost = card.querySelector('[data-field-host="trigRefId"]');
+              if (tdHost) {
+                tdHost.appendChild(createShadcnSelect({
+                  options: targetDomOpts,
+                  value: trig.targetDomain,
+                  onChange: (val) => {
+                    step.onApproveTrigger = Object.assign({}, trig, { enabled: true, targetDomain: val });
+                    markDirty(true);
+                    renderTrelloWorkflow();
+                  }
+                }));
+              }
+              if (rkHost) {
+                rkHost.appendChild(createShadcnSelect({
+                  options: [
+                    { value: "artifact", label: "Artifact Type" },
+                    { value: "record", label: "Record Schema" },
+                  ],
+                  value: trig.refKind || "artifact",
+                  onChange: (val) => {
+                    const nextOpts = val === "record" ? loadRecordSchemaOptions() : loadArtifactTypeOptions();
+                    step.onApproveTrigger = Object.assign({}, trig, {
+                      enabled: true,
+                      refKind: val,
+                      refId: nextOpts[0] ? nextOpts[0].value : "",
+                    });
+                    markDirty(true);
+                    renderTrelloWorkflow();
+                  }
+                }));
+              }
+              if (riHost) {
+                riHost.appendChild(createShadcnSelect({
+                  options: trigRefOpts,
+                  value: trig.refId,
+                  onChange: (val) => {
+                    step.onApproveTrigger = Object.assign({}, trig, { enabled: true, refId: val });
+                    markDirty(true);
+                    renderTrelloWorkflow();
+                  }
+                }));
+              }
+            }
+          }
           card.querySelector('[data-act="up"]').addEventListener("click", () => {
             [stage.steps[idx - 1], stage.steps[idx]] = [stage.steps[idx], stage.steps[idx - 1]];
             markDirty(true);
@@ -1836,7 +2336,7 @@
             id: newId,
             title: "New activity",
             type: "PERFORM",
-            actor: "agent:architect",
+            actor: "job:architect",
             artifact: "Deliverable artifact",
             onFailReturnTo: ""
           });
@@ -1929,7 +2429,7 @@
       const includeGate = document.getElementById("new-stage-gate").checked;
 
       const steps = [
-        { id: `${code.toLowerCase()}-1`, title: `${name} Execution`, type: "PERFORM", actor: "agent:architect", artifact: `${name} Deliverable`, onFailReturnTo: "" }
+        { id: `${code.toLowerCase()}-1`, title: `${name} Execution`, type: "PERFORM", actor: "job:architect", artifact: `${name} Deliverable`, onFailReturnTo: "" }
       ];
       if (includeGate) {
         steps.push({ id: `${code.toLowerCase()}-2`, title: `${name} Sign-off`, type: "HUMAN_APPROVAL", actor: "human:lead_architect", artifact: `Approved ${name} Baseline`, onFailReturnTo: `${code.toLowerCase()}-1` });
@@ -1955,6 +2455,9 @@
     document.getElementById("btn-save").addEventListener("click", () => {
       localStorage.setItem(storageKeyFor(wfDomainFilter), JSON.stringify(stages));
       markDirty(false);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "avrig-workflow-updated", domain: wfDomainFilter }, "*");
+      }
     });
 
     const resetDialog = document.getElementById("reset-dialog");
@@ -1971,6 +2474,9 @@
       resetDialog.close();
       renderWfDomainFilter();
       render();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "avrig-workflow-updated", domain: wfDomainFilter }, "*");
+      }
     });
 
     // Sync when Human Roles or Users change in Settings
@@ -1979,7 +2485,7 @@
     });
     function loadDomains() {
       try {
-        const raw = localStorage.getItem("avrig-domains-v1");
+        const raw = localStorage.getItem("avrig-domains-v2") || localStorage.getItem("avrig-domains-v1");
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length) return parsed;
@@ -1990,6 +2496,82 @@
         { code: "finops", name: "Finance & Operations" },
         { code: "product", name: "Product & Growth" },
       ];
+    }
+    function loadArtifactTypeOptions() {
+      try {
+        const raw = localStorage.getItem("avrig-stage-doc-specs-v2") || localStorage.getItem("avrig-stage-doc-specs-v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            return parsed.map((s) => ({
+              value: s.code || s.id,
+              shortCode: s.code || s.id,
+              label: `${s.code || s.id} · ${s.name}${s.type ? " (" + s.type + ")" : ""}`,
+            }));
+          }
+        }
+      } catch (e) {}
+      return [
+        { value: "DOC-PR-CHARTER", shortCode: "DOC-PR-CHARTER", label: "DOC-PR-CHARTER · Approved Project Charter (Markdown)" },
+        { value: "DOC-US-BASELINE", shortCode: "DOC-US-BASELINE", label: "DOC-US-BASELINE · Requirements Baseline (Markdown)" },
+        { value: "DOC-SA-PLAN", shortCode: "DOC-SA-PLAN", label: "DOC-SA-PLAN · Authorized Implementation Plan (Markdown)" },
+        { value: "DOC-DM-DDL", shortCode: "DOC-DM-DDL", label: "DOC-DM-DDL · Schema DDL & Migrations (SQL)" },
+        { value: "DOC-FIN-RECON", shortCode: "DOC-FIN-RECON", label: "DOC-FIN-RECON · Reconciliation Match Matrix (JSON)" },
+      ];
+    }
+    function loadRecordSchemaOptions() {
+      try {
+        const raw = localStorage.getItem("avrig-record-schemas-v2") || localStorage.getItem("avrig-record-schemas-v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            return parsed.map((r) => ({
+              value: r.code || r.id,
+              shortCode: r.code || r.id,
+              label: `${r.code || r.id} · ${r.name}`,
+            }));
+          }
+        }
+      } catch (e) {}
+      return [
+        { value: "REC-CHANGE", shortCode: "REC-CHANGE", label: "REC-CHANGE · Change & Release Record" },
+        { value: "REC-INVOICE", shortCode: "REC-INVOICE", label: "REC-INVOICE · Vendor & Settlement Invoice" },
+        { value: "REC-SETTLEMENT", shortCode: "REC-SETTLEMENT", label: "REC-SETTLEMENT · Settlement Transaction Record" },
+        { value: "REC-JOURNAL", shortCode: "REC-JOURNAL", label: "REC-JOURNAL · GL Journal Adjustment" },
+      ];
+    }
+    function flattenDomainTreeOptions(doms) {
+      const byParent = Object.create(null);
+      const codeSet = new Set(doms.map((d) => d.code));
+      doms.forEach((d) => {
+        const p = d.parentCode && codeSet.has(d.parentCode) && d.parentCode !== d.code ? d.parentCode : "__root__";
+        if (!byParent[p]) byParent[p] = [];
+        byParent[p].push(d);
+      });
+      const out = [];
+      const visited = new Set();
+      function walk(parentKey, depth, ancestorLines) {
+        const siblings = byParent[parentKey] || [];
+        siblings.forEach((d, idx) => {
+          if (visited.has(d.code)) return;
+          visited.add(d.code);
+          const isLast = idx === siblings.length - 1;
+          const kids = byParent[d.code] || [];
+          out.push({
+            value: d.code,
+            label: d.name,
+            triggerLabel: d.name,
+            code: d.code,
+            depth,
+            hasChildren: kids.length > 0,
+            isLast,
+            ancestorLines: ancestorLines.slice(),
+          });
+          walk(d.code, depth + 1, depth === 0 ? ancestorLines : ancestorLines.concat([!isLast]));
+        });
+      }
+      walk("__root__", 0, []);
+      return out;
     }
     function renderWfDomainFilter() {
       const host = document.getElementById("wf-domain-host");
@@ -2002,7 +2584,7 @@
       host.innerHTML = "";
       host.appendChild(createShadcnSelect({
         value: wfDomainFilter,
-        options: doms.map(d => ({ value: d.code, label: d.name })),
+        options: flattenDomainTreeOptions(doms),
         onChange: (v) => {
           wfDomainFilter = v;
           const nextDom = doms.find(d => d.code === v);
@@ -2019,12 +2601,18 @@
     }
 
     window.addEventListener("storage", (event) => {
-      if (event.key === "avrig-human-roles-v1" || event.key === "avrig-users-v1" || event.key === "avrig-employees-v1") render();
-      if (event.key === "avrig-domains-v1") renderWfDomainFilter();
+      if (event.key === "avrig-human-roles-v1" || event.key === "avrig-users-v1" || event.key === "avrig-employees-v1" || event.key === "avrig.positions.v1" || event.key === "avrig-jobs-v1") render();
+      if (event.key === "avrig-domains-v1" || event.key === "avrig-domains-v2") renderWfDomainFilter();
     });
     window.addEventListener("message", (event) => {
       if (event.data && event.data.type === "avrig-domains-updated") renderWfDomainFilter();
     });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.shiftKey && e.target && e.target.tagName === "TEXTAREA") {
+        e.stopPropagation();
+      }
+    }, true);
 
     renderWfDomainFilter();
     render();
