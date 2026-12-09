@@ -3925,6 +3925,7 @@
                 <tbody id="ov-ws-tbody"></tbody>
               </table>
             </div>
+            <div id="ov-ws-pagination" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 2px 0;border-top:1px solid var(--border);margin-top:8px;font-size:12px;color:var(--muted-fg);"></div>
           </div>
         </section>
 
@@ -3940,7 +3941,6 @@
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn-line" id="ov-rec-config-btn" style="height:36px;padding:0 13px;font-size:12.5px;">Configure Record</button>
-              <button type="button" class="btn-primary compact" id="ov-rec-add-btn" style="height:36px;padding:0 13px;font-size:12.5px;">+ Add Record</button>
             </div>
           </div>
           <div class="ana-kpis" id="ov-rec-kpis"></div>
@@ -4009,6 +4009,7 @@
                 <tbody id="ongoing-agent-rows"></tbody>
               </table>
             </div>
+            <div id="ongoing-pagination" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 2px 0;border-top:1px solid var(--border);margin-top:8px;font-size:12px;color:var(--muted-fg);"></div>
           </div>
         </section>
 
@@ -4104,8 +4105,10 @@
                     <th>Model ID</th>
                     <th class="num">Duration</th>
                     <th class="num">Input</th>
+                    <th class="num">Cache</th>
                     <th class="num">Output</th>
                     <th class="num">Total Tokens</th>
+                    <th class="num">Cost ($)</th>
                   </tr>
                 </thead>
                 <tbody id="ana-activity-rows"></tbody>
@@ -4167,6 +4170,7 @@
                       <th class="num">Input</th>
                       <th class="num">Output</th>
                       <th class="num">Cache Hit</th>
+                      <th class="num">Cost ($)</th>
                     </tr>
                   </thead>
                   <tbody id="ana-agent-rows"></tbody>
@@ -6398,6 +6402,49 @@
                 <span>Apply token optimization</span>
               </label>
               <p class="hint">Compresses repetitive context, trims redundant tool output, and enables prompt caching before dispatching requests to this model.</p>
+            </div>
+            <div id="md-cost-section" style="padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--secondary);display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:12.5px;color:var(--fg);">Token Pricing &amp; Cost Estimator</strong>
+                <span id="md-cost-badge" style="font-size:11px;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--border);color:var(--muted-fg);font-family:ui-monospace,monospace;">USD / 1M tokens</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+                <div class="fld" style="margin:0;">
+                  <label for="md-cost-in">Input Rate ($ / 1M)</label>
+                  <input type="number" id="md-cost-in" name="input_cost_per_1m" min="0" step="0.01" placeholder="2.50" style="font-family:ui-monospace,monospace;font-size:12.5px;">
+                </div>
+                <div class="fld" style="margin:0;">
+                  <label for="md-cost-cache">Cache Hit Rate ($ / 1M)</label>
+                  <input type="number" id="md-cost-cache" name="cache_hit_cost_per_1m" min="0" step="0.01" placeholder="0.25" style="font-family:ui-monospace,monospace;font-size:12.5px;">
+                </div>
+                <div class="fld" style="margin:0;">
+                  <label for="md-cost-out">Output Rate ($ / 1M)</label>
+                  <input type="number" id="md-cost-out" name="output_cost_per_1m" min="0" step="0.01" placeholder="10.00" style="font-family:ui-monospace,monospace;font-size:12.5px;">
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+                <div class="fld" style="margin:0;">
+                  <label for="md-est-in-tokens">Estimate Input Tokens</label>
+                  <input type="number" id="md-est-in-tokens" min="0" step="1000" value="50000" style="font-family:ui-monospace,monospace;font-size:12.5px;">
+                </div>
+                <div class="fld" style="margin:0;">
+                  <label for="md-est-cache-tokens">Estimate Cache Hit Tokens</label>
+                  <input type="number" id="md-est-cache-tokens" min="0" step="1000" value="20000" style="font-family:ui-monospace,monospace;font-size:12.5px;">
+                </div>
+                <div class="fld" style="margin:0;">
+                  <label for="md-est-out-tokens">Estimate Output Tokens</label>
+                  <input type="number" id="md-est-out-tokens" min="0" step="500" value="10000" style="font-family:ui-monospace,monospace;font-size:12.5px;">
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="font-size:11.5px;color:var(--muted-fg);">Presets (In / Cache / Out):</span>
+                <button type="button" class="btn-line" data-md-cost-preset="10000,5000,2000" style="height:24px;padding:0 8px;font-size:11px;">10k / 5k / 2k</button>
+                <button type="button" class="btn-line" data-md-cost-preset="50000,20000,10000" style="height:24px;padding:0 8px;font-size:11px;">50k / 20k / 10k</button>
+                <button type="button" class="btn-line" data-md-cost-preset="250000,120000,40000" style="height:24px;padding:0 8px;font-size:11px;">250k / 120k / 40k</button>
+                <button type="button" class="btn-line" data-md-cost-preset="1000000,500000,200000" style="height:24px;padding:0 8px;font-size:11px;">1M / 500k / 200k</button>
+              </div>
+              <div id="md-cost-summary" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);"></div>
+              <p class="hint" id="md-cost-opt-note" style="margin:0;"></p>
             </div>
             <div class="fld">
               <label class="chk" for="md-is-default">
@@ -12390,23 +12437,23 @@
       };
       var ANA_MODEL_KEYS = ["claude-sonnet-4-6", "claude-opus-4-5", "gpt-5.2", "gemini-3-pro", "avrig-decision-v1"];
       var ANA_ACTIVITIES = [
-        { stage: "PR", activity: "Scope & Vision Synthesis", agent: "job:architect", models: ["claude-opus-4-5"], dur: "1m 48s", inK: 42, outK: 16 },
-        { stage: "PR", activity: "Intent Baseline Audit", agent: "job:analyst", models: ["avrig-decision-v1"], dur: "0m 54s", inK: 20, outK: 8 },
-        { stage: "US", activity: "Role & User Story Formulation", agent: "job:plan", models: ["claude-opus-4-5", "gpt-5.2"], dur: "3m 12s", inK: 76, outK: 30 },
-        { stage: "US", activity: "Traceability & Standards Audit", agent: "job:analyst", models: ["avrig-decision-v1"], dur: "1m 35s", inK: 42, outK: 16 },
-        { stage: "UI", activity: "Direction & Token Proposal", agent: "job:designer", models: ["gemini-3-pro"], dur: "2m 40s", inK: 68, outK: 32 },
-        { stage: "UI", activity: "Clickable Prototype Build", agent: "job:designer", models: ["gemini-3-pro", "gpt-5.2"], dur: "6m 18s", inK: 92, outK: 44 },
-        { stage: "UI", activity: "9-Pass Unslop & Modern Web Audit", agent: "job:analyst", models: ["claude-opus-4-5"], dur: "1m 52s", inK: 34, outK: 12 },
-        { stage: "DM", activity: "Entity & Schema Modeling (EDM)", agent: "job:edm", models: ["gpt-5.2", "claude-sonnet-4-6"], dur: "4m 05s", inK: 98, outK: 40 },
-        { stage: "DM", activity: "Data Integrity & Impact Audit", agent: "job:analyst", models: ["avrig-decision-v1"], dur: "1m 44s", inK: 47, outK: 18 },
-        { stage: "SA", activity: "Graphify Codebase Exploration", agent: "job:explore", models: ["gemini-3-pro"], dur: "0m 48s", inK: 64, outK: 22 },
-        { stage: "SA", activity: "System Architecture Plan Formulation", agent: "job:architect", models: ["claude-opus-4-5", "gpt-5.2"], dur: "5m 22s", inK: 102, outK: 50 },
-        { stage: "SA", activity: "Pre-Implementation Test Matrix", agent: "job:tester", models: ["gemini-3-pro"], dur: "2m 15s", inK: 44, outK: 20 },
-        { stage: "DV", activity: "Backend & API Implementation", agent: "job:be", models: ["claude-sonnet-4-6", "gpt-5.2"], dur: "11m 40s", inK: 178, outK: 82 },
-        { stage: "DV", activity: "Frontend & UI Porting", agent: "job:fe", models: ["claude-sonnet-4-6", "gemini-3-pro"], dur: "9m 14s", inK: 146, outK: 66 },
-        { stage: "DV", activity: "Workspace Compilation Gate", agent: "job:build", models: ["claude-sonnet-4-6"], dur: "2m 08s", inK: 44, outK: 16 },
-        { stage: "TE", activity: "Automated Playwright & API Suites", agent: "job:tester", models: ["gemini-3-pro", "claude-sonnet-4-6"], dur: "4m 36s", inK: 96, outK: 38 },
-        { stage: "TE", activity: "Goal Achievement Audit", agent: "job:analyst", models: ["avrig-decision-v1"], dur: "1m 28s", inK: 46, outK: 16 },
+        { stage: "PR", activity: "Scope & Vision Synthesis", agent: "job:architect", models: ["claude-opus-4-5"], dur: "1m 48s", inK: 42, cacheK: 12, outK: 16 },
+        { stage: "PR", activity: "Intent Baseline Audit", agent: "job:analyst", models: ["avrig-decision-v1"], dur: "0m 54s", inK: 20, cacheK: 6, outK: 8 },
+        { stage: "US", activity: "Role & User Story Formulation", agent: "job:plan", models: ["claude-opus-4-5", "gpt-5.2"], dur: "3m 12s", inK: 76, cacheK: 28, outK: 30 },
+        { stage: "US", activity: "Traceability & Standards Audit", agent: "job:analyst", models: ["avrig-decision-v1"], dur: "1m 35s", inK: 42, cacheK: 14, outK: 16 },
+        { stage: "UI", activity: "Direction & Token Proposal", agent: "job:designer", models: ["gemini-3-pro"], dur: "2m 40s", inK: 68, cacheK: 22, outK: 32 },
+        { stage: "UI", activity: "Clickable Prototype Build", agent: "job:designer", models: ["gemini-3-pro", "gpt-5.2"], dur: "6m 18s", inK: 92, cacheK: 30, outK: 44 },
+        { stage: "UI", activity: "9-Pass Unslop & Modern Web Audit", agent: "job:analyst", models: ["claude-opus-4-5"], dur: "1m 52s", inK: 34, cacheK: 12, outK: 12 },
+        { stage: "DM", activity: "Entity & Schema Modeling (EDM)", agent: "job:edm", models: ["gpt-5.2", "claude-sonnet-4-6"], dur: "4m 05s", inK: 98, cacheK: 36, outK: 40 },
+        { stage: "DM", activity: "Data Integrity & Impact Audit", agent: "job:analyst", models: ["avrig-decision-v1"], dur: "1m 44s", inK: 47, cacheK: 16, outK: 18 },
+        { stage: "SA", activity: "Graphify Codebase Exploration", agent: "job:explore", models: ["gemini-3-pro"], dur: "0m 48s", inK: 64, cacheK: 26, outK: 22 },
+        { stage: "SA", activity: "System Architecture Plan Formulation", agent: "job:architect", models: ["claude-opus-4-5", "gpt-5.2"], dur: "5m 22s", inK: 102, cacheK: 52, outK: 50 },
+        { stage: "SA", activity: "Pre-Implementation Test Matrix", agent: "job:tester", models: ["gemini-3-pro"], dur: "2m 15s", inK: 44, cacheK: 20, outK: 20 },
+        { stage: "DV", activity: "Backend & API Implementation", agent: "job:be", models: ["claude-sonnet-4-6", "gpt-5.2"], dur: "11m 40s", inK: 178, cacheK: 96, outK: 82 },
+        { stage: "DV", activity: "Frontend & UI Porting", agent: "job:fe", models: ["claude-sonnet-4-6", "gemini-3-pro"], dur: "9m 14s", inK: 146, cacheK: 78, outK: 66 },
+        { stage: "DV", activity: "Workspace Compilation Gate", agent: "job:build", models: ["claude-sonnet-4-6"], dur: "2m 08s", inK: 44, cacheK: 22, outK: 16 },
+        { stage: "TE", activity: "Automated Playwright & API Suites", agent: "job:tester", models: ["gemini-3-pro", "claude-sonnet-4-6"], dur: "4m 36s", inK: 96, cacheK: 48, outK: 38 },
+        { stage: "TE", activity: "Goal Achievement Audit", agent: "job:analyst", models: ["avrig-decision-v1"], dur: "1m 28s", inK: 46, cacheK: 22, outK: 16 },
       ];
       var ANA_HUMAN_WAIT = [
         { agent: "job:architect", gate: "Architecture Baseline Sign-off", role: "Lead Architect", decisions: 4, avgMin: 26, totalMin: 104 },
@@ -12457,6 +12504,49 @@
         "</div>";
       }
 
+      var ANA_DEFAULT_MODEL_RATES = {
+        "claude-sonnet-4-6": { inRate: 3.00, cacheRate: 0.30, outRate: 15.00, opt: true },
+        "gpt-5.2": { inRate: 2.50, cacheRate: 0.25, outRate: 10.00, opt: true },
+        "gemini-3-pro": { inRate: 1.25, cacheRate: 0.13, outRate: 10.00, opt: true },
+        "gemini-3.8-flash": { inRate: 0.15, cacheRate: 0.02, outRate: 0.60, opt: true },
+        "claude-opus-4-5": { inRate: 15.00, cacheRate: 1.50, outRate: 75.00, opt: false },
+        "avrig-decision-v1": { inRate: 0.40, cacheRate: 0.05, outRate: 1.20, opt: true },
+        "veo-3": { inRate: 0.00, cacheRate: 0.00, outRate: 0.00, opt: false }
+      };
+
+      function estimateTokenCost(models, inK, cacheK, outK) {
+        var primaryId = Array.isArray(models) && models.length ? models[0] : "claude-sonnet-4-6";
+        var inRate = 3.00, cacheRate = 0.30, outRate = 15.00, opt = true;
+        var found = null;
+        if (typeof SET !== "undefined" && SET.model && Array.isArray(SET.model.rows)) {
+          found = SET.model.rows.filter(function (m) { return m.id === primaryId; })[0] || null;
+        }
+        if (found) {
+          inRate = Number(found.input_cost_per_1m) || 0;
+          cacheRate = Number(found.cache_hit_cost_per_1m) || 0;
+          outRate = Number(found.output_cost_per_1m) || 0;
+          opt = !!found.token_optimization;
+        } else if (ANA_DEFAULT_MODEL_RATES[primaryId]) {
+          inRate = ANA_DEFAULT_MODEL_RATES[primaryId].inRate;
+          cacheRate = ANA_DEFAULT_MODEL_RATES[primaryId].cacheRate;
+          outRate = ANA_DEFAULT_MODEL_RATES[primaryId].outRate;
+          opt = ANA_DEFAULT_MODEL_RATES[primaryId].opt;
+        }
+        var inCost = ((Number(inK) || 0) / 1000) * inRate * (opt ? 0.75 : 1);
+        var cacheCost = ((Number(cacheK) || 0) / 1000) * cacheRate;
+        var outCost = ((Number(outK) || 0) / 1000) * outRate;
+        var total = inCost + cacheCost + outCost;
+        return {
+          total: total,
+          label: "$" + total.toFixed(2),
+          tip: primaryId + " ($" + inRate.toFixed(2) + " in / $" + cacheRate.toFixed(2) + " cache / $" + outRate.toFixed(2) + " out per 1M" + (opt ? ", token opt -25% in" : "") + ")"
+        };
+      }
+
+      function estimateAnaRowCost(r) {
+        return estimateTokenCost(r.models, r.inK, r.cacheK || 0, r.outK);
+      }
+
       function renderAnaActivityTable() {
         var filterEl = document.getElementById("ana-stage-filter");
         var tbody = document.getElementById("ana-activity-rows");
@@ -12475,8 +12565,10 @@
           return true;
         });
         tbody.innerHTML = filtered.map(function (r) {
-          var tot = r.inK + r.outK;
+          var cacheK = Number(r.cacheK) || 0;
+          var tot = r.inK + cacheK + r.outK;
           var col = ANA_STAGE_COLORS[r.stage] || "var(--primary)";
+          var cost = estimateAnaRowCost(r);
           return "<tr>" +
             '<td><span class="mgr-pill" style="border-color:' + col + ";color:" + col + ';background:transparent;">' + esc(r.stage) + "</span></td>" +
             "<td><strong>" + esc(r.activity) + "</strong></td>" +
@@ -12484,8 +12576,10 @@
             "<td>" + renderAnaModelPills(r.models) + "</td>" +
             '<td class="num" style="color:var(--muted-fg);">' + esc(r.dur || "—") + "</td>" +
             '<td class="num">' + r.inK + "k</td>" +
+            '<td class="num" style="color:var(--muted-fg);">' + cacheK + "k</td>" +
             '<td class="num">' + r.outK + "k</td>" +
             '<td class="num" style="font-weight:600;">' + tot + "k tok</td>" +
+            '<td class="num" style="font-family:ui-monospace,monospace;font-weight:600;" title="' + esc(cost.tip) + '">' + esc(cost.label) + "</td>" +
           "</tr>";
         }).join("");
       }
@@ -12666,27 +12760,38 @@
           var sum = s.inTok + s.outTok + s.cacheTok;
           if (sum > maxStage) maxStage = sum;
         });
-        bars.innerHTML = ANA_STAGE_DATA.map(function (s) {
-          var tot = s.inTok + s.outTok + s.cacheTok;
-          var pIn = ((s.inTok / maxStage) * 100).toFixed(1);
-          var pOut = ((s.outTok / maxStage) * 100).toFixed(1);
-          var pCa = ((s.cacheTok / maxStage) * 100).toFixed(1);
-          var modelStr = (s.models || []).join(", ");
-          return '<div class="ana-bar-row" title="' + esc(s.name + " (" + modelStr + "): " + s.inTok + "k in, " + s.outTok + "k out, " + s.cacheTok + "k cached") + '">' +
-            '<span class="ana-bar-code">' + esc(s.code) + "</span>" +
-            '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">' +
-              '<div class="ana-bar-track">' +
-                '<span class="ana-bar-in" style="width:' + pIn + '%"></span>' +
-                '<span class="ana-bar-out" style="width:' + pOut + '%"></span>' +
-                '<span class="ana-bar-cache" style="width:' + pCa + '%"></span>' +
+        bars.innerHTML =
+          '<div class="ana-bar-row" style="font-size:11px;font-weight:600;color:var(--muted-fg);padding-bottom:4px;border-bottom:1px solid var(--border);margin-bottom:4px;">' +
+            '<span class="ana-bar-code" style="color:var(--muted-fg);">Stage</span>' +
+            '<span style="flex:1;min-width:0;">Usage &amp; Models</span>' +
+            '<span class="ana-bar-val" style="color:var(--muted-fg);">Tokens</span>' +
+            '<span style="min-width:60px;text-align:right;color:var(--muted-fg);">Cost ($)</span>' +
+          "</div>" +
+          ANA_STAGE_DATA.map(function (s) {
+            var tot = s.inTok + s.outTok + s.cacheTok;
+            var pIn = ((s.inTok / maxStage) * 100).toFixed(1);
+            var pOut = ((s.outTok / maxStage) * 100).toFixed(1);
+            var pCa = ((s.cacheTok / maxStage) * 100).toFixed(1);
+            var modelStr = (s.models || []).join(", ");
+            var cost = estimateTokenCost(s.models, s.inTok, s.cacheTok, s.outTok);
+            return '<div class="ana-bar-row" title="' + esc(s.name + " (" + modelStr + "): " + s.inTok + "k in, " + s.cacheTok + "k cached, " + s.outTok + "k out · " + cost.label) + '">' +
+              '<span class="ana-bar-code">' + esc(s.code) + "</span>" +
+              '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">' +
+                '<div class="ana-bar-track">' +
+                  '<span class="ana-bar-in" style="width:' + pIn + '%"></span>' +
+                  '<span class="ana-bar-out" style="width:' + pOut + '%"></span>' +
+                  '<span class="ana-bar-cache" style="width:' + pCa + '%"></span>' +
+                "</div>" +
+                '<div style="font-size:10.5px;color:var(--muted-fg);font-family:ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(modelStr) + "</div>" +
               "</div>" +
-              '<div style="font-size:10.5px;color:var(--muted-fg);font-family:ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(modelStr) + "</div>" +
-            "</div>" +
-            '<span class="ana-bar-val">' + tot + "k tok</span>" +
-          "</div>";
-        }).join("");
+              '<span class="ana-bar-val">' + tot + "k tok</span>" +
+              '<span class="ana-bar-cost" style="min-width:60px;text-align:right;font-family:ui-monospace,monospace;font-size:12px;font-weight:600;color:var(--fg);" title="' + esc(cost.tip) + '">' + esc(cost.label) + "</span>" +
+            "</div>";
+          }).join("");
 
         rows.innerHTML = ANA_AGENT_DATA.map(function (a) {
+          var cacheK = Math.round((a.inK * a.cachePct) / Math.max(1, 100 - a.cachePct));
+          var cost = estimateTokenCost(a.models, a.inK, cacheK, a.outK);
           return "<tr>" +
             '<td><code style="font-family:ui-monospace,monospace;font-size:12px;">' + esc(a.agent) + "</code></td>" +
             "<td>" + renderAnaModelPills(a.models) + "</td>" +
@@ -12694,6 +12799,7 @@
             '<td class="num">' + a.inK + "k</td>" +
             '<td class="num">' + a.outK + "k</td>" +
             '<td class="num" style="color:var(--gate);font-weight:600;">' + a.cachePct + "%</td>" +
+            '<td class="num" style="font-family:ui-monospace,monospace;font-weight:600;" title="' + esc(cost.tip) + '">' + esc(cost.label) + "</td>" +
           "</tr>";
         }).join("");
       }
@@ -14112,13 +14218,13 @@
         model: {
           label: "user.model", few: "set.nModel",
           rows: [
-            { key: "m1", provider: "anthropic", providers: ["anthropic", "claude-code", "opencode"], routing: "failover", id: "claude-sonnet-4-6", label: "Claude Sonnet 4.6", cli_model_arg: "claude-sonnet-4-6", cli_cwd_policy: "workstream_repo", cli_extra_args: "--max-turns 12", capabilities: ["text", "reasoning", "code", "image", "function_calling"], token_optimization: true, is_default: false, enabled: true },
-            { key: "m2", provider: "openai", providers: ["openai", "codex-cli"], routing: "round_robin", id: "gpt-5.2", label: "GPT-5.2", cli_model_arg: "gpt-5.2", cli_cwd_policy: "worktree", cli_extra_args: "", capabilities: ["text", "reasoning", "code", "image", "audio", "function_calling"], token_optimization: true, is_default: false, enabled: true },
-            { key: "m3", provider: "google", providers: ["google", "gemini-cli"], routing: "failover", id: "gemini-3-pro", label: "Gemini 3 Pro", cli_model_arg: "gemini-3-pro", cli_cwd_policy: "workstream_repo", cli_extra_args: "", capabilities: ["text", "reasoning", "code", "image", "audio", "video", "function_calling"], token_optimization: true, is_default: false, enabled: true },
-            { key: "m7", provider: "agy-cli", providers: ["agy-cli", "gemini-cli"], routing: "failover", id: "gemini-3.8-flash", label: "Gemini 3.8 Flash (CLI)", cli_model_arg: "gemini-3.8-flash", cli_cwd_policy: "worktree", cli_extra_args: "--non-interactive", capabilities: ["text", "reasoning", "code", "function_calling"], token_optimization: true, is_default: true, enabled: true },
-            { key: "m4", provider: "anthropic", providers: ["anthropic", "claude-code"], routing: "failover", id: "claude-opus-4-5", label: "Claude Opus 4.5", cli_model_arg: "claude-opus-4-5", cli_cwd_policy: "workstream_repo", cli_extra_args: "", capabilities: ["text", "reasoning", "code", "image", "decision", "function_calling"], token_optimization: false, is_default: false, enabled: false },
-            { key: "m5", provider: "google", providers: ["google"], routing: "failover", id: "veo-3", label: "Veo 3", capabilities: ["video", "audio"], token_optimization: false, is_default: false, enabled: true },
-            { key: "m6", provider: "openai", providers: ["openai", "anthropic"], routing: "failover", id: "avrig-decision-v1", label: "Avrig Decision Engine", capabilities: ["decision", "text", "function_calling"], token_optimization: true, is_default: false, enabled: true }
+            { key: "m1", provider: "anthropic", providers: ["anthropic", "claude-code", "opencode"], routing: "failover", id: "claude-sonnet-4-6", label: "Claude Sonnet 4.6", cli_model_arg: "claude-sonnet-4-6", cli_cwd_policy: "workstream_repo", cli_extra_args: "--max-turns 12", capabilities: ["text", "reasoning", "code", "image", "function_calling"], input_cost_per_1m: 3.00, cache_hit_cost_per_1m: 0.30, output_cost_per_1m: 15.00, token_optimization: true, is_default: false, enabled: true },
+            { key: "m2", provider: "openai", providers: ["openai", "codex-cli"], routing: "round_robin", id: "gpt-5.2", label: "GPT-5.2", cli_model_arg: "gpt-5.2", cli_cwd_policy: "worktree", cli_extra_args: "", capabilities: ["text", "reasoning", "code", "image", "audio", "function_calling"], input_cost_per_1m: 2.50, cache_hit_cost_per_1m: 0.25, output_cost_per_1m: 10.00, token_optimization: true, is_default: false, enabled: true },
+            { key: "m3", provider: "google", providers: ["google", "gemini-cli"], routing: "failover", id: "gemini-3-pro", label: "Gemini 3 Pro", cli_model_arg: "gemini-3-pro", cli_cwd_policy: "workstream_repo", cli_extra_args: "", capabilities: ["text", "reasoning", "code", "image", "audio", "video", "function_calling"], input_cost_per_1m: 1.25, cache_hit_cost_per_1m: 0.13, output_cost_per_1m: 10.00, token_optimization: true, is_default: false, enabled: true },
+            { key: "m7", provider: "agy-cli", providers: ["agy-cli", "gemini-cli"], routing: "failover", id: "gemini-3.8-flash", label: "Gemini 3.8 Flash (CLI)", cli_model_arg: "gemini-3.8-flash", cli_cwd_policy: "worktree", cli_extra_args: "--non-interactive", capabilities: ["text", "reasoning", "code", "function_calling"], input_cost_per_1m: 0.15, cache_hit_cost_per_1m: 0.02, output_cost_per_1m: 0.60, token_optimization: true, is_default: true, enabled: true },
+            { key: "m4", provider: "anthropic", providers: ["anthropic", "claude-code"], routing: "failover", id: "claude-opus-4-5", label: "Claude Opus 4.5", cli_model_arg: "claude-opus-4-5", cli_cwd_policy: "workstream_repo", cli_extra_args: "", capabilities: ["text", "reasoning", "code", "image", "decision", "function_calling"], input_cost_per_1m: 15.00, cache_hit_cost_per_1m: 1.50, output_cost_per_1m: 75.00, token_optimization: false, is_default: false, enabled: false },
+            { key: "m5", provider: "google", providers: ["google"], routing: "failover", id: "veo-3", label: "Veo 3", capabilities: ["video", "audio"], input_cost_per_1m: 0.00, cache_hit_cost_per_1m: 0.00, output_cost_per_1m: 0.00, token_optimization: false, is_default: false, enabled: true },
+            { key: "m6", provider: "openai", providers: ["openai", "anthropic"], routing: "failover", id: "avrig-decision-v1", label: "Avrig Decision Engine", capabilities: ["decision", "text", "function_calling"], input_cost_per_1m: 0.40, cache_hit_cost_per_1m: 0.05, output_cost_per_1m: 1.20, token_optimization: true, is_default: false, enabled: true }
           ]
         },
         agent: {
@@ -14217,7 +14323,7 @@
         if (sec === "provider") return { code: "", name: "", definition: "", base_url: "", scheme: "openai", prefix: "", api_key: "" };
         if (sec === "model") {
           var first = SET.provider.rows[0];
-          return { provider: first ? first.code : "", providers: first ? [first.code] : [], routing: "failover", id: "", label: "", capabilities: ["text"], token_optimization: true, is_default: false, enabled: true };
+          return { provider: first ? first.code : "", providers: first ? [first.code] : [], routing: "failover", id: "", label: "", capabilities: ["text"], input_cost_per_1m: 1.00, cache_hit_cost_per_1m: 0.10, output_cost_per_1m: 4.00, token_optimization: true, is_default: false, enabled: true };
         }
         if (sec === "agent") {
           var firstModel = SET.model.rows[0];
@@ -14261,7 +14367,11 @@
             ? caps.slice(0, 3).map(modelCapLabel).join(", ") + (caps.length > 3 ? " +" + (caps.length - 3) : "")
             : "";
           var optTag = rec.token_optimization ? "Token Opt: On" : "Token Opt: Off";
-          var tail = (names || "No provider") + " · " + transportTag + (provIds.length > 1 ? " · " + strat : "") + " · " + optTag + (capSummary ? " · " + capSummary : "");
+          var inRate = Number(rec.input_cost_per_1m) || 0;
+          var cacheRate = Number(rec.cache_hit_cost_per_1m) || 0;
+          var outRate = Number(rec.output_cost_per_1m) || 0;
+          var priceTag = (inRate > 0 || cacheRate > 0 || outRate > 0) ? ("$" + inRate.toFixed(2) + " / $" + cacheRate.toFixed(2) + "c / $" + outRate.toFixed(2) + " per 1M") : "";
+          var tail = (names || "No provider") + " · " + transportTag + (provIds.length > 1 ? " · " + strat : "") + (priceTag ? " · " + priceTag : "") + " · " + optTag + (capSummary ? " · " + capSummary : "");
           if (!rec.enabled) tail += " · " + t("set.off");
           return [rec.label || rec.id || none, tail];
         }
@@ -14998,8 +15108,102 @@
             }));
           }
         }
+        if (sec === "model") {
+          updateModelCostEstimate();
+        }
         showErrors(sec, {});
       }
+
+      function formatUsdCost(val) {
+        if (!isFinite(val) || val <= 0) return "$0.0000";
+        if (val >= 10) return "$" + val.toFixed(2);
+        return "$" + val.toFixed(4);
+      }
+
+      function updateModelCostEstimate() {
+        var inRateEl = document.getElementById("md-cost-in");
+        var cacheRateEl = document.getElementById("md-cost-cache");
+        var outRateEl = document.getElementById("md-cost-out");
+        var inTokEl = document.getElementById("md-est-in-tokens");
+        var cacheTokEl = document.getElementById("md-est-cache-tokens");
+        var outTokEl = document.getElementById("md-est-out-tokens");
+        var optEl = document.getElementById("md-token-opt");
+        var sumEl = document.getElementById("md-cost-summary");
+        var noteEl = document.getElementById("md-cost-opt-note");
+        var badgeEl = document.getElementById("md-cost-badge");
+        if (!inRateEl || !cacheRateEl || !outRateEl || !inTokEl || !cacheTokEl || !outTokEl || !sumEl) return;
+
+        var inRate = Math.max(0, Number(inRateEl.value) || 0);
+        var cacheRate = Math.max(0, Number(cacheRateEl.value) || 0);
+        var outRate = Math.max(0, Number(outRateEl.value) || 0);
+        var inTok = Math.max(0, Number(inTokEl.value) || 0);
+        var cacheTok = Math.max(0, Number(cacheTokEl.value) || 0);
+        var outTok = Math.max(0, Number(outTokEl.value) || 0);
+        var optOn = !!(optEl && optEl.checked);
+
+        var rawInCost = (inTok / 1000000) * inRate;
+        var cacheCost = (cacheTok / 1000000) * cacheRate;
+        var outCost = (outTok / 1000000) * outRate;
+        var effInCost = optOn ? rawInCost * 0.75 : rawInCost;
+        var totalCost = effInCost + cacheCost + outCost;
+        var savedCost = rawInCost - effInCost;
+
+        sumEl.innerHTML =
+          '<div style="display:flex;flex-direction:column;gap:2px;">' +
+            '<span style="font-size:11px;color:var(--muted-fg);">Input Cost' + (optOn && savedCost > 0 ? " (opt)" : "") + "</span>" +
+            '<strong style="font-size:14px;font-family:ui-monospace,monospace;color:var(--fg);">' + formatUsdCost(effInCost) + "</strong>" +
+          "</div>" +
+          '<div style="display:flex;flex-direction:column;gap:2px;">' +
+            '<span style="font-size:11px;color:var(--muted-fg);">Cache Hit Cost</span>' +
+            '<strong style="font-size:14px;font-family:ui-monospace,monospace;color:var(--fg);">' + formatUsdCost(cacheCost) + "</strong>" +
+          "</div>" +
+          '<div style="display:flex;flex-direction:column;gap:2px;">' +
+            '<span style="font-size:11px;color:var(--muted-fg);">Output Cost</span>' +
+            '<strong style="font-size:14px;font-family:ui-monospace,monospace;color:var(--fg);">' + formatUsdCost(outCost) + "</strong>" +
+          "</div>" +
+          '<div style="display:flex;flex-direction:column;gap:2px;">' +
+            '<span style="font-size:11px;color:var(--muted-fg);">Estimated Total</span>' +
+            '<strong style="font-size:14px;font-family:ui-monospace,monospace;color:var(--primary);">' + formatUsdCost(totalCost) + "</strong>" +
+          "</div>";
+
+        if (badgeEl) {
+          badgeEl.textContent = "Est. " + formatUsdCost(totalCost) + " / run";
+        }
+        if (noteEl) {
+          if (inRate === 0 && cacheRate === 0 && outRate === 0) {
+            noteEl.textContent = "Set input, cache hit, and output token rates (USD per 1M tokens) to estimate request or workflow run costs.";
+          } else if (optOn && savedCost > 0) {
+            noteEl.textContent = "Token optimization enabled (~25% input reduction): saves " + formatUsdCost(savedCost) + " vs. unoptimized " + formatUsdCost(rawInCost + cacheCost + outCost) + ".";
+          } else {
+            noteEl.textContent = "Calculated directly from " + inTok.toLocaleString() + " input, " + cacheTok.toLocaleString() + " cache hit, and " + outTok.toLocaleString() + " output tokens.";
+          }
+        }
+      }
+
+      (function bindModelCostEstimator() {
+        var ids = ["md-cost-in", "md-cost-cache", "md-cost-out", "md-est-in-tokens", "md-est-cache-tokens", "md-est-out-tokens"];
+        ids.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener("input", updateModelCostEstimate);
+        });
+        var optEl = document.getElementById("md-token-opt");
+        if (optEl) optEl.addEventListener("change", updateModelCostEstimate);
+        var secEl = document.getElementById("md-cost-section");
+        if (secEl) {
+          secEl.addEventListener("click", function (ev) {
+            var btn = ev.target.closest("[data-md-cost-preset]");
+            if (!btn) return;
+            var parts = String(btn.dataset.mdCostPreset || "").split(",");
+            var inEl = document.getElementById("md-est-in-tokens");
+            var cacheEl = document.getElementById("md-est-cache-tokens");
+            var outEl = document.getElementById("md-est-out-tokens");
+            if (inEl && parts[0]) inEl.value = parts[0];
+            if (cacheEl && parts[1]) cacheEl.value = parts[1];
+            if (outEl && parts[2]) outEl.value = parts[2];
+            updateModelCostEstimate();
+          });
+        }
+      })();
 
       function readForm(sec) {
         var form = setForm(sec);
@@ -15019,6 +15223,9 @@
           out.providers = currentModelProviders.slice();
           out.provider = currentModelProviders[0] || "";
           out.capabilities = currentModelCapabilities.slice();
+          out.input_cost_per_1m = Math.max(0, Number(out.input_cost_per_1m) || 0);
+          out.cache_hit_cost_per_1m = Math.max(0, Number(out.cache_hit_cost_per_1m) || 0);
+          out.output_cost_per_1m = Math.max(0, Number(out.output_cost_per_1m) || 0);
         }
         if (sec === "skills") {
           out.categories = currentSkillCategories.slice();
@@ -15323,6 +15530,9 @@
           setSel[sec] = rec.key;
         }
         paintSettings();
+        if (sec === "model" && typeof renderOvAnalytics === "function") {
+          renderOvAnalytics();
+        }
         var saved = setForm(sec).querySelector(".set-saved");
         saved.textContent = t("set.saved");
         saved.hidden = false;
@@ -18847,6 +19057,12 @@
         var aiCount = (posData.positions || []).filter(function (p) { return p.actorType !== "human"; }).length;
         var estTokens = Math.max(1, Math.round(((gi.systemPrompt || "").length + (gi.guardrails || "").length) / 4));
 
+        var ICON_SPARKLES = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0;" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/><path d="M5 3v4M3 5h4"/></svg>';
+        var ICON_SUMMARIZE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0;" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/><path d="m17 15 3 3-3 3"/></svg>';
+        var ICON_UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0;" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>';
+        var ICON_RESET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0;" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+        var giBtnStyle = "height:28px;padding:0 10px;font-size:11.5px;display:inline-flex;align-items:center;gap:5px;";
+
         host.innerHTML = "";
         var card = document.createElement("div");
         card.className = "mgr-card";
@@ -18858,10 +19074,10 @@
               '<span class="mgr-pill" data-gi-tokens style="font-family:ui-monospace,monospace;">~' + estTokens + " tokens</span>" +
             "</div>" +
             '<div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<button type="button" class="btn-line" data-gi-polish style="height:28px;padding:0 10px;font-size:11.5px;" title="Rewrite in crisp, active-voice human language using canonical terms">Polish</button>' +
-              '<button type="button" class="btn-line" data-gi-summarize style="height:28px;padding:0 10px;font-size:11.5px;" title="Compress into a compact, token-efficient summary">Summarize</button>' +
-              '<button type="button" class="btn-line" data-gi-undo hidden style="height:28px;padding:0 10px;font-size:11.5px;">Undo</button>' +
-              '<button type="button" class="btn-line" data-gi-reset style="height:28px;padding:0 10px;font-size:11.5px;">Reset Default</button>' +
+              '<button type="button" class="btn-line" data-gi-polish style="' + giBtnStyle + '" title="Rewrite in crisp, active-voice human language using canonical terms">' + ICON_SPARKLES + '<span>Polish</span></button>' +
+              '<button type="button" class="btn-line" data-gi-summarize style="' + giBtnStyle + '" title="Compress into a compact, token-efficient summary">' + ICON_SUMMARIZE + '<span>Summarize</span></button>' +
+              '<button type="button" class="btn-line" data-gi-undo hidden style="' + giBtnStyle + '">' + ICON_UNDO + '<span>Undo</span></button>' +
+              '<button type="button" class="btn-line" data-gi-reset style="' + giBtnStyle + '">' + ICON_RESET + '<span>Reset Default</span></button>' +
             "</div>" +
           "</div>" +
           '<div style="font-size:12px;color:var(--muted-fg);margin-bottom:4px;">' +
@@ -18938,10 +19154,11 @@
 
         card.querySelector("[data-gi-polish]").addEventListener("click", function (ev) {
           var btn = ev.currentTarget;
+          var lbl = btn.querySelector("span");
           var beforeTok = calcGiTokens();
           prevSnapshot = { systemPrompt: gi.systemPrompt || "", guardrails: gi.guardrails || "" };
           btn.disabled = true;
-          btn.textContent = "Polishing...";
+          if (lbl) lbl.textContent = "Polishing...";
           setTimeout(function () {
             gi.systemPrompt = polishText(gi.systemPrompt);
             gi.guardrails = polishText(gi.guardrails);
@@ -18949,7 +19166,7 @@
             if (guardEl) guardEl.value = gi.guardrails;
             savePositions();
             btn.disabled = false;
-            btn.textContent = "Polish";
+            if (lbl) lbl.textContent = "Polish";
             if (undoBtn) undoBtn.hidden = false;
             var afterTok = calcGiTokens();
             syncGiMeta("Polished · active voice & canonical terms (~" + beforeTok + " → ~" + afterTok + " tokens)");
@@ -18958,10 +19175,11 @@
 
         card.querySelector("[data-gi-summarize]").addEventListener("click", function (ev) {
           var btn = ev.currentTarget;
+          var lbl = btn.querySelector("span");
           var beforeTok = calcGiTokens();
           prevSnapshot = { systemPrompt: gi.systemPrompt || "", guardrails: gi.guardrails || "" };
           btn.disabled = true;
-          btn.textContent = "Summarizing...";
+          if (lbl) lbl.textContent = "Summarizing...";
           setTimeout(function () {
             gi.systemPrompt = summarizePrompt(gi.systemPrompt);
             gi.guardrails = summarizeGuardrails(gi.guardrails);
@@ -18969,7 +19187,7 @@
             if (guardEl) guardEl.value = gi.guardrails;
             savePositions();
             btn.disabled = false;
-            btn.textContent = "Summarize";
+            if (lbl) lbl.textContent = "Summarize";
             if (undoBtn) undoBtn.hidden = false;
             var afterTok = calcGiTokens();
             var pct = beforeTok > 0 ? Math.max(0, Math.round((1 - afterTok / beforeTok) * 100)) : 0;
@@ -25550,6 +25768,8 @@
       });
 
       // ---- Overview > Ongoing Activity Monitoring by Job -------------------
+      var ongoingPage = 1;
+      var ongoingPageSize = 5;
       var ONGOING_AGENT_MONITOR = [
         { agent: "job:architect", employee: "Aria Chen", models: ["claude-opus-4-5", "gpt-5.2"], stage: "SA-02", activity: "Auditing Knowledge Classification Tree schema boundaries", status: "running", statusLabel: "Running", inK: 48.2, outK: 19.4, workDur: "5m 14s", waitDur: "0m 00s" },
         { agent: "job:be", employee: "Bima Pratama", models: ["claude-sonnet-4-6", "gpt-5.2"], stage: "BE-07", activity: "Implementing /api/v1/repos & Vault credential test route", status: "running", statusLabel: "Running", inK: 86.5, outK: 34.1, workDur: "8m 15s", waitDur: "1m 20s" },
@@ -25708,8 +25928,21 @@
           return ongoingStatusFilter === "all" || r.status === ongoingStatusFilter;
         });
 
-        tbody.innerHTML = rows.length
-          ? rows.map(function (r) {
+        var pagEl = document.getElementById("ongoing-pagination");
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted-fg);padding:20px;">No ongoing activities match the selected status filter.</td></tr>';
+          if (pagEl) pagEl.innerHTML = "<span>Showing 0 of 0 activities</span>";
+          return;
+        }
+
+        var totalPages = Math.max(1, Math.ceil(rows.length / ongoingPageSize));
+        if (ongoingPage > totalPages) ongoingPage = totalPages;
+        if (ongoingPage < 1) ongoingPage = 1;
+        var startIdx = (ongoingPage - 1) * ongoingPageSize;
+        var endIdx = Math.min(rows.length, startIdx + ongoingPageSize);
+        var pageRows = rows.slice(startIdx, endIdx);
+
+        tbody.innerHTML = pageRows.map(function (r) {
               var tot = r.inK + r.outK;
               var inPct = ((r.inK / Math.max(1, tot)) * 100).toFixed(0);
               var outPct = (100 - Number(inPct)).toFixed(0);
@@ -25743,14 +25976,61 @@
                 '<td class="num" style="font-family:ui-monospace,monospace;">' + esc(r.workDur) + "</td>" +
                 '<td class="num" style="font-family:ui-monospace,monospace;color:' + (r.waitDur !== "0m 00s" ? "var(--danger)" : "var(--muted-fg)") + ';">' + esc(r.waitDur) + "</td>" +
               "</tr>";
-            }).join("")
-          : '<tr><td colspan="9" style="text-align:center;color:var(--muted-fg);padding:20px;">No ongoing activities match the selected status filter.</td></tr>';
+            }).join("");
+
+        if (pagEl) {
+          var pageBtns = [];
+          for (var pg = 1; pg <= totalPages; pg++) {
+            var isCur = pg === ongoingPage;
+            pageBtns.push(
+              '<button type="button" class="' + (isCur ? "btn-primary compact" : "btn-line") + '" data-mon-page="' + pg + '" aria-current="' + (isCur ? "page" : "false") + '" style="height:28px;min-width:28px;padding:0 8px;font-size:11.5px;">' + pg + "</button>"
+            );
+          }
+          pagEl.innerHTML =
+            '<div style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+              '<span style="font-variant-numeric:tabular-nums;">Showing <strong style="color:var(--fg);">' + (startIdx + 1) + "-" + endIdx + '</strong> of <strong style="color:var(--fg);">' + rows.length + "</strong></span>" +
+              '<label style="display:inline-flex;align-items:center;gap:6px;margin:0;">' +
+                "<span>Rows:</span>" +
+                '<select data-mon-page-size style="height:28px;padding:0 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:11.5px;">' +
+                  [5, 10, 25].map(function (sz) {
+                    return '<option value="' + sz + '"' + (ongoingPageSize === sz ? " selected" : "") + ">" + sz + "</option>";
+                  }).join("") +
+                "</select>" +
+              "</label>" +
+            "</div>" +
+            '<div style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-line" data-mon-page="prev"' + (ongoingPage <= 1 ? " disabled" : "") + ' style="height:28px;padding:0 9px;font-size:11.5px;">Prev</button>' +
+              pageBtns.join("") +
+              '<button type="button" class="btn-line" data-mon-page="next"' + (ongoingPage >= totalPages ? " disabled" : "") + ' style="height:28px;padding:0 9px;font-size:11.5px;">Next</button>' +
+            "</div>";
+        }
+      }
+
+      var ongoingPagEl = document.getElementById("ongoing-pagination");
+      if (ongoingPagEl) {
+        ongoingPagEl.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("[data-mon-page]");
+          if (!btn || btn.disabled) return;
+          var val = btn.dataset.monPage;
+          if (val === "prev") ongoingPage = Math.max(1, ongoingPage - 1);
+          else if (val === "next") ongoingPage = ongoingPage + 1;
+          else ongoingPage = Math.max(1, Number(val) || 1);
+          renderOngoingMonitoring();
+        });
+        ongoingPagEl.addEventListener("change", function (ev) {
+          var sel = ev.target.closest("[data-mon-page-size]");
+          if (!sel) return;
+          ongoingPageSize = Math.max(1, Number(sel.value) || 5);
+          ongoingPage = 1;
+          renderOngoingMonitoring();
+        });
       }
 
       document.getElementById("ongoing-status-filter").addEventListener("click", function (event) {
         var btn = event.target.closest("[data-mon-st]");
         if (!btn) return;
         ongoingStatusFilter = btn.dataset.monSt;
+        ongoingPage = 1;
         [].forEach.call(this.querySelectorAll("[data-mon-st]"), function (b) {
           b.setAttribute("aria-pressed", String(b === btn));
         });
@@ -27071,6 +27351,9 @@
         return { source: "Manual Start (" + USER.role + ")", refs: [] };
       }
 
+      var ovWsPage = 1;
+      var ovWsPageSize = 5;
+
       function renderWorkstreamsTable() {
         var p = PROJECTS[current];
         var kpisEl = document.getElementById("ov-ws-kpis");
@@ -27168,12 +27451,21 @@
             '<div class="ana-kpi"><span>Manual / No Ref</span><strong>' + noRefCnt + "</strong><small>Started without trigger ref</small></div>";
         }
 
+        var pagEl = document.getElementById("ov-ws-pagination");
         if (!filtered.length) {
           tbodyEl.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted-fg);padding:20px;">No matching workstreams found.</td></tr>';
+          if (pagEl) pagEl.innerHTML = "<span>Showing 0 of 0 workstreams</span>";
           return;
         }
 
-        tbodyEl.innerHTML = filtered.map(function (r) {
+        var totalPages = Math.max(1, Math.ceil(filtered.length / ovWsPageSize));
+        if (ovWsPage > totalPages) ovWsPage = totalPages;
+        if (ovWsPage < 1) ovWsPage = 1;
+        var startIdx = (ovWsPage - 1) * ovWsPageSize;
+        var endIdx = Math.min(filtered.length, startIdx + ovWsPageSize);
+        var pageRows = filtered.slice(startIdx, endIdx);
+
+        tbodyEl.innerHTML = pageRows.map(function (r) {
           var refs = r.trigger.refs || [];
           var refsHtml = refs.length
             ? '<div style="display:flex;flex-direction:column;gap:5px;">' + refs.map(function (rf) {
@@ -27195,6 +27487,53 @@
             '<td style="text-align:right;white-space:nowrap;vertical-align:top;"><button type="button" class="btn-line" data-ws-open-board="' + esc(r.id) + '" style="height:28px;padding:0 10px;font-size:11.5px;">Open Board</button></td>' +
           "</tr>";
         }).join("");
+
+        if (pagEl) {
+          var pageBtns = [];
+          for (var pg = 1; pg <= totalPages; pg++) {
+            var isCur = pg === ovWsPage;
+            pageBtns.push(
+              '<button type="button" class="' + (isCur ? "btn-primary compact" : "btn-line") + '" data-ws-page="' + pg + '" aria-current="' + (isCur ? "page" : "false") + '" style="height:28px;min-width:28px;padding:0 8px;font-size:11.5px;">' + pg + "</button>"
+            );
+          }
+          pagEl.innerHTML =
+            '<div style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+              '<span style="font-variant-numeric:tabular-nums;">Showing <strong style="color:var(--fg);">' + (startIdx + 1) + "-" + endIdx + '</strong> of <strong style="color:var(--fg);">' + filtered.length + "</strong></span>" +
+              '<label style="display:inline-flex;align-items:center;gap:6px;margin:0;">' +
+                "<span>Rows:</span>" +
+                '<select data-ws-page-size style="height:28px;padding:0 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:11.5px;">' +
+                  [5, 10, 25].map(function (sz) {
+                    return '<option value="' + sz + '"' + (ovWsPageSize === sz ? " selected" : "") + ">" + sz + "</option>";
+                  }).join("") +
+                "</select>" +
+              "</label>" +
+            "</div>" +
+            '<div style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-line" data-ws-page="prev"' + (ovWsPage <= 1 ? " disabled" : "") + ' style="height:28px;padding:0 9px;font-size:11.5px;">Prev</button>' +
+              pageBtns.join("") +
+              '<button type="button" class="btn-line" data-ws-page="next"' + (ovWsPage >= totalPages ? " disabled" : "") + ' style="height:28px;padding:0 9px;font-size:11.5px;">Next</button>' +
+            "</div>";
+        }
+      }
+
+      var ovWsPagEl = document.getElementById("ov-ws-pagination");
+      if (ovWsPagEl) {
+        ovWsPagEl.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("[data-ws-page]");
+          if (!btn || btn.disabled) return;
+          var val = btn.dataset.wsPage;
+          if (val === "prev") ovWsPage = Math.max(1, ovWsPage - 1);
+          else if (val === "next") ovWsPage = ovWsPage + 1;
+          else ovWsPage = Math.max(1, Number(val) || 1);
+          renderWorkstreamsTable();
+        });
+        ovWsPagEl.addEventListener("change", function (ev) {
+          var sel = ev.target.closest("[data-ws-page-size]");
+          if (!sel) return;
+          ovWsPageSize = Math.max(1, Number(sel.value) || 5);
+          ovWsPage = 1;
+          renderWorkstreamsTable();
+        });
       }
 
       var ovWsFilterEl = document.getElementById("ov-ws-status-filter");
@@ -27203,6 +27542,7 @@
           var b = ev.target.closest("[data-ov-ws-st]");
           if (!b) return;
           ovWsStatusFilter = b.dataset.ovWsSt;
+          ovWsPage = 1;
           [].forEach.call(ovWsFilterEl.querySelectorAll("[data-ov-ws-st]"), function (chip) {
             chip.setAttribute("aria-pressed", String(chip === b));
           });
@@ -27213,6 +27553,7 @@
       if (ovWsSearchEl) {
         ovWsSearchEl.addEventListener("input", function (ev) {
           ovWsSearchQuery = ev.target.value;
+          ovWsPage = 1;
           renderWorkstreamsTable();
         });
       }

@@ -243,8 +243,8 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="overline"><span class="dot" aria-hidden="true"></span><span data-i18n="overline">Agentic Businesses</span></p>
-          <h1 class="hero-title" data-i18n="title">AI do the work. A person signs it off.</h1>
-          <p class="lede" data-i18n="subtitle">avrig-ai runs domain-based work delivery, including software engineering, as configurable systematic life cycle, such as requirements, architecture, development, tests. Every artifact keeps the version it was approved at, and an agent cannot approve its own work.</p>
+          <h1 class="hero-title" data-i18n="title">Automate the work. A person signs it off.</h1>
+          <p class="lede" data-i18n="subtitle">avrig-ai runs configurable lifecycles where specialized AI positions plan, execute, and verify work, with planning reviewed by another AI position (such as a Senior Analyst) before human sign-off. Track version-pinned artifacts, workstreams, and token costs in one workspace where an agent can never approve its own work.</p>
           <div class="actions">
             <a class="btn-primary" href="/iam">
               <span data-i18n="primary">Open the workspace</span>
@@ -255,15 +255,15 @@
           <dl class="facts">
             <div class="fact">
               <dt data-i18n="facts.0.label">Lifecycle</dt>
-              <dd data-i18n="facts.0.value">Systematic, stages cannot be skipped</dd>
+              <dd data-i18n="facts.0.value">Configurable stages, Board &amp; Gantt</dd>
             </div>
             <div class="fact">
-              <dt data-i18n="facts.1.label">Ownership</dt>
-              <dd data-i18n="facts.1.value">Job or human on every stage</dd>
+              <dt data-i18n="facts.1.label">Governance</dt>
+              <dd data-i18n="facts.1.value">AI peer review + human gate SLA</dd>
             </div>
             <div class="fact">
-              <dt data-i18n="facts.2.label">Records</dt>
-              <dd data-i18n="facts.2.value">Version pinned on every artifact</dd>
+              <dt data-i18n="facts.2.label">Observability</dt>
+              <dd data-i18n="facts.2.value">Live tokens, cache &amp; USD costs</dd>
             </div>
           </dl>
         </div>
@@ -271,7 +271,7 @@
         <div class="hero-visual">
           <div class="window">
             <div class="window-bar">
-              <span class="window-title" data-i18n="window.title">My Software Engineering project</span>
+              <span class="window-title" data-i18n="window.title">My Software Engineering workspace</span>
             </div>
             <div class="window-body">
               <div class="rail" aria-hidden="true">
@@ -284,30 +284,46 @@
                   <span>Chat</span>
                 </div>
                 <div class="rail-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+                  <span>Artifact</span>
+                </div>
+                <div class="rail-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                  <span>Knowledge</span>
+                </div>
+                <div class="rail-item">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14M15 20V10h3a2 2 0 0 1 2 2v8M3 20h18M7 8h5M7 12h5M7 16h5"/></svg>
-                  <span>Office &amp; Org</span>
+                  <span>Office</span>
                 </div>
               </div>
 
               <div class="board">
                 <div class="board-head">
-                  <b>Software engineering board</b>
-                  <span data-i18n="board.stages">Requirements to deployment</span>
+                  <b>Software engineering · WS-SWE-001</b>
+                  <span data-i18n="board.stages">Board &amp; Gantt · Planning to Release</span>
                 </div>
 
                 <div class="board-row">
-                  <span class="code">RE</span>
+                  <span class="code">PR</span>
                   <span class="body">
-                    <span class="name">Requirements</span>
-                    <span class="meta">baseline v3 · Founder</span>
+                    <span class="name">Project &amp; Intent</span>
+                    <span class="meta">baseline v3 · Wirianto Widjaja</span>
+                  </span>
+                  <span class="chip gate" data-i18n="state.approved">Approved</span>
+                </div>
+                <div class="board-row">
+                  <span class="code">DM</span>
+                  <span class="body">
+                    <span class="name">Data Model (ERD)</span>
+                    <span class="meta">baseline v5 · Crow's Foot ERD</span>
                   </span>
                   <span class="chip gate" data-i18n="state.approved">Approved</span>
                 </div>
                 <div class="board-row">
                   <span class="code">SA</span>
                   <span class="body">
-                    <span class="name">Architecture</span>
-                    <span class="meta">baseline v7 · Founder</span>
+                    <span class="name">System Architecture</span>
+                    <span class="meta">v7 · Senior Analyst reviewed</span>
                   </span>
                   <span class="chip gate" data-i18n="state.approved">Approved</span>
                 </div>
@@ -315,30 +331,22 @@
                   <span class="code">DV</span>
                   <span class="body">
                     <span class="name">Development</span>
-                    <span class="meta">draft v12 · Job</span>
+                    <span class="meta">draft v12 · claude-sonnet-4-6</span>
                   </span>
                   <span class="chip gate" data-i18n="state.review">In review</span>
                 </div>
                 <div class="board-row">
                   <span class="code">TE</span>
                   <span class="body">
-                    <span class="name">Test and verification</span>
-                    <span class="meta">no artifact · Job</span>
-                  </span>
-                  <span class="chip" data-i18n="state.notstarted">Not started</span>
-                </div>
-                <div class="board-row">
-                  <span class="code">DE</span>
-                  <span class="body">
-                    <span class="name">Deployment</span>
-                    <span class="meta">no release · Job</span>
+                    <span class="name">Test &amp; Verification</span>
+                    <span class="meta">Playwright &amp; API · job:tester</span>
                   </span>
                   <span class="chip" data-i18n="state.notstarted">Not started</span>
                 </div>
 
                 <div class="board-foot">
                   <span data-i18n="board.rule">An agent cannot approve its own work</span>
-                  <span class="count" data-i18n="board.awaiting">1 awaiting you</span>
+                  <span class="count" data-i18n="board.awaiting">1 gate awaiting · SLA 30m</span>
                 </div>
               </div>
             </div>
@@ -350,8 +358,8 @@
     <section class="section tint" id="lifecycle">
       <div class="wrap section-inner">
         <div>
-          <h2 class="h2" data-i18n="lifecycle.title">One path through, no stage skipped</h2>
-          <p class="sub" data-i18n="lifecycle.subtitle">Each stage produces an artifact and a gate. A stage that is not approved holds every stage after it.</p>
+          <h2 class="h2" data-i18n="lifecycle.title">One governed lifecycle, configurable per domain</h2>
+          <p class="sub" data-i18n="lifecycle.subtitle">Run single-stream or repetitive workstreams across Board and Gantt views. Planning steps iterate with an AI Senior Analyst reviewer before human sign-off.</p>
         </div>
 
         <div class="lifecycle">
@@ -384,8 +392,8 @@
       <div class="wrap section-inner">
         <div class="gate-grid">
           <div>
-            <h2 class="h2" data-i18n="gate.title">Approval is a human act</h2>
-            <p class="gate-body" data-i18n="gate.body">A candidate becomes an approved baseline only when a person with authority signs it. The interface offers no path for an agent to do this, and the record names who signed, at which version, and when.</p>
+            <h2 class="h2" data-i18n="gate.title">Approval is a human act, backed by SLA</h2>
+            <p class="gate-body" data-i18n="gate.body">AI positions draft plans, iterate with a Senior Analyst reviewer, and execute across HTTP API or CLI providers. Only a human with role authority can approve a candidate baseline, with SLA tracking and replies supported from Web, Telegram, WhatsApp, or Slack.</p>
             <p class="gate-note">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 8 7 9 4-1 7-4.6 7-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>
               <span data-i18n="gate.note">An agent cannot approve its own work</span>
@@ -401,17 +409,17 @@
               <dl>
                 <div>
                   <dt data-i18n="gate.signerLabel">Signed by</dt>
-                  <dd data-i18n="gate.signerValue">Founder, a human account</dd>
+                  <dd data-i18n="gate.signerValue">Platform Administrator (Human)</dd>
                 </div>
                 <div>
                   <dt data-i18n="gate.recordLabel">Record</dt>
-                  <dd data-i18n="gate.recordValue">v7 · 20 November 2026 · 14:22</dd>
+                  <dd data-i18n="gate.recordValue">v7 · WS-SWE-001 · SLA met (14m)</dd>
                 </div>
                 <div>
                   <dt data-i18n="approval.basisLabel">Basis</dt>
                   <dd>
-                    <span data-i18n="approval.basisValue">Architecture v7, deliberation 004</span>
-                    <small data-i18n="approval.basisSub">one dissent recorded</small>
+                    <span data-i18n="approval.basisValue">Architecture v7 · Reviewed by Senior Analyst</span>
+                    <small data-i18n="approval.basisSub">2 planning iterations · replied via Telegram</small>
                   </dd>
                 </div>
               </dl>
@@ -428,51 +436,59 @@
     <section class="section tint" id="surfaces">
       <div class="wrap section-inner">
         <div>
-          <h2 class="h2" data-i18n="surfaces.title">The rest of the company, visible</h2>
-          <p class="sub" data-i18n="surfaces.subtitle">Meetings, records and knowledge sit beside the board, so a decision can be traced without asking anyone.</p>
+          <h2 class="h2" data-i18n="surfaces.title">The whole agentic company, visible</h2>
+          <p class="sub" data-i18n="surfaces.subtitle">Omnichannel chats, interactive artifacts, virtual office operations, and token cost analytics sit beside the board in one workspace.</p>
         </div>
 
         <div class="cards">
           <article class="card">
-            <h3 data-i18n="surfaces.deliberationsTitle">Meetings keep their transcript</h3>
-            <p class="desc" data-i18n="surfaces.deliberationsBody">Departments argue a design in a room with quorum, and the outcome is recorded as an artifact like anything else.</p>
+            <h3 data-i18n="surfaces.deliberationsTitle">Omnichannel chat &amp; peer review</h3>
+            <p class="desc" data-i18n="surfaces.deliberationsBody">AI positions iterate on plans with a Senior Analyst reviewer, while humans reply from Web, Telegram, WhatsApp, or Slack with full searchable transcripts.</p>
 
             <div class="thread">
               <div class="line">
                 <span class="avatar">AR</span>
                 <div>
-                  <p class="speaker">Architecture</p>
-                  <p class="utter">Retries live in the event bus, so the queue is not the record.</p>
+                  <p class="speaker">Aria Chen · Architect</p>
+                  <p class="utter">Proposed event bus retries so the queue stays separate from the approved record.</p>
                 </div>
               </div>
               <div class="line">
-                <span class="avatar">EN</span>
+                <span class="avatar">SA</span>
                 <div>
-                  <p class="speaker">Engineering</p>
-                  <p class="utter">Then the board reads the artifact version, not the queue depth.</p>
+                  <p class="speaker">Senior Analyst · AI Reviewer</p>
+                  <p class="utter">Verified against coding principles. Pin both source and target versions on the link.</p>
                 </div>
               </div>
               <div class="line">
-                <span class="avatar">FD</span>
+                <span class="avatar">WW</span>
                 <div>
-                  <p class="speaker">Founder</p>
-                  <p class="utter outcome">Approved at v7. Keep the security dissent in the transcript.</p>
+                  <p class="speaker">Wirianto Widjaja · Replied via Telegram</p>
+                  <p class="utter outcome">Approved at v7. Proceed to Development and keep the audit trail attached.</p>
                 </div>
               </div>
-              <p class="example" data-i18n="example.transcript">Example record · transcript kept with the outcome</p>
+              <p class="example" data-i18n="example.transcript">Example thread · external channel replies &amp; AI review logged verbatim</p>
             </div>
           </article>
 
           <article class="card">
-            <h3 data-i18n="surfaces.knowledgeTitle">Answers carry their source</h3>
-            <p class="desc" data-i18n="surfaces.knowledgeBody">Every statement is labelled, from an approved baseline to an agent's inference, and every link pins the version at both ends.</p>
+            <h3 data-i18n="surfaces.knowledgeTitle">Interactive ERD, artifacts &amp; knowledge</h3>
+            <p class="desc" data-i18n="surfaces.knowledgeBody">Design enterprise data models with an interactive Crow's Foot ERD tool, search output artifacts by stage, and label every knowledge claim with its source.</p>
 
             <div class="results">
               <div class="result">
                 <span class="bullet on" aria-hidden="true"></span>
                 <div class="text">
+                  <p>Enterprise Data Model (enterprise-data-model.erd)</p>
+                  <p>Crow's Foot diagram · baseline v5 · 12 entities</p>
+                </div>
+                <span class="chip gate" data-i18n="state.approved">Approved</span>
+              </div>
+              <div class="result">
+                <span class="bullet on" aria-hidden="true"></span>
+                <div class="text">
                   <p>Client configuration is fetched at runtime</p>
-                  <p>architecture v7 · 2 links</p>
+                  <p>architecture v7 · 2 version-pinned links</p>
                 </div>
                 <span class="chip gate" data-i18n="state.approved">Approved</span>
               </div>
@@ -484,7 +500,57 @@
                 </div>
                 <span class="chip" data-i18n="state.inference">Job inference</span>
               </div>
-              <p class="example" data-i18n="example.knowledge">Example record · unsourced answers are flagged, never merged</p>
+              <p class="example" data-i18n="example.knowledge">Example artifacts · unsourced answers are flagged, never merged</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="surfaces.officeTitle">Virtual office &amp; live infrastructure</h3>
+            <p class="desc" data-i18n="surfaces.officeBody">Watch AI positions collaborate in the 3D Virtual Office alongside auto-refreshing server metrics, root-cause error charts, Vault PKI, Database, and Compute.</p>
+
+            <div class="results">
+              <div class="result">
+                <span class="bullet on" aria-hidden="true"></span>
+                <div class="text">
+                  <p>3D Virtual Office (DeskRPG)</p>
+                  <p>7 AI positions active · live meeting &amp; desk presence</p>
+                </div>
+                <span class="chip gate">Live</span>
+              </div>
+              <div class="result">
+                <span class="bullet on" aria-hidden="true"></span>
+                <div class="text">
+                  <p>Infrastructure &amp; Root-Cause Telemetry</p>
+                  <p>Compute · Vault PKI · PostgreSQL 16 · auto-refresh 3s</p>
+                </div>
+                <span class="chip gate">Healthy</span>
+              </div>
+              <p class="example" data-i18n="example.office">Example operations · virtual presence paired with live infra telemetry</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="surfaces.costTitle">Token, cache &amp; cost observability</h3>
+            <p class="desc" data-i18n="surfaces.costBody">Route models across HTTP API and TUI/CLI providers (Claude Code, Codex, Gemini CLI, OpenCode), toggle token optimization, and track USD costs by stage and job.</p>
+
+            <div class="results">
+              <div class="result">
+                <span class="bullet on" aria-hidden="true"></span>
+                <div class="text">
+                  <p>Per-model pricing &amp; cache-hit estimator</p>
+                  <p>Input · Cache Hit · Output rates per 1M tokens</p>
+                </div>
+                <span class="chip gate">Token Opt</span>
+              </div>
+              <div class="result">
+                <span class="bullet on" aria-hidden="true"></span>
+                <div class="text">
+                  <p>Stage &amp; Job cost breakdown</p>
+                  <p>DV · 728k tok · 48% cache hit · $3.35</p>
+                </div>
+                <span class="chip">Analytics</span>
+              </div>
+              <p class="example" data-i18n="example.cost">Example analytics · live cost rollup linked to model pricing</p>
             </div>
           </article>
         </div>
@@ -494,15 +560,15 @@
     <section class="section">
       <div class="wrap closing">
         <div>
-          <h2 data-i18n="closing.title">Start with one project</h2>
-          <p data-i18n="closing.body">The workspace opens on your projects. Nothing is created until you add one.</p>
+          <h2 data-i18n="closing.title">Start with one workspace</h2>
+          <p data-i18n="closing.body">Open the workspace to explore live boards, workstreams, interactive ERD diagrams, token cost analytics, and the virtual office.</p>
         </div>
         <div class="closing-actions">
           <a class="btn-primary" href="/iam">
             <span data-i18n="closing.primary">Open the workspace</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
           </a>
-          <button class="btn-quiet" type="button" data-goto="lifecycle" data-i18n="closing.secondary">Read the architecture</button>
+          <button class="btn-quiet" type="button" data-goto="lifecycle" data-i18n="closing.secondary">See the lifecycle</button>
         </div>
       </div>
     </section>
@@ -510,7 +576,7 @@
 
   <footer class="site-foot">
     <div class="wrap foot-inner">
-      <p data-i18n="footer.tagline">Software engineering, run as a company you can audit.</p>
+      <p data-i18n="footer.tagline">Domain-based agentic work delivery, built to be audited.</p>
       <div class="foot-links">
         <a href="#">
           <span data-i18n="footer.docs">Documentation</span>
@@ -540,62 +606,70 @@
       "theme.dark": "Dark",
       "theme.system": "System",
       overline: "Agentic Businesses",
-      title: "AI do the work. A person signs it off.",
+      title: "Automate the work. A person signs it off.",
       subtitle:
-        "avrig-ai runs domain-based work delivery, including software engineering, as configurable systematic life cycle, such as requirements, architecture, development, tests. Every artifact keeps the version it was approved at, and an agent cannot approve its own work.",
+        "avrig-ai runs configurable lifecycles where specialized AI positions plan, execute, and verify work, with planning reviewed by another AI position (such as a Senior Analyst) before human sign-off. Track version-pinned artifacts, workstreams, and token costs in one workspace where an agent can never approve its own work.",
       primary: "Open the workspace",
     "nav.workspace": "Workspace",
       secondary: "See a lifecycle run",
       "facts.0.label": "Lifecycle",
-      "facts.0.value": "Systematic, stages cannot be skipped",
-      "facts.1.label": "Ownership",
-      "facts.1.value": "Job or human on every stage",
-      "facts.2.label": "Records",
-      "facts.2.value": "Version pinned on every artifact",
-      "window.title": "My Software Engineering project",
-      "board.stages": "Requirements to deployment",
+      "facts.0.value": "Configurable stages, Board & Gantt",
+      "facts.1.label": "Governance",
+      "facts.1.value": "AI peer review + human gate SLA",
+      "facts.2.label": "Observability",
+      "facts.2.value": "Live tokens, cache & USD costs",
+      "window.title": "My Software Engineering workspace",
+      "board.stages": "Board & Gantt · Planning to Release",
       "board.rule": "An agent cannot approve its own work",
-      "board.awaiting": "1 awaiting you",
+      "board.awaiting": "1 gate awaiting · SLA 30m",
       "state.approved": "Approved",
       "state.review": "In review",
       "state.notstarted": "Not started",
       "state.inference": "Job inference",
       "state.optional": "Optional",
-      "lifecycle.title": "One path through, no stage skipped",
+      "lifecycle.title": "One governed lifecycle, configurable per domain",
       "lifecycle.subtitle":
-        "Each stage produces an artifact and a gate. A stage that is not approved holds every stage after it.",
+        "Run single-stream or repetitive workstreams across Board and Gantt views. Planning steps iterate with an AI Senior Analyst reviewer before human sign-off.",
       "lifecycle.produces": "Produces",
       "lifecycle.approves": "Who approves",
       "lifecycle.blocks": "What it gates",
-      "gate.title": "Approval is a human act",
+      "gate.title": "Approval is a human act, backed by SLA",
       "gate.body":
-        "A candidate becomes an approved baseline only when a person with authority signs it. The interface offers no path for an agent to do this, and the record names who signed, at which version, and when.",
+        "AI positions draft plans, iterate with a Senior Analyst reviewer, and execute across HTTP API or CLI providers. Only a human with role authority can approve a candidate baseline, with SLA tracking and replies supported from Web, Telegram, WhatsApp, or Slack.",
       "gate.note": "An agent cannot approve its own work",
       "gate.signerLabel": "Signed by",
-      "gate.signerValue": "Founder, a human account",
+      "gate.signerValue": "Platform Administrator (Human)",
       "gate.recordLabel": "Record",
-      "gate.recordValue": "v7 · 20 November 2026 · 14:22",
+      "gate.recordValue": "v7 · WS-SWE-001 · SLA met (14m)",
       "approval.cardTitle": "Architecture baseline",
       "approval.basisLabel": "Basis",
-      "approval.basisValue": "Architecture v7, deliberation 004",
-      "approval.basisSub": "one dissent recorded",
+      "approval.basisValue": "Architecture v7 · Reviewed by Senior Analyst",
+      "approval.basisSub": "2 planning iterations · replied via Telegram",
       "approval.agentNote": "An agent request to approve returns an error, by design.",
-      "example.transcript": "Example record · transcript kept with the outcome",
-      "example.knowledge": "Example record · unsourced answers are flagged, never merged",
-      "surfaces.title": "The rest of the company, visible",
+      "example.transcript": "Example thread · external channel replies & AI review logged verbatim",
+      "example.knowledge": "Example artifacts · unsourced answers are flagged, never merged",
+      "example.office": "Example operations · virtual presence paired with live infra telemetry",
+      "example.cost": "Example analytics · live cost rollup linked to model pricing",
+      "surfaces.title": "The whole agentic company, visible",
       "surfaces.subtitle":
-        "Meetings, records and knowledge sit beside the board, so a decision can be traced without asking anyone.",
-      "surfaces.deliberationsTitle": "Meetings keep their transcript",
+        "Omnichannel chats, interactive artifacts, virtual office operations, and token cost analytics sit beside the board in one workspace.",
+      "surfaces.deliberationsTitle": "Omnichannel chat & peer review",
       "surfaces.deliberationsBody":
-        "Departments argue a design in a room with quorum, and the outcome is recorded as an artifact like anything else.",
-      "surfaces.knowledgeTitle": "Answers carry their source",
+        "AI positions iterate on plans with a Senior Analyst reviewer, while humans reply from Web, Telegram, WhatsApp, or Slack with full searchable transcripts.",
+      "surfaces.knowledgeTitle": "Interactive ERD, artifacts & knowledge",
       "surfaces.knowledgeBody":
-        "Every statement is labelled, from an approved baseline to an agent's inference, and every link pins the version at both ends.",
-      "closing.title": "Start with one project",
-      "closing.body": "The workspace opens on your projects. Nothing is created until you add one.",
+        "Design enterprise data models with an interactive Crow's Foot ERD tool, search output artifacts by stage, and label every knowledge claim with its source.",
+      "surfaces.officeTitle": "Virtual office & live infrastructure",
+      "surfaces.officeBody":
+        "Watch AI positions collaborate in the 3D Virtual Office alongside auto-refreshing server metrics, root-cause error charts, Vault PKI, Database, and Compute.",
+      "surfaces.costTitle": "Token, cache & cost observability",
+      "surfaces.costBody":
+        "Route models across HTTP API and TUI/CLI providers (Claude Code, Codex, Gemini CLI, OpenCode), toggle token optimization, and track USD costs by stage and job.",
+      "closing.title": "Start with one workspace",
+      "closing.body": "Open the workspace to explore live boards, workstreams, interactive ERD diagrams, token cost analytics, and the virtual office.",
       "closing.primary": "Open the workspace",
-      "closing.secondary": "Read the architecture",
-      "footer.tagline": "Software engineering, run as a company you can audit.",
+      "closing.secondary": "See the lifecycle",
+      "footer.tagline": "Domain-based agentic work delivery, built to be audited.",
       "footer.docs": "Documentation",
       "footer.source": "Source",
       "footer.license": "MIT license",
@@ -610,62 +684,70 @@
       "theme.dark": "Gelap",
       "theme.system": "Sistem",
       overline: "Agentic Businesses",
-      title: "Agen mengerjakan. Manusia menyetujui.",
+      title: "Otomatiskan pekerjaan. Manusia menyetujui.",
       subtitle:
-        "avrig-ai menjalankan pengiriman kerja berbasis domain, termasuk rekayasa perangkat lunak, sebagai siklus hidup sistematis yang dapat dikonfigurasi, seperti kebutuhan, arsitektur, pengembangan, pengujian. Setiap artefak menyimpan versi saat disetujui, dan agen tidak dapat menyetujui pekerjaannya sendiri.",
+        "avrig-ai menjalankan siklus hidup yang dapat dikonfigurasi tempat posisi AI merencanakan, mengeksekusi, dan memverifikasi pekerjaan, dengan perencanaan ditinjau oleh posisi AI lain (seperti Senior Analyst) sebelum disetujui manusia. Pantau artefak terkunci versi, workstream, dan biaya token dalam satu ruang kerja di mana agen tidak dapat menyetujui pekerjaannya sendiri.",
       primary: "Buka ruang kerja",
     "nav.workspace": "Ruang kerja",
       secondary: "Lihat satu siklus",
       "facts.0.label": "Siklus",
-      "facts.0.value": "Sistematis, tahap tidak dapat dilewati",
-      "facts.1.label": "Kepemilikan",
-      "facts.1.value": "Agen atau manusia di setiap tahap",
-      "facts.2.label": "Catatan",
-      "facts.2.value": "Versi terkunci pada setiap artefak",
-      "window.title": "My Software Engineering project",
-      "board.stages": "Requirements to deployment",
+      "facts.0.value": "Tahap fleksibel, Board & Gantt",
+      "facts.1.label": "Tata Kelola",
+      "facts.1.value": "Tinjauan AI + SLA gerbang manusia",
+      "facts.2.label": "Observabilitas",
+      "facts.2.value": "Token, cache & biaya USD langsung",
+      "window.title": "My Software Engineering workspace",
+      "board.stages": "Board & Gantt · Planning to Release",
       "board.rule": "Agen tidak dapat menyetujui pekerjaannya sendiri",
-      "board.awaiting": "1 menunggu Anda",
+      "board.awaiting": "1 gerbang menunggu · SLA 30m",
       "state.approved": "Disetujui",
       "state.review": "Ditinjau",
       "state.notstarted": "Belum mulai",
       "state.inference": "Inferensi agen",
       "state.optional": "Opsional",
-      "lifecycle.title": "Satu jalur, tanpa tahap terlewat",
+      "lifecycle.title": "Satu siklus terkelola, dapat dikonfigurasi per domain",
       "lifecycle.subtitle":
-        "Setiap tahap menghasilkan artefak dan gerbang. Tahap yang belum disetujui menahan seluruh tahap sesudahnya.",
+        "Jalankan workstream tunggal atau berulang pada tampilan Board dan Gantt. Tahap perencanaan beriterasi dengan peninjau Senior Analyst AI sebelum persetujuan manusia.",
       "lifecycle.produces": "Menghasilkan",
       "lifecycle.approves": "Yang menyetujui",
       "lifecycle.blocks": "Yang digerbangi",
-      "gate.title": "Persetujuan adalah tindakan manusia",
+      "gate.title": "Persetujuan adalah tindakan manusia, dengan SLA",
       "gate.body":
-        "Kandidat menjadi baseline yang disetujui hanya ketika orang yang berwenang menandatanganinya. Antarmuka tidak menyediakan jalur bagi agen untuk melakukannya, dan catatan menyebut siapa yang menandatangani, pada versi mana, dan kapan.",
+        "Posisi AI menyusun rencana, beriterasi dengan Senior Analyst, dan mengeksekusi melalui penyedia HTTP API atau CLI. Hanya manusia berwenang yang dapat menyetujui baseline, dengan pelacakan SLA dan balasan dari Web, Telegram, WhatsApp, atau Slack.",
       "gate.note": "Agen tidak dapat menyetujui pekerjaannya sendiri",
       "gate.signerLabel": "Ditandatangani oleh",
-      "gate.signerValue": "Founder, akun manusia",
+      "gate.signerValue": "Platform Administrator (Manusia)",
       "gate.recordLabel": "Catatan",
-      "gate.recordValue": "v7 · 20 November 2026 · 14:22",
+      "gate.recordValue": "v7 · WS-SWE-001 · SLA terpenuhi (14m)",
       "approval.cardTitle": "Baseline arsitektur",
       "approval.basisLabel": "Dasar",
-      "approval.basisValue": "Arsitektur v7, musyawarah 004",
-      "approval.basisSub": "satu perbedaan tercatat",
+      "approval.basisValue": "Arsitektur v7 · Ditinjau Senior Analyst",
+      "approval.basisSub": "2 iterasi perencanaan · dibalas via Telegram",
       "approval.agentNote": "Permintaan persetujuan oleh agen mengembalikan galat, memang begitu rancangannya.",
-      "example.transcript": "Catatan contoh · transkrip disimpan bersama hasilnya",
-      "example.knowledge": "Catatan contoh · jawaban tanpa sumber ditandai, tidak pernah digabung",
-      "surfaces.title": "Sisa perusahaan, terlihat",
+      "example.transcript": "Contoh utas · balasan kanal eksternal & tinjauan AI tercatat utuh",
+      "example.knowledge": "Contoh artefak · jawaban tanpa sumber ditandai, tidak pernah digabung",
+      "example.office": "Contoh operasi · kantor virtual terhubung dengan telemetri infrastruktur",
+      "example.cost": "Contoh analitik · rekap biaya langsung dari tarif model",
+      "surfaces.title": "Seluruh perusahaan agentic, terlihat",
       "surfaces.subtitle":
-        "Rapat, catatan, dan pengetahuan berada di samping papan, sehingga keputusan dapat ditelusuri tanpa bertanya kepada siapa pun.",
-      "surfaces.deliberationsTitle": "Rapat menyimpan transkripnya",
+        "Obrolan omnichannel, artefak interaktif, kantor virtual, dan analitik biaya token hadir berdampingan dengan papan kerja.",
+      "surfaces.deliberationsTitle": "Obrolan omnichannel & tinjauan sejawat",
       "surfaces.deliberationsBody":
-        "Departemen memperdebatkan rancangan dalam ruang dengan kuorum, dan hasilnya dicatat sebagai artefak seperti yang lain.",
-      "surfaces.knowledgeTitle": "Jawaban membawa sumbernya",
+        "Posisi AI beriterasi dengan peninjau Senior Analyst, sementara manusia membalas dari Web, Telegram, WhatsApp, atau Slack dengan transkrip yang dapat dicari.",
+      "surfaces.knowledgeTitle": "ERD interaktif, artefak & pengetahuan",
       "surfaces.knowledgeBody":
-        "Setiap pernyataan diberi label, dari baseline yang disetujui hingga inferensi agen, dan setiap tautan mengunci versi di kedua ujungnya.",
-      "closing.title": "Mulai dari satu proyek",
-      "closing.body": "Ruang kerja terbuka pada daftar proyek Anda. Tidak ada yang dibuat sampai Anda menambahkan satu.",
+        "Rancang model data perusahaan dengan diagram Crow's Foot ERD interaktif, cari artefak per tahap, dan beri label sumber pada setiap pengetahuan.",
+      "surfaces.officeTitle": "Kantor virtual & infrastruktur langsung",
+      "surfaces.officeBody":
+        "Pantau kolaborasi posisi AI di Kantor Virtual 3D bersama metrik server otomatis, grafik akar masalah, Vault PKI, Database, dan Compute.",
+      "surfaces.costTitle": "Observabilitas token, cache & biaya",
+      "surfaces.costBody":
+        "Arahkan model melalui penyedia HTTP API maupun TUI/CLI (Claude Code, Codex, Gemini CLI, OpenCode), aktifkan optimasi token, dan pantau biaya USD per tahap dan pekerjaan.",
+      "closing.title": "Mulai dari satu ruang kerja",
+      "closing.body": "Buka ruang kerja untuk melihat papan kerja langsung, workstream, diagram ERD interaktif, analitik biaya token, dan kantor virtual.",
       "closing.primary": "Buka ruang kerja",
-      "closing.secondary": "Baca arsitektur",
-      "footer.tagline": "Rekayasa perangkat lunak, dijalankan sebagai perusahaan yang dapat diaudit.",
+      "closing.secondary": "Lihat siklus hidup",
+      "footer.tagline": "Pengiriman kerja agentic berbasis domain, dibangun untuk dapat diaudit.",
       "footer.docs": "Dokumentasi",
       "footer.source": "Sumber",
       "footer.license": "Lisensi MIT",
@@ -677,52 +759,64 @@
   // stage names, owners and artifact versions are not translated.
   const stages = [
     {
-      code: "RE",
-      name: "Requirements",
-      owner: "Founder approves",
+      code: "PR",
+      name: "Project & Intent",
+      owner: "Human approves",
       state: "approved",
       produces:
-        "A requirements baseline where every claim carries its status: requirement, baseline, or agent inference.",
-      approves: "The founder, before any design work is recorded.",
-      gates: "Every stage after it. Design cannot begin on an unapproved baseline.",
+        "A scoped intent baseline where every claim carries an explicit epistemic status, from authoritative requirement to agent inference.",
+      approves: "Product Owner or Platform Administrator, backed by configurable approval SLA.",
+      gates: "Every stage after it. Design and modeling cannot begin on an unapproved baseline.",
+    },
+    {
+      code: "DM",
+      name: "Data Model (ERD)",
+      owner: "Senior Analyst reviews",
+      state: "approved",
+      produces:
+        "An interactive Crow's Foot Enterprise Data Model (ERD) and validated schema migrations pinned to the workstream.",
+      approves: "Lead Architect after automated AI peer review by the Senior Analyst position.",
+      gates: "System Architecture and backend schema changes.",
     },
     {
       code: "SA",
-      name: "Architecture",
-      owner: "Founder approves",
+      name: "System Architecture",
+      owner: "Senior Analyst reviews",
       state: "approved",
       produces:
-        "An architecture baseline with component boundaries and the interface contracts between them.",
-      approves: "The founder, on the recommendation of the architecture deliberation.",
-      gates: "Development. Work does not start until the architecture is approved at a version.",
+        "An architecture plan with component boundaries, interface contracts, and recorded planning-to-reviewer iterations.",
+      approves: "Lead Architect, via Web or connected messaging channels (Telegram, WhatsApp, Slack).",
+      gates: "Development. Implementation starts only after the architecture version is approved.",
     },
     {
       code: "DV",
       name: "Development",
-      owner: "Job produces",
+      owner: "HTTP API / CLI jobs",
       state: "review",
-      produces: "Source that builds and passes the automated checks, attached to the baseline it implements.",
-      approves: "The agent produces the draft. A human approves the baseline; the agent cannot.",
-      gates: "Testing. The suite runs against the approved version, not against a working copy.",
+      produces:
+        "Compiled code routed across HTTP API or TUI/CLI providers (Claude Code, Codex, Gemini CLI, OpenCode) with live token and cost telemetry.",
+      approves: "AI positions produce and build the candidate. A human approves the baseline; an agent cannot.",
+      gates: "Testing. Verification runs against the approved candidate version.",
     },
     {
       code: "TE",
-      name: "Test and verification",
-      owner: "Founder verifies",
+      name: "Test & Verification",
+      owner: "Playwright & API suites",
       state: "notstarted",
       produces:
-        "Test results attached to the artifacts they cover, with the version each result was run against.",
-      approves: "The founder verifies the result. A failing stage stays open rather than passing quietly.",
+        "Automated Playwright and API test results linked to the exact artifact versions they verified, with late-activity tracking on Board and Gantt.",
+      approves: "QA Lead or human authority verifies the test report and goal achievement audit.",
       gates: "Release. Nothing ships from an unverified stage.",
     },
     {
       code: "OP",
-      name: "Deployment",
-      owner: "Founder approves",
+      name: "Release & Operations",
+      owner: "Human approves",
       state: "optional",
-      produces: "A released version, pinned to the baseline that passed verification.",
-      approves: "The founder, and only where the approved baseline allows a deployment at all.",
-      gates: "Nothing after it. A lifecycle may end at verification by design.",
+      produces:
+        "A versioned release deployed to configured Compute, Database, and Vault PKI infrastructure with continuous root-cause telemetry.",
+      approves: "Platform Administrator, only when verification gates pass.",
+      gates: "Nothing after it. A domain workflow can end at verification by design.",
     },
   ];
 
