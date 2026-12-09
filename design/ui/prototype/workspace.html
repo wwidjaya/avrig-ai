@@ -586,15 +586,30 @@
   .mgr-card {
     border: 1px solid var(--border); border-radius: 10px; background: var(--card);
     padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   }
-  .mgr-card.is-collapsible { padding: 0; gap: 0; }
-  .mgr-card.is-collapsible .mgr-card-top {
+  .mgr-card.is-collapsible { padding: 0; gap: 0; overflow: hidden; }
+  .mgr-card.is-collapsible.is-expanded {
+    border-color: color-mix(in oklab, var(--primary) 30%, var(--border));
+  }
+  .mgr-card.is-collapsible .mgr-card-top,
+  .mgr-card.is-collapsible .mgr-card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     padding: 11px 14px; cursor: pointer; user-select: none;
-    border-radius: 10px; transition: background-color 120ms;
+    background: color-mix(in oklab, var(--secondary) 82%, var(--card));
+    transition: background-color 120ms;
   }
-  .mgr-card.is-collapsible .mgr-card-top:hover { background: color-mix(in srgb, var(--accent) 55%, transparent); }
-  .mgr-card.is-collapsible.is-expanded .mgr-card-top {
-    border-bottom: 1px solid var(--border-soft); border-radius: 10px 10px 0 0;
+  .mgr-card.is-collapsible .mgr-card-top:hover,
+  .mgr-card.is-collapsible .mgr-card-head:hover {
+    background: var(--secondary);
+  }
+  .mgr-card.is-collapsible.is-expanded .mgr-card-top,
+  .mgr-card.is-collapsible.is-expanded .mgr-card-head {
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in oklab, var(--primary) 7%, var(--secondary));
+  }
+  .mgr-card-title {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;
   }
   .mgr-chev {
     width: 18px; height: 18px; display: inline-grid; place-items: center;
@@ -604,6 +619,7 @@
   .mgr-card.is-collapsible.is-expanded .mgr-chev { transform: rotate(90deg); color: var(--fg); }
   .mgr-card-body {
     padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    background: color-mix(in oklab, var(--bg) 35%, var(--card));
   }
   .mgr-card-body[hidden] { display: none; }
   .mgr-card-top {
@@ -2074,7 +2090,8 @@
   .ana-legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--muted-fg); }
   .ana-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
   .ana-bars { display: flex; flex-direction: column; gap: 9px; }
-  .ana-bar-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 74px; align-items: center; gap: 10px; font-size: 12px; }
+  .ana-bar-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 74px 66px; align-items: center; gap: 10px; font-size: 12px; }
+  .ana-bar-cost { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ana-bar-code { font-family: ui-monospace, monospace; font-weight: 600; color: var(--muted-fg); }
   .ana-bar-track { height: 10px; border-radius: 999px; background: var(--track); overflow: hidden; display: flex; }
   .ana-bar-in { background: var(--primary); height: 100%; }
@@ -3498,6 +3515,85 @@
   .prof-clear:hover { color: var(--fg); }
   .prof-clear[hidden] { display: none; }
   .prof-who { margin: 14px 0 0; text-align: center; }
+  .prof-header-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 14px;
+    margin: 12px 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--secondary) 55%, transparent);
+    flex-wrap: wrap;
+  }
+  .prof-header-bar .prof-photo { width: 68px; height: 68px; flex-shrink: 0; }
+  .prof-header-bar .avatar-lg { width: 68px; height: 68px; font-size: 22px; }
+  .prof-header-bar .face-btn { width: 26px; height: 26px; }
+  .prof-header-bar .face-btn svg { width: 13px; height: 13px; }
+  .prof-header-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .prof-header-meta .prof-who { margin: 0; text-align: left; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .prof-header-meta .prof-hint { margin: 0; text-align: left; }
+  .prof-header-meta .prof-photo-actions { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+  .prof-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    overflow-x: auto;
+  }
+  .prof-tab {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted-fg);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 120ms, color 120ms, box-shadow 120ms;
+  }
+  .prof-tab:hover { color: var(--fg); }
+  .prof-tab[aria-selected="true"] {
+    background: var(--card);
+    color: var(--fg);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  .prof-tab-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--muted-fg) 14%, transparent);
+    color: var(--muted-fg);
+    font-variant-numeric: tabular-nums;
+  }
+  .prof-tab[aria-selected="true"] .prof-tab-badge {
+    background: color-mix(in oklab, var(--primary) 16%, transparent);
+    color: var(--primary);
+  }
+  .prof-panel {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 220px;
+  }
+  .prof-panel[hidden] { display: none; }
   .prof-who b { display: block; font-size: 15px; font-weight: 600; }
   .prof-who span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted-fg); }
   .prof-hint { margin: 6px 0 0; text-align: center; }
@@ -4169,7 +4265,7 @@
                       <th class="num">Tasks</th>
                       <th class="num">Input</th>
                       <th class="num">Output</th>
-                      <th class="num">Cache Hit</th>
+                      <th class="num">Cache</th>
                       <th class="num">Cost ($)</th>
                     </tr>
                   </thead>
@@ -5225,9 +5321,9 @@
        photo their coworkers see, and can change both. The email and password
        are the identity provider's, so they are read aloud here rather than
        edited. -->
-  <dialog class="mod" id="profile" aria-labelledby="profile-title" closedby="any">
+  <dialog class="mod" id="profile" aria-labelledby="profile-title" closedby="any" style="width:min(640px, calc(100vw - 32px));max-width:640px;max-height:calc(100vh - 48px);overflow-y:auto;">
     <h2 id="profile-title" data-i18n="profile.title">Profile</h2>
-    <div class="prof-face">
+    <div class="prof-header-bar">
       <span class="prof-photo">
         <span class="avatar avatar-lg" id="profile-avatar" aria-hidden="true">WW</span>
         <input type="file" id="profile-file" accept="image/*" hidden>
@@ -5237,39 +5333,80 @@
           <svg class="ic-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         </button>
       </span>
-      <div class="prof-photo-actions">
-        <button class="prof-clear" type="button" id="profile-photo-crop" hidden>Adjust crop</button>
-        <button class="prof-clear" type="button" id="profile-photo-clear" data-i18n="profile.removePhoto" hidden>Remove photo</button>
+      <div class="prof-header-meta">
+        <p class="prof-who">
+          <b id="profile-name">Wirianto Widjaja</b>
+          <span id="profile-role">Founder</span>
+        </p>
+        <p class="hint prof-hint" id="profile-file-name" data-i18n="profile.photoNote">A square image works best.</p>
+        <div class="prof-photo-actions">
+          <button class="prof-clear" type="button" id="profile-photo-crop" hidden>Adjust crop</button>
+          <button class="prof-clear" type="button" id="profile-photo-clear" data-i18n="profile.removePhoto" hidden>Remove photo</button>
+        </div>
       </div>
     </div>
-    <p class="prof-who">
-      <b id="profile-name">Wirianto Widjaja</b>
-      <span id="profile-role">Founder</span>
-    </p>
-    <p class="hint prof-hint" id="profile-file-name" data-i18n="profile.photoNote">A square image works best.</p>
     <form id="profile-form" novalidate style="display:flex;flex-direction:column;gap:12px;">
-      <div class="mgr-field">
-        <label for="profile-display" data-i18n="profile.displayName">Display name</label>
-        <input type="text" id="profile-display" name="display" autocomplete="name" maxlength="60" required>
-        <p class="hint" style="margin:2px 0 0;" data-i18n="profile.displayNote">The name your coworkers see beside your photo.</p>
+      <div class="prof-tabs" id="profile-tabs" role="tablist" aria-label="Profile sections">
+        <button type="button" class="prof-tab" role="tab" data-prof-tab="account" aria-selected="true" aria-controls="profile-sec-account">Account</button>
+        <button type="button" class="prof-tab" role="tab" data-prof-tab="prefs" aria-selected="false" aria-controls="profile-sec-prefs">Language</button>
+        <button type="button" class="prof-tab" role="tab" data-prof-tab="sso" aria-selected="false" aria-controls="profile-sec-sso">
+          <span>SSO</span>
+          <span class="prof-tab-badge" id="profile-sso-count">1</span>
+        </button>
+        <button type="button" class="prof-tab" role="tab" data-prof-tab="msg" aria-selected="false" aria-controls="profile-sec-msg">
+          <span>Messaging</span>
+          <span class="prof-tab-badge" id="profile-msg-count">3</span>
+        </button>
       </div>
-      <div class="mgr-field">
-        <label for="profile-email">Email address</label>
-        <input type="email" id="profile-email" name="email" autocomplete="email" maxlength="100" placeholder="you@avrig.ai" required>
-        <p class="err" id="profile-email-err" role="alert" hidden style="margin:2px 0 0;font-size:12px;color:var(--danger);"></p>
-      </div>
-      <div class="mgr-field">
-        <label for="profile-phone">Phone number</label>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <div id="profile-phone-code-host" style="width:128px;flex-shrink:0;"></div>
-          <input type="tel" id="profile-phone" name="phone" autocomplete="tel-national" maxlength="20" placeholder="812 3456 7890" style="flex:1;min-width:0;">
+
+      <section class="prof-panel" id="profile-sec-account" role="tabpanel" aria-label="Account and Identity">
+        <div class="mgr-field" style="margin:0;">
+          <label for="profile-display" data-i18n="profile.displayName">Display name</label>
+          <input type="text" id="profile-display" name="display" autocomplete="name" maxlength="60" required>
+          <p class="hint" style="margin:2px 0 0;" data-i18n="profile.displayNote">The name your coworkers see beside your photo.</p>
         </div>
-        <p class="err" id="profile-phone-err" role="alert" hidden style="margin:2px 0 0;font-size:12px;color:var(--danger);"></p>
-      </div>
-      <p class="note" style="margin:2px 0 0;" data-i18n="profile.note">Your profile details stay in this prototype until you reload.</p>
-      <div class="sign-actions" style="margin-top:4px;">
-        <button class="btn-line" type="button" id="profile-done" data-i18n="profile.cancel">Cancel</button>
-        <button class="btn-primary compact" type="submit" data-i18n="profile.save">Save</button>
+        <div class="mgr-field" style="margin:0;">
+          <label for="profile-email">Email address</label>
+          <input type="email" id="profile-email" name="email" autocomplete="email" maxlength="100" placeholder="you@avrig.ai" required>
+          <p class="err" id="profile-email-err" role="alert" hidden style="margin:2px 0 0;font-size:12px;color:var(--danger);"></p>
+        </div>
+        <div class="mgr-field" style="margin:0;">
+          <label for="profile-phone">Phone number</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div id="profile-phone-code-host" style="width:128px;flex-shrink:0;"></div>
+            <input type="tel" id="profile-phone" name="phone" autocomplete="tel-national" maxlength="20" placeholder="812 3456 7890" style="flex:1;min-width:0;">
+          </div>
+          <p class="err" id="profile-phone-err" role="alert" hidden style="margin:2px 0 0;font-size:12px;color:var(--danger);"></p>
+        </div>
+      </section>
+
+      <section class="prof-panel" id="profile-sec-prefs" role="tabpanel" aria-label="Language preference" hidden>
+        <div class="mgr-field" style="margin:0;">
+          <label for="profile-lang-host" data-i18n="profile.language">Language preference</label>
+          <div id="profile-lang-host"></div>
+          <p class="hint" style="margin:4px 0 0;" data-i18n="profile.languageNote">Sets your workspace interface language (EN / ID) and preferred language for AI replies.</p>
+        </div>
+      </section>
+
+      <section class="prof-panel" id="profile-sec-sso" role="tabpanel" aria-label="SSO Connections" hidden>
+        <p class="hint" style="margin:0;">Link your Google or Apple ID for single sign-on. Connected accounts can be removed at any time.</p>
+        <div id="profile-sso-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+
+      <section class="prof-panel" id="profile-sec-msg" role="tabpanel" aria-label="Messaging Connections and Accounts" hidden>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <p class="hint" style="margin:0;flex:1;min-width:200px;">Link Telegram, WhatsApp, Slack, Discord, Microsoft Teams, or other messaging accounts so approval gates, escalations, and agent replies reach you directly.</p>
+          <button type="button" class="btn-line" id="profile-add-msg" style="height:30px;padding:0 11px;font-size:12px;flex-shrink:0;">+ Add Connection</button>
+        </div>
+        <div id="profile-msg-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--border);">
+        <p class="note" style="margin:0;" data-i18n="profile.note">Your profile details stay in this prototype until you reload.</p>
+        <div class="sign-actions" style="margin:0;">
+          <button class="btn-line" type="button" id="profile-done" data-i18n="profile.cancel">Cancel</button>
+          <button class="btn-primary compact" type="submit" data-i18n="profile.save">Save</button>
+        </div>
       </div>
     </form>
   </dialog>
@@ -5961,7 +6098,7 @@
               <h3 style="margin:0;">Infrastructure</h3>
               <button type="button" class="btn-primary compact" id="btn-add-deploy-item">+ Add Registry</button>
             </div>
-            <p style="margin-top:4px;">Manage image registries, compute clusters, database, IAM, email, and Vault.</p>
+            <p style="margin-top:4px;">Manage image registries, compute clusters, database, IAM, email, messaging, and Vault.</p>
           </div>
 
           <div class="ov-tabs" id="deploy-sub-tabs" role="tablist" aria-label="Infrastructure sections" style="margin:0;align-self:flex-start;">
@@ -5970,6 +6107,7 @@
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="database" aria-selected="false">Database</button>
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="iam" aria-selected="false">IAM</button>
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="email" aria-selected="false">Email</button>
+            <button type="button" class="ov-tab" role="tab" data-deploy-tab="messaging" aria-selected="false">Messaging</button>
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="vault" aria-selected="false">Vault</button>
           </div>
 
@@ -5978,6 +6116,7 @@
           <div id="deploy-sub-database" class="mgr-list" hidden></div>
           <div id="deploy-sub-iam" class="mgr-list" hidden></div>
           <div id="deploy-sub-email" class="mgr-list" hidden></div>
+          <div id="deploy-sub-messaging" class="mgr-list" hidden></div>
           <div id="deploy-sub-vault" class="mgr-list" hidden></div>
         </div>
 
@@ -6985,6 +7124,8 @@
         "profile.title": "Profile",
         "profile.displayName": "Display name",
         "profile.displayNote": "The name your coworkers see beside your photo.",
+        "profile.language": "Language preference",
+        "profile.languageNote": "Sets your workspace interface language (EN / ID) and preferred language for AI replies.",
         "profile.addPhoto": "Add a photo",
         "profile.changePhoto": "Change photo",
         "profile.removePhoto": "Remove photo",
@@ -7322,6 +7463,8 @@
         "profile.title": "Profil",
         "profile.displayName": "Nama tampilan",
         "profile.displayNote": "Nama yang dilihat rekan kerja Anda di samping foto.",
+        "profile.language": "Preferensi bahasa",
+        "profile.languageNote": "Mengatur bahasa antarmuka ruang kerja (EN / ID) dan bahasa pilihan untuk balasan AI.",
         "profile.addPhoto": "Tambah foto",
         "profile.changePhoto": "Ganti foto",
         "profile.removePhoto": "Hapus foto",
@@ -12805,7 +12948,7 @@
             '<td class="num">' + a.tasks + "</td>" +
             '<td class="num">' + a.inK + "k</td>" +
             '<td class="num">' + a.outK + "k</td>" +
-            '<td class="num" style="color:var(--gate);font-weight:600;">' + a.cachePct + "%</td>" +
+            '<td class="num" style="color:var(--gate);font-weight:600;" title="' + a.cachePct + '% cache hit">' + cacheK + "k</td>" +
             '<td class="num" style="font-family:ui-monospace,monospace;font-weight:600;" title="' + esc(cost.tip) + '">' + esc(cost.label) + "</td>" +
           "</tr>";
         }).join("");
@@ -15933,6 +16076,35 @@
         if (cropBtn) cropBtn.hidden = !photo;
       }
 
+      function setProfileTab(tabKey) {
+        var tabsEl = document.getElementById("profile-tabs");
+        if (!tabsEl) return;
+        var map = {
+          account: "profile-sec-account",
+          prefs: "profile-sec-prefs",
+          sso: "profile-sec-sso",
+          msg: "profile-sec-msg",
+        };
+        var activeKey = map[tabKey] ? tabKey : "account";
+        [].forEach.call(tabsEl.querySelectorAll("[data-prof-tab]"), function (btn) {
+          var isCur = btn.dataset.profTab === activeKey;
+          btn.setAttribute("aria-selected", String(isCur));
+        });
+        Object.keys(map).forEach(function (k) {
+          var panel = document.getElementById(map[k]);
+          if (panel) panel.hidden = k !== activeKey;
+        });
+      }
+
+      var profileTabsEl = document.getElementById("profile-tabs");
+      if (profileTabsEl) {
+        profileTabsEl.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("[data-prof-tab]");
+          if (!btn) return;
+          setProfileTab(btn.dataset.profTab);
+        });
+      }
+
       document.getElementById("profile-open").addEventListener("click", function () {
         if (userMenu.matches(":popover-open")) userMenu.hidePopover();
         photoChoice = undefined;
@@ -15960,6 +16132,35 @@
             onChange: function (v) { window.__profilePhoneCode = v; },
           }));
         }
+        var PROFILE_LANGS = [
+          { value: "en", label: "English (EN)" },
+          { value: "id", label: "Bahasa Indonesia (ID)" },
+          { value: "ja", label: "Japanese (JA) · AI & Chat" },
+          { value: "zh", label: "Chinese (ZH) · AI & Chat" },
+          { value: "de", label: "German (DE) · AI & Chat" },
+          { value: "fr", label: "French (FR) · AI & Chat" },
+          { value: "es", label: "Spanish (ES) · AI & Chat" },
+          { value: "ko", label: "Korean (KO) · AI & Chat" },
+        ];
+        window.__profileLang = USER.lang || (window.avrig && typeof window.avrig.lang === "function" ? window.avrig.lang() : "en");
+        var langPillEl = document.getElementById("profile-lang-pill");
+        function syncProfileLangPill(val) {
+          if (!langPillEl) return;
+          var hit = PROFILE_LANGS.filter(function (l) { return l.value === val; })[0];
+          langPillEl.textContent = hit ? hit.label.replace(" · AI & Chat", "") : String(val || "en").toUpperCase();
+        }
+        syncProfileLangPill(window.__profileLang);
+        var langHost = document.getElementById("profile-lang-host");
+        if (langHost && typeof createShadcnSelect === "function") {
+          langHost.innerHTML = "";
+          langHost.appendChild(createShadcnSelect({
+            value: window.__profileLang,
+            options: PROFILE_LANGS,
+            onChange: function (v) { window.__profileLang = v; syncProfileLangPill(v); },
+          }));
+        }
+        var accSecEl = document.getElementById("profile-sec-account");
+        if (typeof setProfileTab === "function") setProfileTab("account");
         document.getElementById("profile-email").value = USER.email || "founder@avrig.ai";
         document.getElementById("profile-phone").value = USER.phone || "812 0000 1234";
         document.getElementById("profile-email").removeAttribute("aria-invalid");
@@ -15967,16 +16168,273 @@
         document.getElementById("profile-email-err").hidden = true;
         document.getElementById("profile-phone-err").hidden = true;
         profileFileName.textContent = t(USER.photo ? "profile.photoSaved" : "profile.photoNote");
+        if (typeof renderProfileSsoList === "function") renderProfileSsoList();
+        if (typeof renderProfileMessagingList === "function") renderProfileMessagingList();
         profileDialog.showModal();
         paintProfilePreview();
         profileDisplay.focus();
         profileDisplay.select();
       });
 
+      function getCurrentProfileUserRecord() {
+        if (typeof appUsers !== "undefined" && Array.isArray(appUsers) && appUsers.length) {
+          var hit = appUsers.filter(function (u) {
+            return u.id === "u-1" || (USER.email && u.email === USER.email) || (USER.name && u.name === USER.name);
+          })[0] || appUsers[0];
+          if (hit) {
+            if (!Array.isArray(hit.messagingAccounts)) {
+              hit.messagingAccounts = typeof defaultMessagingAccountsForUser === "function"
+                ? defaultMessagingAccountsForUser(hit)
+                : [];
+            }
+            return hit;
+          }
+        }
+        if (!Array.isArray(USER.messagingAccounts)) USER.messagingAccounts = [];
+        return USER;
+      }
+
+      function persistProfileMessaging() {
+        if (typeof saveUsers === "function" && typeof appUsers !== "undefined") {
+          saveUsers(appUsers);
+        }
+      }
+
+      function getCurrentProfileEmail(u) {
+        var inp = document.getElementById("profile-email");
+        var typed = inp ? inp.value.trim() : "";
+        return typed || (USER && USER.email) || (u && u.email) || "founder@avrig.ai";
+      }
+
+      var PROFILE_SSO_PROVIDERS = [
+        {
+          id: "google",
+          label: "Google",
+          icon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.2-.2-1.7H12Z"/></svg>'
+        },
+        {
+          id: "apple",
+          label: "Apple ID",
+          icon: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2-1.5 2.5-.4 6.2 1 8.3.7 1 1.5 2.1 2.6 2.1 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4-.1 0-2.2-.8-2.2-3.2ZM14.3 6.2c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2Z"/></svg>'
+        }
+      ];
+
+      function ensureProfileSsoConnections(u) {
+        var userEmail = getCurrentProfileEmail(u);
+        if (!u.ssoConnections || typeof u.ssoConnections !== "object") {
+          u.ssoConnections = {
+            google: { connected: true, email: userEmail, connectedAt: "2026-11-12" },
+            apple: { connected: false, email: "", connectedAt: "" }
+          };
+        } else {
+          if (u.ssoConnections.google && u.ssoConnections.google.connected) u.ssoConnections.google.email = userEmail;
+          if (u.ssoConnections.apple && u.ssoConnections.apple.connected) u.ssoConnections.apple.email = userEmail;
+        }
+        return u.ssoConnections;
+      }
+
+      function renderProfileSsoList() {
+        var host = document.getElementById("profile-sso-list");
+        var cntEl = document.getElementById("profile-sso-count");
+        if (!host) return;
+        var u = getCurrentProfileUserRecord();
+        var sso = ensureProfileSsoConnections(u);
+        var connectedCnt = PROFILE_SSO_PROVIDERS.filter(function (p) { return sso[p.id] && sso[p.id].connected; }).length;
+        if (cntEl) cntEl.textContent = String(connectedCnt);
+        host.innerHTML = "";
+        PROFILE_SSO_PROVIDERS.forEach(function (prov) {
+          var state = sso[prov.id] || { connected: false, email: "", connectedAt: "" };
+          var row = document.createElement("div");
+          row.className = "profile-sso-row";
+          row.dataset.ssoProvider = prov.id;
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--secondary);flex-wrap:wrap;";
+          row.innerHTML =
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">' +
+              '<span style="width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--fg);">' + prov.icon + "</span>" +
+              '<div style="min-width:0;">' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                  '<strong style="font-size:13px;color:var(--fg);">' + esc(prov.label) + "</strong>" +
+                  '<span class="mgr-pill ' + (state.connected ? "gate" : "") + '" style="font-size:10.5px;">' + (state.connected ? "Connected" : "Not connected") + "</span>" +
+                "</div>" +
+                '<div style="font-size:11.5px;color:var(--muted-fg);font-family:ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
+                  (state.connected ? esc(getCurrentProfileEmail(u)) : "No " + esc(prov.label) + " account linked") +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+            '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+              (state.connected
+                ? '<button type="button" class="btn-line" data-sso-remove="' + esc(prov.id) + '" style="height:28px;padding:0 10px;font-size:11.5px;color:var(--danger);border-color:color-mix(in oklab, var(--danger) 35%, var(--border));">Remove</button>'
+                : '<button type="button" class="btn-line" data-sso-connect="' + esc(prov.id) + '" style="height:28px;padding:0 10px;font-size:11.5px;">Connect ' + esc(prov.label) + "</button>") +
+            "</div>";
+
+          var rmBtn = row.querySelector("[data-sso-remove]");
+          if (rmBtn) {
+            rmBtn.addEventListener("click", function () {
+              sso[prov.id] = { connected: false, email: "", connectedAt: "" };
+              persistProfileMessaging();
+              renderProfileSsoList();
+            });
+          }
+          var cnBtn = row.querySelector("[data-sso-connect]");
+          if (cnBtn) {
+            cnBtn.addEventListener("click", function () {
+              cnBtn.disabled = true;
+              cnBtn.textContent = "Connecting...";
+              setTimeout(function () {
+                sso[prov.id] = {
+                  connected: true,
+                  email: getCurrentProfileEmail(u),
+                  connectedAt: new Date().toISOString().slice(0, 10)
+                };
+                persistProfileMessaging();
+                renderProfileSsoList();
+              }, 260);
+            });
+          }
+          host.appendChild(row);
+        });
+      }
+
+      function renderProfileMessagingList() {
+        var host = document.getElementById("profile-msg-list");
+        var cntEl = document.getElementById("profile-msg-count");
+        if (!host) return;
+        var u = getCurrentProfileUserRecord();
+        var platforms = (typeof USER_MESSAGING_PLATFORMS !== "undefined" && Array.isArray(USER_MESSAGING_PLATFORMS))
+          ? USER_MESSAGING_PLATFORMS
+          : [{ value: "telegram", label: "Telegram", placeholder: "@username or Chat ID", wsPlaceholder: "@AvrigBot (optional)" }];
+        if (!Array.isArray(u.messagingAccounts)) u.messagingAccounts = [];
+        if (cntEl) cntEl.textContent = String(u.messagingAccounts.length);
+        host.innerHTML = "";
+        if (!u.messagingAccounts.length) {
+          host.innerHTML = '<div style="padding:12px 14px;border:1px dashed var(--border);border-radius:10px;font-size:12px;color:var(--muted-fg);">No messaging accounts linked yet. Click <strong>+ Add Connection</strong> to bind Telegram, WhatsApp, Slack, Discord, or another platform.</div>';
+          return;
+        }
+        u.messagingAccounts.forEach(function (acc, mIdx) {
+          var platMeta = platforms.filter(function (p) { return p.value === acc.platform; })[0] || platforms[0];
+          var card = document.createElement("div");
+          card.className = "user-msg-card";
+          card.style.cssText = "padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--secondary);display:flex;flex-direction:column;gap:9px;";
+          card.innerHTML =
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+              '<div style="display:flex;align-items:center;gap:8px;flex:1;min-width:190px;">' +
+                '<div data-pm-plat-host style="min-width:170px;"></div>' +
+                '<span class="mgr-pill ' + (acc.verified ? "gate" : "") + '" data-pm-status>' + (acc.verified ? "Verified" : "Pending") + "</span>" +
+              "</div>" +
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<button type="button" class="btn-line" data-pm-test style="height:28px;padding:0 10px;font-size:11.5px;">' + (acc.verified ? "Send Test" : "Verify") + "</button>" +
+                '<button type="button" class="set-del" data-pm-del title="Remove connection" aria-label="Remove ' + esc(platMeta.label) + ' connection">' + TRASH_SVG + "</button>" +
+              "</div>" +
+            "</div>" +
+            '<div class="mgr-grid" style="gap:8px;">' +
+              '<div class="mgr-field" style="margin:0;"><label>Account / Handle / Phone</label><input type="text" data-pm-handle value="' + esc(acc.handle || "") + '" placeholder="' + esc(platMeta.placeholder) + '" style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
+              '<div class="mgr-field" style="margin:0;"><label>Workspace / Bot / Server</label><input type="text" data-pm-ws value="' + esc(acc.workspace || "") + '" placeholder="' + esc(platMeta.wsPlaceholder) + '" style="font-size:12px;"></div>' +
+            "</div>" +
+            '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted-fg);">' +
+              '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" data-pm-gate ' + (acc.gateAlerts !== false ? "checked" : "") + '><span>Approval Gates</span></label>' +
+              '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" data-pm-direct ' + (acc.directAlerts !== false ? "checked" : "") + '><span>Mentions &amp; Escalations</span></label>' +
+              '<span data-pm-ping style="margin-left:auto;font-size:11.5px;color:var(--gate);"></span>' +
+            "</div>";
+
+          var platHost = card.querySelector("[data-pm-plat-host]");
+          if (platHost && typeof createShadcnSelect === "function") {
+            platHost.appendChild(createShadcnSelect({
+              value: acc.platform || "telegram",
+              searchable: true,
+              searchPlaceholder: "Search messaging platform...",
+              options: platforms.map(function (p) { return { value: p.value, label: p.label }; }),
+              onChange: function (nextPlat) {
+                acc.platform = nextPlat;
+                var meta = platforms.filter(function (p) { return p.value === nextPlat; })[0] || platforms[0];
+                var hInp = card.querySelector("[data-pm-handle]");
+                var wInp = card.querySelector("[data-pm-ws]");
+                if (hInp) hInp.placeholder = meta.placeholder;
+                if (wInp) wInp.placeholder = meta.wsPlaceholder;
+                persistProfileMessaging();
+              },
+            }));
+          }
+          card.querySelector("[data-pm-handle]").addEventListener("input", function (ev) {
+            acc.handle = ev.target.value;
+            persistProfileMessaging();
+          });
+          card.querySelector("[data-pm-ws]").addEventListener("input", function (ev) {
+            acc.workspace = ev.target.value;
+            persistProfileMessaging();
+          });
+          card.querySelector("[data-pm-gate]").addEventListener("change", function (ev) {
+            acc.gateAlerts = ev.target.checked;
+            persistProfileMessaging();
+          });
+          card.querySelector("[data-pm-direct]").addEventListener("change", function (ev) {
+            acc.directAlerts = ev.target.checked;
+            persistProfileMessaging();
+          });
+          card.querySelector("[data-pm-test]").addEventListener("click", function (ev) {
+            var btn = ev.currentTarget;
+            var pingEl = card.querySelector("[data-pm-ping]");
+            var stEl = card.querySelector("[data-pm-status]");
+            if (!String(acc.handle || "").trim()) {
+              if (pingEl) { pingEl.style.color = "var(--danger)"; pingEl.textContent = "Enter an account handle or phone first."; }
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = "Pinging...";
+            setTimeout(function () {
+              acc.verified = true;
+              persistProfileMessaging();
+              btn.disabled = false;
+              btn.textContent = "Send Test";
+              if (stEl) { stEl.className = "mgr-pill gate"; stEl.textContent = "Verified"; }
+              if (pingEl) { pingEl.style.color = "var(--gate)"; pingEl.textContent = "Test ping delivered to " + acc.handle; }
+            }, 320);
+          });
+          card.querySelector("[data-pm-del]").addEventListener("click", function () {
+            u.messagingAccounts.splice(mIdx, 1);
+            persistProfileMessaging();
+            renderProfileMessagingList();
+          });
+          host.appendChild(card);
+        });
+      }
+
+      var profileAddMsgBtn = document.getElementById("profile-add-msg");
+      if (profileAddMsgBtn) {
+        profileAddMsgBtn.addEventListener("click", function () {
+          var u = getCurrentProfileUserRecord();
+          var platforms = (typeof USER_MESSAGING_PLATFORMS !== "undefined" && Array.isArray(USER_MESSAGING_PLATFORMS))
+            ? USER_MESSAGING_PLATFORMS
+            : [{ value: "telegram", label: "Telegram" }];
+          if (!Array.isArray(u.messagingAccounts)) u.messagingAccounts = [];
+          var used = u.messagingAccounts.map(function (a) { return a.platform; });
+          var nextPlat = platforms.filter(function (p) { return used.indexOf(p.value) < 0; })[0] || platforms[0];
+          u.messagingAccounts.push({
+            id: "mc-" + Date.now(),
+            platform: nextPlat.value,
+            handle: "",
+            workspace: "",
+            verified: false,
+            gateAlerts: true,
+            directAlerts: true,
+          });
+          persistProfileMessaging();
+          renderProfileMessagingList();
+          var inputs = document.querySelectorAll("#profile-msg-list [data-pm-handle]");
+          if (inputs.length) inputs[inputs.length - 1].focus();
+        });
+      }
+
       profileDisplay.addEventListener("input", function () {
         document.getElementById("profile-name").textContent = profileDisplay.value.trim() || USER.name;
         paintProfilePreview();
       });
+
+      var profileEmailInput = document.getElementById("profile-email");
+      if (profileEmailInput) {
+        profileEmailInput.addEventListener("input", function () {
+          if (typeof renderProfileSsoList === "function") renderProfileSsoList();
+        });
+      }
 
       document.getElementById("profile-photo").addEventListener("click", function () {
         profileFile.click();
@@ -16033,12 +16491,19 @@
         phoneErr.textContent = phoneOk ? "" : "Enter a valid phone number (7 to 15 digits without country code).";
         if (!phoneOk) phoneEl.setAttribute("aria-invalid", "true"); else phoneEl.removeAttribute("aria-invalid");
 
+        if (!emailOk || !phoneOk) {
+          if (typeof setProfileTab === "function") setProfileTab("account");
+        }
         if (!emailOk) { emailEl.focus(); return; }
         if (!phoneOk) { phoneEl.focus(); return; }
 
         USER.email = emailVal;
         USER.phoneCode = window.__profilePhoneCode || "+62";
         USER.phone = phoneVal;
+        USER.lang = window.__profileLang || "en";
+        if (window.avrig && typeof window.avrig.setLang === "function") {
+          window.avrig.setLang(USER.lang === "id" ? "id" : "en");
+        }
         if (photoChoice !== undefined) {
           revokeIfBlob(USER.photo);
           USER.photo = photoChoice;
@@ -17397,11 +17862,9 @@
           btn.type = "button";
           btn.className = "set-row";
           btn.setAttribute("aria-current", String(idx === activeUserIdx));
-          var msgCnt = u.messagingAccounts.length;
-          var msgTail = msgCnt ? (" · " + msgCnt + (msgCnt === 1 ? " channel" : " channels")) : "";
           btn.innerHTML =
             "<b>" + esc(u.name || "Unnamed User") + "</b>" +
-            "<span>" + esc((u.email || "No email") + " · " + (u.source || "Manual") + msgTail) + "</span>";
+            "<span>" + esc((u.email || "No email") + " · " + (u.source || "Manual")) + "</span>";
           btn.addEventListener("click", function () {
             activeUserIdx = idx;
             renderUserMgr();
@@ -17475,145 +17938,7 @@
                 renderUserReadOnlyRolesHtml(u.employeeId) +
               "</div>" +
             "</div>" +
-            '<div class="mgr-field" style="grid-column:1 / -1;margin-top:6px;padding-top:12px;border-top:1px solid var(--border);">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
-                '<div style="display:flex;align-items:center;gap:8px;">' +
-                  '<label style="margin:0;font-weight:600;color:var(--fg);">Messaging Connections &amp; Accounts</label>' +
-                  '<span class="mgr-pill" data-uf-msg-count>' + (u.messagingAccounts.length) + " connected</span>" +
-                "</div>" +
-                '<button type="button" class="btn-line" data-uf-add-msg style="height:30px;padding:0 11px;font-size:12px;">+ Add Connection</button>' +
-              "</div>" +
-              '<p style="margin:0 0 10px;font-size:12px;color:var(--muted-fg);">Link Telegram, WhatsApp, Slack, Discord, Microsoft Teams, or other messaging accounts so approval gates, escalations, and agent replies reach this user directly.</p>' +
-              '<div data-uf-msg-list style="display:flex;flex-direction:column;gap:10px;"></div>' +
-            "</div>" +
           "</div>";
-
-        function renderUserMessagingList() {
-          var host = detail.querySelector("[data-uf-msg-list]");
-          var cntEl = detail.querySelector("[data-uf-msg-count]");
-          if (!host) return;
-          if (!Array.isArray(u.messagingAccounts)) u.messagingAccounts = [];
-          if (cntEl) cntEl.textContent = u.messagingAccounts.length + " connected";
-          var activeSub = list.querySelector('.set-row[aria-current="true"] span');
-          if (activeSub) {
-            var mc = u.messagingAccounts.length;
-            activeSub.textContent = (u.email || "No email") + " · " + (u.source || "Manual") + (mc ? (" · " + mc + (mc === 1 ? " channel" : " channels")) : "");
-          }
-          host.innerHTML = "";
-          if (!u.messagingAccounts.length) {
-            host.innerHTML = '<div style="padding:12px 14px;border:1px dashed var(--border);border-radius:10px;font-size:12px;color:var(--muted-fg);">No messaging accounts linked yet. Click <strong>+ Add Connection</strong> to bind Telegram, WhatsApp, Slack, Discord, or another platform.</div>';
-            return;
-          }
-          u.messagingAccounts.forEach(function (acc, mIdx) {
-            var platMeta = USER_MESSAGING_PLATFORMS.filter(function (p) { return p.value === acc.platform; })[0] || USER_MESSAGING_PLATFORMS[0];
-            var card = document.createElement("div");
-            card.className = "user-msg-card";
-            card.style.cssText = "padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--secondary);display:flex;flex-direction:column;gap:9px;";
-            card.innerHTML =
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-                '<div style="display:flex;align-items:center;gap:8px;flex:1;min-width:190px;">' +
-                  '<div data-um-plat-host style="min-width:170px;"></div>' +
-                  '<span class="mgr-pill ' + (acc.verified ? "gate" : "") + '" data-um-status>' + (acc.verified ? "Verified" : "Pending") + "</span>" +
-                "</div>" +
-                '<div style="display:flex;align-items:center;gap:6px;">' +
-                  '<button type="button" class="btn-line" data-um-test style="height:28px;padding:0 10px;font-size:11.5px;">' + (acc.verified ? "Send Test" : "Verify") + "</button>" +
-                  '<button type="button" class="set-del" data-um-del title="Remove connection" aria-label="Remove ' + esc(platMeta.label) + ' connection">' + TRASH_SVG + "</button>" +
-                "</div>" +
-              "</div>" +
-              '<div class="mgr-grid" style="gap:8px;">' +
-                '<div class="mgr-field" style="margin:0;"><label>Account / Handle / Phone</label><input type="text" data-um-handle value="' + esc(acc.handle || "") + '" placeholder="' + esc(platMeta.placeholder) + '" style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
-                '<div class="mgr-field" style="margin:0;"><label>Workspace / Bot / Server</label><input type="text" data-um-ws value="' + esc(acc.workspace || "") + '" placeholder="' + esc(platMeta.wsPlaceholder) + '" style="font-size:12px;"></div>' +
-              "</div>" +
-              '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted-fg);">' +
-                '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" data-um-gate ' + (acc.gateAlerts !== false ? "checked" : "") + '><span>Approval Gates</span></label>' +
-                '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" data-um-direct ' + (acc.directAlerts !== false ? "checked" : "") + '><span>Mentions &amp; Escalations</span></label>' +
-                '<span data-um-ping style="margin-left:auto;font-size:11.5px;color:var(--gate);"></span>' +
-              "</div>";
-
-            var platHost = card.querySelector("[data-um-plat-host]");
-            if (platHost && typeof createShadcnSelect === "function") {
-              platHost.appendChild(createShadcnSelect({
-                value: acc.platform || "telegram",
-                searchable: true,
-                searchPlaceholder: "Search messaging platform...",
-                options: USER_MESSAGING_PLATFORMS.map(function (p) { return { value: p.value, label: p.label }; }),
-                onChange: function (nextPlat) {
-                  acc.platform = nextPlat;
-                  var meta = USER_MESSAGING_PLATFORMS.filter(function (p) { return p.value === nextPlat; })[0] || USER_MESSAGING_PLATFORMS[0];
-                  var hInp = card.querySelector("[data-um-handle]");
-                  var wInp = card.querySelector("[data-um-ws]");
-                  if (hInp) hInp.placeholder = meta.placeholder;
-                  if (wInp) wInp.placeholder = meta.wsPlaceholder;
-                  saveUsers(appUsers);
-                },
-              }));
-            }
-            card.querySelector("[data-um-handle]").addEventListener("input", function (ev) {
-              acc.handle = ev.target.value;
-              saveUsers(appUsers);
-            });
-            card.querySelector("[data-um-ws]").addEventListener("input", function (ev) {
-              acc.workspace = ev.target.value;
-              saveUsers(appUsers);
-            });
-            card.querySelector("[data-um-gate]").addEventListener("change", function (ev) {
-              acc.gateAlerts = ev.target.checked;
-              saveUsers(appUsers);
-            });
-            card.querySelector("[data-um-direct]").addEventListener("change", function (ev) {
-              acc.directAlerts = ev.target.checked;
-              saveUsers(appUsers);
-            });
-            card.querySelector("[data-um-test]").addEventListener("click", function (ev) {
-              var btn = ev.currentTarget;
-              var pingEl = card.querySelector("[data-um-ping]");
-              var stEl = card.querySelector("[data-um-status]");
-              if (!String(acc.handle || "").trim()) {
-                if (pingEl) { pingEl.style.color = "var(--danger)"; pingEl.textContent = "Enter an account handle or phone first."; }
-                return;
-              }
-              btn.disabled = true;
-              btn.textContent = "Pinging...";
-              setTimeout(function () {
-                acc.verified = true;
-                saveUsers(appUsers);
-                btn.disabled = false;
-                btn.textContent = "Send Test";
-                if (stEl) { stEl.className = "mgr-pill gate"; stEl.textContent = "Verified"; }
-                if (pingEl) { pingEl.style.color = "var(--gate)"; pingEl.textContent = "Test ping delivered to " + acc.handle; }
-              }, 320);
-            });
-            card.querySelector("[data-um-del]").addEventListener("click", function () {
-              u.messagingAccounts.splice(mIdx, 1);
-              saveUsers(appUsers);
-              renderUserMessagingList();
-            });
-            host.appendChild(card);
-          });
-        }
-        renderUserMessagingList();
-
-        var addMsgBtn = detail.querySelector("[data-uf-add-msg]");
-        if (addMsgBtn) {
-          addMsgBtn.addEventListener("click", function () {
-            if (!Array.isArray(u.messagingAccounts)) u.messagingAccounts = [];
-            var used = u.messagingAccounts.map(function (a) { return a.platform; });
-            var nextPlat = USER_MESSAGING_PLATFORMS.filter(function (p) { return used.indexOf(p.value) < 0; })[0] || USER_MESSAGING_PLATFORMS[0];
-            u.messagingAccounts.push({
-              id: "mc-" + Date.now(),
-              platform: nextPlat.value,
-              handle: "",
-              workspace: "",
-              verified: false,
-              gateAlerts: true,
-              directAlerts: true,
-            });
-            saveUsers(appUsers);
-            renderUserMessagingList();
-            var inputs = detail.querySelectorAll("[data-um-handle]");
-            if (inputs.length) inputs[inputs.length - 1].focus();
-          });
-        }
 
         detail.querySelector('[data-uf="code"]').addEventListener("input", function (e) {
           if (!validateUniqueCodeInput(e.target, appUsers, u)) return;
@@ -20304,6 +20629,41 @@
           autoMigrate: true,
           readReplicaEnabled: false,
         },
+        messagingSenders: [
+          {
+            id: "ms-tg-1",
+            platform: "telegram",
+            name: "@AvrigApprovalBot",
+            accountId: "bot748192011:avrig-prod",
+            token: "748192011:AAH_avrig_telegram_bot_token_demo",
+            webhookUrl: "https://api.avrig.ai/webhooks/messaging/telegram",
+            vaultPath: "secret/data/avrig/messaging/telegram",
+            active: true,
+            inboundReplies: true,
+          },
+          {
+            id: "ms-wa-1",
+            platform: "whatsapp",
+            name: "Avrig Ops WhatsApp",
+            accountId: "wa-phone-109482771204",
+            token: "EAAG_avrig_whatsapp_cloud_token_demo",
+            webhookUrl: "https://api.avrig.ai/webhooks/messaging/whatsapp",
+            vaultPath: "secret/data/avrig/messaging/whatsapp",
+            active: true,
+            inboundReplies: true,
+          },
+          {
+            id: "ms-sl-1",
+            platform: "slack",
+            name: "Avrig HQ App (avrig-hq.slack.com)",
+            accountId: "A07AVRIG99HQ",
+            token: "xoxb-avrig-slack-bot-token-demo",
+            webhookUrl: "https://api.avrig.ai/webhooks/messaging/slack/events",
+            vaultPath: "secret/data/avrig/messaging/slack",
+            active: true,
+            inboundReplies: true,
+          },
+        ],
       };
 
       var appDeploy = (function () {
@@ -20323,6 +20683,7 @@
               if (!parsed.email) parsed.email = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.email));
               if (!parsed.vault) parsed.vault = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.vault));
               if (!parsed.database) parsed.database = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.database));
+              if (!Array.isArray(parsed.messagingSenders)) parsed.messagingSenders = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.messagingSenders));
               return parsed;
             }
           }
@@ -20970,12 +21331,138 @@
         host.appendChild(card);
       }
 
+      var INFRA_MSG_PLATFORMS = [
+        { value: "telegram", label: "Telegram Bot API", accent: "#2AABEE" },
+        { value: "whatsapp", label: "WhatsApp Business Cloud API", accent: "#25D366" },
+        { value: "slack", label: "Slack App / Bot", accent: "#E01E5A" },
+        { value: "discord", label: "Discord Bot", accent: "#5865F2" },
+        { value: "teams", label: "Microsoft Teams Bot", accent: "#6264A7" },
+        { value: "signal", label: "Signal CLI Bridge", accent: "#3A76F0" },
+        { value: "mattermost", label: "Mattermost Bot", accent: "#1E325C" },
+        { value: "line", label: "LINE Messaging API", accent: "#06C755" },
+        { value: "gchat", label: "Google Chat App", accent: "#00AC47" },
+      ];
+
+      function renderDeployMessaging() {
+        var host = document.getElementById("deploy-sub-messaging");
+        if (!host) return;
+        if (!Array.isArray(appDeploy.messagingSenders)) {
+          appDeploy.messagingSenders = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.messagingSenders));
+        }
+        host.innerHTML = "";
+        if (!appDeploy.messagingSenders.length) {
+          host.innerHTML = '<p style="margin:0;font-size:13px;color:var(--muted-fg);">No messaging sender accounts configured. Click <strong>+ Add Sender</strong> to register a Telegram, WhatsApp, Slack, or Discord bot account.</p>';
+          return;
+        }
+        appDeploy.messagingSenders.forEach(function (snd, idx) {
+          var pKey = "dep-msg:" + snd.id;
+          var isExp = expandedMgrPanels[pKey] !== undefined ? !!expandedMgrPanels[pKey] : idx === 0;
+          var platMeta = INFRA_MSG_PLATFORMS.filter(function (p) { return p.value === snd.platform; })[0] || INFRA_MSG_PLATFORMS[0];
+          var card = document.createElement("div");
+          card.className = "mgr-card is-collapsible" + (isExp ? " is-expanded" : "");
+          card.dataset.msgSenderId = snd.id;
+          card.style.borderLeft = "3px solid " + (platMeta.accent || "var(--primary)");
+          card.innerHTML =
+            '<div class="mgr-card-head" data-ms-toggle>' +
+              '<div class="mgr-card-title">' +
+                '<span class="mgr-chev" aria-hidden="true">&#9656;</span>' +
+                '<span class="mgr-pill ' + (snd.active ? "gate" : "") + '">' + esc(platMeta.label) + "</span>" +
+                '<strong>' + esc(snd.name || "New Messaging Sender") + "</strong>" +
+                '<span class="mgr-pill">' + (snd.active ? "Active" : "Paused") + "</span>" +
+              "</div>" +
+              '<div style="display:inline-flex;align-items:center;gap:6px;">' +
+                '<button type="button" class="btn-line" data-ms-test style="height:28px;padding:0 10px;font-size:11.5px;">Test Sender</button>' +
+                '<button type="button" class="set-del" data-ms-del title="Remove sender" aria-label="Remove ' + esc(snd.name || platMeta.label) + '">' + TRASH_SVG + "</button>" +
+              "</div>" +
+            "</div>" +
+            '<div class="mgr-card-body"' + (isExp ? "" : " hidden") + ">" +
+              '<div class="mgr-grid">' +
+                '<div class="mgr-field"><label>Messaging Platform</label><div data-ms-plat-host></div></div>' +
+                '<div class="mgr-field"><label>Sender Name / Bot Handle</label><input type="text" data-ms="name" value="' + esc(snd.name || "") + '" placeholder="@AvrigApprovalBot"></div>' +
+                '<div class="mgr-field"><label>Account / App / Phone ID</label><input type="text" data-ms="accountId" value="' + esc(snd.accountId || "") + '" placeholder="bot-id or phone-number-id" style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
+                '<div class="mgr-field"><label>Bot Token / API Secret</label><input type="password" data-ms="token" value="' + esc(snd.token || "") + '" placeholder="••••••••••••••••" style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
+                '<div class="mgr-field"><label>Inbound Webhook URL</label><input type="url" data-ms="webhookUrl" value="' + esc(snd.webhookUrl || "") + '" placeholder="https://api.avrig.ai/webhooks/messaging/..." style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
+                '<div class="mgr-field"><label>Vault Secret Path</label><input type="text" data-ms="vaultPath" value="' + esc(snd.vaultPath || "") + '" placeholder="secret/data/avrig/messaging/..." style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
+              "</div>" +
+              '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--muted-fg);">' +
+                '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" data-ms-chk="active"' + (snd.active ? " checked" : "") + '><span>Active (dispatch outbound notifications &amp; approval gates)</span></label>' +
+                '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" data-ms-chk="inboundReplies"' + (snd.inboundReplies !== false ? " checked" : "") + '><span>Accept inbound human replies into workspace chats</span></label>' +
+              "</div>" +
+              '<p data-ms-status role="status" aria-live="polite" style="margin:6px 0 0;font-size:12px;color:var(--muted-fg);"></p>' +
+            "</div>";
+
+          card.querySelector("[data-ms-toggle]").addEventListener("click", function (ev) {
+            if (ev.target.closest("button")) return;
+            var body = card.querySelector(".mgr-card-body");
+            var nextOpen = body.hidden;
+            body.hidden = !nextOpen;
+            card.classList.toggle("is-expanded", nextOpen);
+            expandedMgrPanels[pKey] = nextOpen;
+          });
+          var platHost = card.querySelector("[data-ms-plat-host]");
+          if (platHost && typeof createShadcnSelect === "function") {
+            platHost.appendChild(createShadcnSelect({
+              value: snd.platform || "telegram",
+              searchable: true,
+              searchPlaceholder: "Search platform...",
+              options: INFRA_MSG_PLATFORMS,
+              onChange: function (v) { snd.platform = v; saveDeploy(); renderDeployMessaging(); },
+            }));
+          }
+          [].forEach.call(card.querySelectorAll("[data-ms]"), function (inp) {
+            inp.addEventListener("input", function (e) {
+              var k = inp.dataset.ms;
+              snd[k] = e.target.value;
+              if (k === "name") {
+                var titleStrong = card.querySelector(".mgr-card-title strong");
+                if (titleStrong) titleStrong.textContent = snd.name || "New Messaging Sender";
+              }
+              saveDeploy();
+            });
+          });
+          [].forEach.call(card.querySelectorAll("[data-ms-chk]"), function (chk) {
+            chk.addEventListener("change", function (e) {
+              snd[chk.dataset.msChk] = e.target.checked;
+              saveDeploy();
+              if (chk.dataset.msChk === "active") renderDeployMessaging();
+            });
+          });
+          card.querySelector("[data-ms-test]").addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            var btn = ev.currentTarget;
+            var body = card.querySelector(".mgr-card-body");
+            if (body && body.hidden) { body.hidden = false; expandedMgrPanels[pKey] = true; }
+            var st = card.querySelector("[data-ms-status]");
+            if (!String(snd.token || "").trim()) {
+              if (st) { st.style.color = "var(--danger)"; st.textContent = "Bot Token / API Secret is required before testing."; }
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = "Testing...";
+            if (st) { st.style.color = "var(--muted-fg)"; st.textContent = "Verifying sender credentials and webhook for " + (snd.name || platMeta.label) + "..."; }
+            setTimeout(function () {
+              btn.disabled = false;
+              btn.textContent = "Test Sender";
+              if (st) { st.style.color = "var(--gate)"; st.textContent = "Connected · " + platMeta.label + " sender verified · webhook 200 OK (64 ms)"; }
+            }, 300);
+          });
+          card.querySelector("[data-ms-del]").addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            appDeploy.messagingSenders.splice(idx, 1);
+            saveDeploy();
+            renderDeployMessaging();
+          });
+          host.appendChild(card);
+        });
+      }
+
       function renderDeployMgr() {
         var imgPane = document.getElementById("deploy-sub-image");
         var clsPane = document.getElementById("deploy-sub-cluster");
         var dbPane = document.getElementById("deploy-sub-database");
         var iamPane = document.getElementById("deploy-sub-iam");
         var emPane = document.getElementById("deploy-sub-email");
+        var msgPane = document.getElementById("deploy-sub-messaging");
         var vtPane = document.getElementById("deploy-sub-vault");
         var addBtn = document.getElementById("btn-add-deploy-item");
         if (imgPane) imgPane.hidden = deploySubTab !== "image";
@@ -20983,15 +21470,16 @@
         if (dbPane) dbPane.hidden = deploySubTab !== "database";
         if (iamPane) iamPane.hidden = deploySubTab !== "iam";
         if (emPane) emPane.hidden = deploySubTab !== "email";
+        if (msgPane) msgPane.hidden = deploySubTab !== "messaging";
         if (vtPane) vtPane.hidden = deploySubTab !== "vault";
-        var showAdd = deploySubTab === "image" || deploySubTab === "cluster";
+        var showAdd = deploySubTab === "image" || deploySubTab === "cluster" || deploySubTab === "messaging";
         if (addBtn) {
           addBtn.hidden = false;
           addBtn.style.visibility = showAdd ? "visible" : "hidden";
           addBtn.style.pointerEvents = showAdd ? "" : "none";
           addBtn.setAttribute("aria-hidden", String(!showAdd));
           addBtn.tabIndex = showAdd ? 0 : -1;
-          addBtn.textContent = deploySubTab === "image" ? "+ Add Registry" : "+ Add Compute";
+          addBtn.textContent = deploySubTab === "image" ? "+ Add Registry" : (deploySubTab === "cluster" ? "+ Add Compute" : "+ Add Sender");
         }
         [].forEach.call(document.querySelectorAll("#deploy-sub-tabs [data-deploy-tab]"), function (b) {
           b.setAttribute("aria-selected", String(b.dataset.deployTab === deploySubTab));
@@ -21000,6 +21488,7 @@
         else if (deploySubTab === "cluster") renderDeployClusters();
         else if (deploySubTab === "database") renderDeployDatabase();
         else if (deploySubTab === "iam") renderDeployIam();
+        else if (deploySubTab === "messaging") renderDeployMessaging();
         else if (deploySubTab === "vault") renderDeployVault();
         else renderDeployEmail();
       }
@@ -21026,6 +21515,23 @@
             allowedPrefixes: "",
           });
           expandedMgrPanels["dep-img:" + newImgId] = true;
+        } else if (deploySubTab === "messaging") {
+          if (!Array.isArray(appDeploy.messagingSenders)) appDeploy.messagingSenders = [];
+          var usedPlats = appDeploy.messagingSenders.map(function (s) { return s.platform; });
+          var nextPlat = INFRA_MSG_PLATFORMS.filter(function (p) { return usedPlats.indexOf(p.value) < 0; })[0] || INFRA_MSG_PLATFORMS[0];
+          var newSndId = "ms-" + Date.now();
+          appDeploy.messagingSenders.push({
+            id: newSndId,
+            platform: nextPlat.value,
+            name: "Avrig " + nextPlat.label.split(" ")[0] + " Sender",
+            accountId: "",
+            token: "",
+            webhookUrl: "https://api.avrig.ai/webhooks/messaging/" + nextPlat.value,
+            vaultPath: "secret/data/avrig/messaging/" + nextPlat.value,
+            active: true,
+            inboundReplies: true,
+          });
+          expandedMgrPanels["dep-msg:" + newSndId] = true;
         } else {
           var c = appDeploy.clusters.length + 1;
           var newClsId = "cls-" + Date.now();
