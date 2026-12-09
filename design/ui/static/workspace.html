@@ -4277,8 +4277,12 @@
         </section>
 
         <div class="empty-project" id="empty-project" hidden>
-          <h2 data-i18n="empty.title">No lifecycle in this project yet</h2>
-          <p data-i18n="empty.body">A project holds one lifecycle: the nine stages from requirements to deployment. Starting one is not built yet.</p>
+          <span class="mgr-pill iam" style="margin-bottom:10px;">Single-Stream · Manual Start</span>
+          <h2 id="empty-proj-title" data-i18n="empty.title">No lifecycle started in this workspace yet</h2>
+          <p id="empty-proj-body" data-i18n="empty.body">This single-stream domain runs one governed lifecycle from initial intent to final verification. Start it manually when you are ready to launch Stage 1.</p>
+          <div style="margin-top:16px;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn-primary" type="button" id="btn-start-single-lifecycle">Start Single-Stream Lifecycle</button>
+          </div>
         </div>
 
         <!-- Nothing is open, not even a project. This is the only screen that
@@ -4311,8 +4315,13 @@
                   </button>
                 </div>
               </div>
-              <div style="padding:8px 10px;border-bottom:1px solid var(--border-soft, var(--border));">
+              <div style="padding:8px 10px;border-bottom:1px solid var(--border-soft, var(--border));display:flex;flex-direction:column;gap:6px;">
                 <input type="search" id="hist-search" placeholder="Search chats..." aria-label="Search chats" style="width:100%;height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:12.5px;">
+                <div id="hist-scope-filter" role="group" aria-label="Filter chat scope" style="display:flex;gap:4px;">
+                  <button type="button" class="ana-stage-chip" data-chat-scope="all" aria-pressed="true" style="flex:1;justify-content:center;font-size:11px;height:24px;">All</button>
+                  <button type="button" class="ana-stage-chip" data-chat-scope="internal" aria-pressed="false" style="flex:1;justify-content:center;font-size:11px;height:24px;">Internal</button>
+                  <button type="button" class="ana-stage-chip" data-chat-scope="external" aria-pressed="false" style="flex:1;justify-content:center;font-size:11px;height:24px;">External</button>
+                </div>
               </div>
               <div class="chat-req-section" id="chat-req-section" hidden></div>
               <ul class="hist-list" id="hist-list"></ul>
@@ -4355,6 +4364,7 @@
                   <span class="mgr-pill iam" id="chat-emp-agent">job:be</span>
                 </div>
               </div>
+              <div id="chat-bot-bar" hidden style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--border);background:color-mix(in oklab, #0066FF 8%, var(--card));font-size:12px;"></div>
               <div class="chat-log-wrap">
                 <ol class="chat-log" id="chat-page-log"></ol>
                 <nav class="chat-points" id="chat-points" aria-label="Jump to message" hidden></nav>
@@ -5580,6 +5590,14 @@
         <p class="act-det-desc" id="act-det-desc"></p>
       </div>
 
+      <div id="act-det-inbound-wrap" style="padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--secondary);display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted-fg);">Inbound Channel &amp; Session</span>
+          <span id="act-det-session-pill" class="mgr-pill" style="font-family:ui-monospace,monospace;font-size:10.5px;"></span>
+        </div>
+        <div id="act-det-inbound-list" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+
       <div class="act-det-approval" id="act-det-approval" hidden>
         <div style="display:flex;flex-direction:column;gap:3px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -5921,9 +5939,14 @@
           <div class="set-col">
             <div class="set-col-head">
               <b id="domain-col-title">Domains</b>
-              <button class="set-new" type="button" id="btn-add-domain" aria-label="Add domain" title="Add domain">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              </button>
+              <div style="display:inline-flex;align-items:center;gap:4px;">
+                <button class="set-new" type="button" id="btn-domain-toggle-all" aria-label="Collapse all domains" title="Collapse all">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg>
+                </button>
+                <button class="set-new" type="button" id="btn-add-domain" aria-label="Add domain" title="Add domain">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+              </div>
             </div>
             <div class="set-list" id="domain-mgr-list"></div>
           </div>
@@ -6091,7 +6114,7 @@
               <h3 style="margin:0;">Infrastructure</h3>
               <button type="button" class="btn-primary compact" id="btn-add-deploy-item">+ Add Node</button>
             </div>
-            <p style="margin-top:4px;">Manage nodes, image registries, compute clusters, database, IAM, email, messaging, and Vault.</p>
+            <p style="margin-top:4px;">Manage nodes, image registries, compute clusters, database, IAM, email, channels, and Vault.</p>
           </div>
 
           <div class="ov-tabs" id="deploy-sub-tabs" role="tablist" aria-label="Infrastructure sections" style="margin:0;align-self:flex-start;">
@@ -6101,7 +6124,7 @@
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="database" aria-selected="false">Database</button>
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="iam" aria-selected="false">IAM</button>
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="email" aria-selected="false">Email</button>
-            <button type="button" class="ov-tab" role="tab" data-deploy-tab="messaging" aria-selected="false">Messaging</button>
+            <button type="button" class="ov-tab" role="tab" data-deploy-tab="messaging" aria-selected="false">Channel</button>
             <button type="button" class="ov-tab" role="tab" data-deploy-tab="vault" aria-selected="false">Vault</button>
           </div>
 
@@ -7111,8 +7134,8 @@
         "pick.browse": "Browse for folder {n}",
         "pick.browseTitle": "Browse",
         "pick.root": "This PC",
-        "empty.title": "No lifecycle in this workspace yet",
-        "empty.body": "A workspace holds a lifecycle: from initial intent to deployment or completion. Starting one is not built yet.",
+        "empty.title": "No lifecycle started in this workspace yet",
+        "empty.body": "This single-stream domain runs one governed lifecycle from initial intent to final verification. Start it manually when you are ready to launch Stage 1.",
         "user.profile": "Profile",
         "user.settings": "Settings",
         "user.roleMenu": "Current Role",
@@ -7813,6 +7836,97 @@
             },
           ],
         },
+        {
+          name: "Customer Support (Chatbot)",
+          domain: "cs-chatbot",
+          desc: "External omnichannel customer support via Mekari Qontak API: grounded Knowledge Q&A, refund/ticket workstreams, and dual human handover.",
+          folders: ["D:\\Work\\customer-support-kb"],
+          primaryFolder: "D:\\Work\\customer-support-kb",
+          lifecycle: true,
+          activeWorkstreamId: "CS-2026-12-09-0042",
+          workstreams: [
+            {
+              id: "CS-2026-12-09-0042",
+              label: "CS-2026-12-09-0042 · Duplicate Charge Refund (Rina Marlina)",
+              status: "In Review",
+              statusCls: "gate",
+              meta: "Mekari Qontak · WhatsApp · Room QTK-88412 · Rp 1.250.000",
+              trigger: {
+                source: "Mekari Qontak Inbound API · Customer Support Bot",
+                refs: [
+                  { kind: "record", code: "REC-REFUND", refId: "REC-REFUND-409", label: "INV-88412 Duplicate Settlement" },
+                  { kind: "artifact", code: "KN-CS-004", refId: "refund-policy-v2.1.md", label: "Approved External Policy" },
+                ],
+              },
+              stages: [
+                { code: "IN-01", name: "Inbound & Knowledge Match", phase: "Intake", state: "completed", owner: "Job · CS Bot", baseline: "v1", artifacts: 2, when: "09 Dec", checks: [{ label: "Matched KN-CS-004 Refund & Dispute Policy v2.1 (Approved Baseline)", done: true }], signed: { who: "Customer Support Bot", when: "09 Dec 2026 · 19:52" } },
+                { code: "TR-02", name: "Record & Action Triage", phase: "Triage", state: "completed", owner: "Job · CS Bot", baseline: "v1", artifacts: 2, when: "09 Dec", checks: [{ label: "Created REC-REFUND-409 for INV-88412 (Rp 1.250.000)", done: true }] },
+                { code: "AP-03", name: "Human Refund Sign-off Gate", phase: "Approval", state: "review", owner: "Finance / CS Lead", baseline: "v1", artifacts: 1, when: "09 Dec", checks: [{ label: "Human approval required for refund > Rp 500.000 (SLA 30m)", done: false }] },
+                { code: "RS-04", name: "Qontak Reply & Resolution", phase: "Resolve", state: "pending", owner: "Job · CS Bot", baseline: "", artifacts: 0, when: "n/a", checks: [] },
+              ],
+              activities: {
+                "IN-01": [{ title: "Match inbound WhatsApp query against External Knowledge (KN-CS-004)", agent: "job:cs-bot", status: "finished", label: "Finished", dur: "0m 04s" }],
+                "TR-02": [{ title: "Verify duplicate settlement on INV-88412 and create REC-REFUND-409", agent: "job:cs-bot", status: "finished", label: "Finished", dur: "0m 11s" }],
+                "AP-03": [{ title: "Approve duplicate refund Rp 1.250.000 (Rina Marlina · QTK-88412)", agent: "human:cs_lead", status: "review", label: "Awaiting Sign-off", gate: true, dur: "12m waiting" }],
+                "RS-04": [{ title: "Dispatch refund confirmation to customer via Mekari Qontak API", agent: "job:cs-bot", status: "pending", label: "Pending", dur: "queued" }],
+              },
+            },
+            {
+              id: "CS-2026-12-09-0043",
+              label: "CS-2026-12-09-0043 · Enterprise Unlock & Invoice (Budi Santoso)",
+              status: "In Progress",
+              statusCls: "",
+              meta: "Mekari Qontak · Instagram DM · Room QTK-88419 · Handed Over",
+              trigger: {
+                source: "Mekari Qontak Inbound API · Guardrail Escalation",
+                refs: [
+                  { kind: "record", code: "REC-TICKET", refId: "REC-TICKET-512", label: "SSO Lockout & Tax Invoice" },
+                ],
+              },
+              stages: [
+                { code: "IN-01", name: "Inbound & Knowledge Match", phase: "Intake", state: "completed", owner: "Job · CS Bot", baseline: "v1", artifacts: 1, when: "09 Dec", checks: [{ label: "Detected privileged account unlock request", done: true }] },
+                { code: "TR-02", name: "Record & Action Triage", phase: "Triage", state: "progress", owner: "Human CS Agent", baseline: "v1", artifacts: 1, when: "09 Dec", checks: [{ label: "Handed over to Qontak Queue + avrig.ai Chat", done: false }] },
+                { code: "AP-03", name: "Human Refund Sign-off Gate", phase: "Approval", state: "pending", owner: "Security / CS Lead", baseline: "", artifacts: 0, when: "n/a", checks: [] },
+                { code: "RS-04", name: "Qontak Reply & Resolution", phase: "Resolve", state: "pending", owner: "Job · CS Bot", baseline: "", artifacts: 0, when: "n/a", checks: [] },
+              ],
+              activities: {
+                "IN-01": [{ title: "Classify Instagram DM via Mekari Qontak and enforce privilege guardrail", agent: "job:cs-bot", status: "finished", label: "Finished", dur: "0m 03s" }],
+                "TR-02": [{ title: "Human CS takeover for SSO unlock & revised tax invoice (QTK-88419)", agent: "human:cs_lead", status: "progress", label: "Human Takeover", dur: "6m elapsed" }],
+                "AP-03": [{ title: "Verify SSO unlock authorization", agent: "human:security", status: "pending", label: "Pending", dur: "queued" }],
+                "RS-04": [{ title: "Send revised invoice PDF via Mekari Qontak", agent: "job:cs-bot", status: "pending", label: "Pending", dur: "queued" }],
+              },
+            },
+            {
+              id: "CS-2026-12-09-0041",
+              label: "CS-2026-12-09-0041 · Webhook Retry Assistance (PT Nusantara)",
+              status: "Completed",
+              statusCls: "gate",
+              meta: "Mekari Qontak · Web Widget · Resolved by Bot (94% confidence)",
+              trigger: {
+                source: "Mekari Qontak Inbound API · Customer Support Bot",
+                refs: [],
+              },
+              stages: [
+                { code: "IN-01", name: "Inbound & Knowledge Match", phase: "Intake", state: "completed", owner: "Job · CS Bot", baseline: "v1", artifacts: 1, when: "09 Dec", checks: [{ label: "Answered from KN-CS-011 Webhook Signature Guide", done: true }] },
+                { code: "TR-02", name: "Record & Action Triage", phase: "Triage", state: "completed", owner: "Job · CS Bot", baseline: "v1", artifacts: 0, when: "09 Dec", checks: [{ label: "No escalation required", done: true }] },
+                { code: "AP-03", name: "Human Refund Sign-off Gate", phase: "Approval", state: "completed", owner: "Auto-skipped (Q&A)", baseline: "v1", artifacts: 0, when: "09 Dec", checks: [] },
+                { code: "RS-04", name: "Qontak Reply & Resolution", phase: "Resolve", state: "completed", owner: "Job · CS Bot", baseline: "v1", artifacts: 1, when: "09 Dec", checks: [{ label: "Customer confirmed resolved (CSAT 5/5)", done: true }] },
+              ],
+              activities: {
+                "IN-01": [{ title: "Answer webhook retry signature inquiry from Approved Knowledge", agent: "job:cs-bot", status: "finished", label: "Finished", dur: "0m 05s" }],
+                "RS-04": [{ title: "Closed room QTK-88390 with CSAT 5/5", agent: "job:cs-bot", status: "finished", label: "Finished", dur: "0m 02s" }],
+              },
+            },
+          ],
+        },
+        {
+          name: "ERP Cloud Migration",
+          domain: "erp-migration",
+          desc: "Single-stream enterprise ERP cloud migration lifecycle (Assessment, Data Mapping, Cutover, Verification). Requires manual start.",
+          folders: ["D:\\Work\\erp-cloud-migration"],
+          primaryFolder: "D:\\Work\\erp-cloud-migration",
+          lifecycle: false,
+        },
       ];
       // Projects taken out of the list. They keep everything they had, so a
       // lifecycle survives archiving untouched.
@@ -8455,7 +8569,7 @@
             }
           }
         }
-        return (code === "swe-factory" || code === "finops" || code === "finance" || code === "payments" || code === "treasury") ? "repeating" : "single";
+        return (code === "swe-factory" || code === "cs-chatbot" || code === "cs-faq" || code === "cs-refund" || code === "cs-billing" || code === "cs-tech" || code === "finops" || code === "finance" || code === "payments" || code === "treasury") ? "repeating" : "single";
       }
 
       function processModeMeta(mode) {
@@ -9900,6 +10014,68 @@
         chatGeneration++;
         threads = [
           {
+            title: "Rina Marlina · Refund Inquiry (Mekari Qontak)",
+            employee: "Customer Support Bot",
+            agent: "job:cs-bot",
+            external: {
+              hub: "Mekari Qontak",
+              channel: "WhatsApp",
+              roomId: "QTK-88412",
+              contact: "Rina Marlina (+62 813-4421-908)",
+              botMode: "bot_active",
+              workstreamId: "CS-2026-12-09-0042",
+              recordId: "REC-REFUND-409",
+            },
+            msgs: [
+              {
+                role: "me",
+                channel: { platform: "whatsapp", label: "Mekari Qontak · WhatsApp", handle: "+62 813-4421-908" },
+                text: "Halo, saya kena charge dua kali untuk invoice INV-88412 sebesar Rp 1.250.000. Bagaimana cara refund?",
+              },
+              {
+                role: "them",
+                text:
+                  "Customer Support Bot (via Mekari Qontak API): Halo Ibu Rina. Berdasarkan kebijakan resmi kami (KN-CS-004 · Refund & Dispute Policy v2.1, Approved Baseline), transaksi ganda terverifikasi berhak atas pengembalian penuh dalam 1-3 hari kerja.\n\n" +
+                  "Saya sudah membuat Record REC-REFUND-409 dan memicu Workstream CS-2026-12-09-0042 agar tim Finance memverifikasi dan menyetujui pengembalian dana Anda (SLA persetujuan manusia: 30 menit). Anda akan menerima notifikasi otomatis di WhatsApp begitu disetujui.",
+                actions: [
+                  { panel: "deployment", label: "Inspect Mekari Qontak Gateway" },
+                ],
+              },
+              {
+                role: "me",
+                channel: { platform: "whatsapp", label: "Mekari Qontak · WhatsApp", handle: "+62 813-4421-908" },
+                text: "Baik terima kasih, saya tunggu konfirmasinya ya.",
+              },
+            ],
+          },
+          {
+            title: "Budi Santoso · Account Unlock & Invoice (Mekari Qontak)",
+            employee: "Customer Support Bot",
+            agent: "job:cs-bot",
+            external: {
+              hub: "Mekari Qontak",
+              channel: "Instagram DM",
+              roomId: "QTK-88419",
+              contact: "@budi.santoso_ops",
+              botMode: "human_avrig",
+              workstreamId: "CS-2026-12-09-0043",
+              recordId: "REC-TICKET-512",
+            },
+            msgs: [
+              {
+                role: "me",
+                channel: { platform: "slack", label: "Mekari Qontak · Instagram DM", handle: "@budi.santoso_ops" },
+                text: "Akun enterprise kami terkunci setelah rotasi SSO dan kami butuh faktur pajak revisi segera. Bisa bantu buka sekarang?",
+              },
+              {
+                role: "them",
+                text:
+                  "Customer Support Bot (Guardrail Escalation): Permintaan pembukaan akun enterprise dan revisi faktur pajak memerlukan otorisasi manusia (an agent cannot approve or execute privileged account unlocks).\n\n" +
+                  "Saya telah mencatat REC-TICKET-512 (Workstream CS-2026-12-09-0043) dan mengalihkan percakapan ini ke agen CS manusia (tersedia di Mekari Qontak Queue dan avrig.ai Chat).",
+              },
+            ],
+          },
+          {
             title: "Setup Workflow settings (Config Assistant)",
             employee: "Configuration",
             agent: "job:config",
@@ -10280,10 +10456,23 @@
       }
 
       var histSearchQuery = "";
+      var histScopeFilter = "all";
       var histSearchEl = document.getElementById("hist-search");
       if (histSearchEl) {
         histSearchEl.addEventListener("input", function (ev) {
           histSearchQuery = ev.target.value;
+          renderHist();
+        });
+      }
+      var histScopeEl = document.getElementById("hist-scope-filter");
+      if (histScopeEl) {
+        histScopeEl.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("[data-chat-scope]");
+          if (!btn) return;
+          histScopeFilter = btn.dataset.chatScope;
+          [].forEach.call(histScopeEl.querySelectorAll("[data-chat-scope]"), function (b) {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
           renderHist();
         });
       }
@@ -10292,17 +10481,23 @@
         var q = histSearchQuery.trim().toLowerCase();
         var items = [];
         threads.forEach(function (th, at) {
+          var isExt = !!th.external;
+          if (histScopeFilter === "internal" && isExt) return;
+          if (histScopeFilter === "external" && !isExt) return;
           var title = th.title || t("chat.untitled");
           if (q) {
             var hay = title.toLowerCase() + " " + (th.msgs || []).map(function (m) { return m.text || ""; }).join(" ").toLowerCase();
             if (hay.indexOf(q) < 0) return;
           }
+          var badgeHtml = isExt
+            ? '<span class="mgr-pill iam" style="font-size:9.5px;padding:0 5px;margin-right:4px;">' + esc(th.external.channel) + "</span>"
+            : "";
           items.push(
             '<li class="hist-item">' +
               '<button class="hist-row" type="button" data-thread="' + at + '"' +
                 (at === threadAt ? ' aria-current="true"' : "") + ">" +
-                '<span class="t">' + esc(title) + "</span>" +
-                '<span class="m">' + esc(tr("chat.msgs", { n: th.msgs.length })) + "</span>" +
+                '<span class="t">' + badgeHtml + esc(title) + "</span>" +
+                '<span class="m">' + esc(isExt ? (th.external.hub + " · " + th.external.roomId) : tr("chat.msgs", { n: th.msgs.length })) + "</span>" +
               "</button>" +
               '<button class="hist-del" type="button" data-del="' + at + '"' +
                 ' aria-label="' + esc(tr("chat.delAria", { name: title })) + '"' +
@@ -10315,6 +10510,59 @@
           ? items.join("")
           : '<li class="hist-none">' + esc(q ? "No matching chats." : t("chat.histEmpty")) + "</li>";
         histList.setAttribute("aria-label", t("chat.list"));
+      }
+
+      function renderChatBotBar() {
+        var bar = document.getElementById("chat-bot-bar");
+        if (!bar) return;
+        var th = threads[threadAt];
+        if (!th || !th.external) {
+          bar.hidden = true;
+          bar.style.display = "none";
+          return;
+        }
+        var ext = th.external;
+        bar.hidden = false;
+        bar.style.display = "flex";
+        var modeLabel = ext.botMode === "bot_active"
+          ? "Bot Active"
+          : (ext.botMode === "qontak_queue" ? "Handed Over (Qontak Queue)" : "Human Takeover (avrig.ai)");
+        var modeCls = ext.botMode === "bot_active" ? "gate" : "iam";
+        bar.innerHTML =
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">' +
+            '<span class="mgr-pill iam">' + esc(ext.hub + " · " + ext.channel) + "</span>" +
+            '<span style="font-family:ui-monospace,monospace;font-size:11.5px;color:var(--muted-fg);">' + esc(ext.roomId) + "</span>" +
+            '<span class="mgr-pill ' + modeCls + '">' + esc(modeLabel) + "</span>" +
+            (ext.workstreamId ? '<span class="mgr-pill" style="font-family:ui-monospace,monospace;">WS: ' + esc(ext.workstreamId) + "</span>" : "") +
+            (ext.recordId ? '<span class="mgr-pill" style="font-family:ui-monospace,monospace;">' + esc(ext.recordId) + "</span>" : "") +
+          "</div>" +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn-line" data-bot-act="toggle-avrig" style="height:26px;padding:0 10px;font-size:11.5px;">' +
+              (ext.botMode === "bot_active" ? "Take Over in avrig.ai" : "Resume Bot") +
+            "</button>" +
+            '<button type="button" class="btn-line" data-bot-act="handover-qontak" style="height:26px;padding:0 10px;font-size:11.5px;">Handover to Qontak Queue</button>' +
+          "</div>";
+      }
+
+      var chatBotBarEl = document.getElementById("chat-bot-bar");
+      if (chatBotBarEl) {
+        chatBotBarEl.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("[data-bot-act]");
+          if (!btn) return;
+          var th = threads[threadAt];
+          if (!th || !th.external) return;
+          var act = btn.dataset.botAct;
+          if (act === "toggle-avrig") {
+            th.external.botMode = th.external.botMode === "bot_active" ? "human_avrig" : "bot_active";
+          } else if (act === "handover-qontak") {
+            th.external.botMode = "qontak_queue";
+            th.msgs.push({
+              role: "them",
+              text: "Mekari Qontak Handover API: Room " + th.external.roomId + " (" + th.external.contact + ") assigned to Mekari Qontak Human CS Queue. Bot auto-replies paused until resumed.",
+            });
+          }
+          renderChat();
+        });
       }
 
       // Everything here is a label or a redraw of the same array, so calling it
@@ -10378,6 +10626,7 @@
         chatPageInput.setAttribute("aria-label", t("chat.label"));
         chatPageSend.disabled = !(chatPageInput.value.trim() || attached.length);
         renderHist();
+        renderChatBotBar();
         markCites();
         if (atFoot) chatPageLog.scrollTop = chatPageLog.scrollHeight;
         renderChatPoints(msgs);
@@ -10539,7 +10788,152 @@
           }
         }
         if (!Array.isArray(p._workstreamsByDomain[activeDom]) || !p._workstreamsByDomain[activeDom].length) {
-          if (activeDom === "swe-factory") {
+          if (activeDom === "cs-faq") {
+            p._workstreamsByDomain[activeDom] = [
+              {
+                id: "FAQ-2026-12-09-0108",
+                label: "FAQ-2026-12-09-0108 · SLA & Plan Comparison (Dewi Lestari)",
+                status: "Completed",
+                statusCls: "gate",
+                meta: "Mekari Qontak · WhatsApp · Room QTK-88501 · Resolved by Bot (96% confidence)",
+                trigger: { source: "Mekari Qontak Inbound API · Product & Policy Q&A Bot", refs: [{ kind: "artifact", code: "KN-CS-002", refId: "pricing-sla-v3.md", label: "Approved Pricing & SLA Guide" }] },
+                stages: [],
+                activities: {},
+              },
+              {
+                id: "FAQ-2026-12-09-0109",
+                label: "FAQ-2026-12-09-0109 · API Rate Limit Inquiry (PT Karya Digital)",
+                status: "In Progress",
+                statusCls: "",
+                meta: "Instagram DM · @avrig.ai · Room IG-44210 · Grounded Knowledge Lookup",
+                trigger: { source: "Instagram Business / DM · Product & Policy Q&A Bot", refs: [{ kind: "artifact", code: "KN-CS-011", refId: "api-limits-v2.md", label: "Public API Limits Doc" }] },
+                stages: [],
+                activities: {},
+              },
+            ];
+          } else if (activeDom === "cs-refund") {
+            p._workstreamsByDomain[activeDom] = [
+              {
+                id: "RF-2026-12-09-0042",
+                label: "RF-2026-12-09-0042 · Duplicate Charge Refund (Rina Marlina)",
+                status: "In Review",
+                statusCls: "gate",
+                meta: "Mekari Qontak · WhatsApp · Room QTK-88412 · Rp 1.250.000 · Human Gate SLA 30m",
+                trigger: {
+                  source: "Mekari Qontak Inbound API · Refund & Dispute Bot",
+                  refs: [
+                    { kind: "record", code: "REC-REFUND", refId: "REC-REFUND-409", label: "INV-88412 Duplicate Settlement" },
+                    { kind: "artifact", code: "KN-CS-004", refId: "refund-policy-v2.1.md", label: "Approved External Policy" },
+                  ],
+                },
+                stages: [],
+                activities: {},
+              },
+              {
+                id: "RF-2026-12-09-0044",
+                label: "RF-2026-12-09-0044 · Partial Cancellation Credit (CV Maju Jaya)",
+                status: "In Progress",
+                statusCls: "",
+                meta: "Mekari Qontak · Web Widget · Room QTK-88514 · Rp 450.000",
+                trigger: { source: "Mekari Qontak Inbound API · Refund & Dispute Bot", refs: [{ kind: "record", code: "REC-REFUND", refId: "REC-REFUND-410", label: "Partial Seat Cancellation" }] },
+                stages: [],
+                activities: {},
+              },
+            ];
+          } else if (activeDom === "cs-billing") {
+            p._workstreamsByDomain[activeDom] = [
+              {
+                id: "BL-2026-12-09-0021",
+                label: "BL-2026-12-09-0021 · Revised Faktur Pajak & NPWP Update (Budi Santoso)",
+                status: "In Review",
+                statusCls: "gate",
+                meta: "Mekari Qontak · Instagram DM · Room QTK-88419 · Tax Invoice PDF",
+                trigger: { source: "Mekari Qontak Inbound API · Billing & Tax Bot", refs: [{ kind: "record", code: "REC-INVOICE", refId: "INV-88419-REV1", label: "Enterprise Tax Invoice Revision" }] },
+                stages: [],
+                activities: {},
+              },
+              {
+                id: "BL-2026-12-09-0022",
+                label: "BL-2026-12-09-0022 · Annual PO & Bank Transfer Receipt (PT Sinar)",
+                status: "Completed",
+                statusCls: "gate",
+                meta: "WhatsApp Business · Room WA-77102 · Receipt Verified & Sent",
+                trigger: { source: "WhatsApp Business Cloud API · Billing & Tax Bot", refs: [] },
+                stages: [],
+                activities: {},
+              },
+            ];
+          } else if (activeDom === "cs-tech") {
+            p._workstreamsByDomain[activeDom] = [
+              {
+                id: "TC-2026-12-09-0015",
+                label: "TC-2026-12-09-0015 · Enterprise SSO Lockout Unlock (Budi Santoso)",
+                status: "In Progress",
+                statusCls: "",
+                meta: "Mekari Qontak · Instagram DM · Room QTK-88419 · Handed Over (Guardrail)",
+                trigger: { source: "Mekari Qontak Inbound API · Technical Support Bot", refs: [{ kind: "record", code: "REC-TICKET", refId: "REC-TICKET-512", label: "Privileged SSO Unlock" }] },
+                stages: [],
+                activities: {},
+              },
+              {
+                id: "TC-2026-12-09-0014",
+                label: "TC-2026-12-09-0014 · Webhook HMAC Signature Diagnostics (PT Nusantara)",
+                status: "Completed",
+                statusCls: "gate",
+                meta: "Mekari Qontak · Web Widget · Room QTK-88390 · Resolved by Bot",
+                trigger: { source: "Mekari Qontak Inbound API · Technical Support Bot", refs: [] },
+                stages: [],
+                activities: {},
+              },
+            ];
+          } else if (activeDom === "cs-chatbot") {
+            p._workstreamsByDomain[activeDom] = [
+              {
+                id: "CS-2026-12-09-0042",
+                label: "CS-2026-12-09-0042 · Duplicate Charge Refund (Rina Marlina)",
+                status: "In Review",
+                statusCls: "gate",
+                meta: "Mekari Qontak · WhatsApp · Room QTK-88412 · Rp 1.250.000",
+                trigger: {
+                  source: "Mekari Qontak Inbound API · Customer Support Bot",
+                  refs: [
+                    { kind: "record", code: "REC-REFUND", refId: "REC-REFUND-409", label: "INV-88412 Duplicate Settlement" },
+                    { kind: "artifact", code: "KN-CS-004", refId: "refund-policy-v2.1.md", label: "Approved External Policy" },
+                  ],
+                },
+                stages: [],
+                activities: {},
+              },
+              {
+                id: "CS-2026-12-09-0043",
+                label: "CS-2026-12-09-0043 · Enterprise Unlock & Tax Invoice (Budi Santoso)",
+                status: "In Progress",
+                statusCls: "",
+                meta: "Mekari Qontak · Instagram DM · Room QTK-88419 · Human Handover",
+                trigger: {
+                  source: "Mekari Qontak Inbound API · Guardrail Escalation",
+                  refs: [
+                    { kind: "record", code: "REC-TICKET", refId: "REC-TICKET-512", label: "SSO Lockout & Tax Invoice" },
+                  ],
+                },
+                stages: [],
+                activities: {},
+              },
+              {
+                id: "CS-2026-12-09-0041",
+                label: "CS-2026-12-09-0041 · Webhook Retry Assistance (PT Nusantara)",
+                status: "Completed",
+                statusCls: "gate",
+                meta: "Mekari Qontak · Web Widget · Resolved by Bot (94% confidence)",
+                trigger: {
+                  source: "Mekari Qontak Inbound API · Customer Support Bot",
+                  refs: [],
+                },
+                stages: [],
+                activities: {},
+              },
+            ];
+          } else if (activeDom === "swe-factory") {
             p._workstreamsByDomain[activeDom] = [
               {
                 id: "SF-2026-11-25",
@@ -16803,6 +17197,17 @@
       });
       document.getElementById("proj-new").addEventListener("click", function () { openEditor(null); });
       document.getElementById("no-proj-new").addEventListener("click", function () { openEditor(null); });
+      var startSingleBtn = document.getElementById("btn-start-single-lifecycle");
+      if (startSingleBtn) {
+        startSingleBtn.addEventListener("click", function () {
+          var p = PROJECTS[current];
+          if (!p) return;
+          p.lifecycle = true;
+          p.startedAt = new Date().toISOString().slice(0, 10);
+          p.startedBy = (USER && USER.name) || "Wirianto Widjaja";
+          paint();
+        });
+      }
 
       // A folder is chosen rather than typed: Add folder and each row's browse
       // button open the picker, which writes the path back.
@@ -20271,7 +20676,7 @@
                     { id: "m-set-inf-db", code: "settings:infra:database", name: "Database", type: "tab", desc: "Platform PostgreSQL database connection and pooling.", children: [] },
                     { id: "m-set-inf-iam", code: "settings:infra:iam", name: "IAM", type: "tab", desc: "Rauthy OIDC identity provider configuration.", children: [] },
                     { id: "m-set-inf-email", code: "settings:infra:email", name: "Email", type: "tab", desc: "Outbound SMTP / email relay settings.", children: [] },
-                    { id: "m-set-inf-msg", code: "settings:infra:messaging", name: "Messaging", type: "tab", desc: "Platform messaging sender accounts (Telegram, WhatsApp, Slack, Discord).", children: [] },
+                    { id: "m-set-inf-msg", code: "settings:infra:channel", name: "Channel", type: "tab", desc: "Inbound and outbound messaging & social media channel accounts (Mekari Qontak, Instagram, WhatsApp, Telegram, Slack).", children: [] },
                     { id: "m-set-inf-vault", code: "settings:infra:vault", name: "Vault", type: "tab", desc: "HashiCorp Vault secrets and PKI certificate authority.", children: [] },
                   ],
                 },
@@ -20732,6 +21137,34 @@
         },
         messagingSenders: [
           {
+            id: "ms-qontak-1",
+            platform: "qontak",
+            name: "Mekari Qontak · Customer Support Hub",
+            direction: "both",
+            accountId: "qontak-app-99214-prod",
+            token: "qtk_live_avrig_omnichannel_token_demo",
+            webhookUrl: "https://api.avrig.ai/webhooks/channels/qontak",
+            vaultPath: "secret/data/avrig/channels/mekari-qontak",
+            targetDomain: "Customer Support (Chatbot)",
+            handoverMode: "both",
+            active: true,
+            inboundReplies: true,
+          },
+          {
+            id: "ms-ig-1",
+            platform: "instagram",
+            name: "@avrig.ai · Instagram Official",
+            direction: "both",
+            accountId: "ig-biz-1784140592218",
+            token: "IGQVJ_avrig_instagram_graph_token_demo",
+            webhookUrl: "https://api.avrig.ai/webhooks/channels/instagram",
+            vaultPath: "secret/data/avrig/channels/instagram",
+            targetDomain: "Customer Support (Chatbot)",
+            handoverMode: "both",
+            active: true,
+            inboundReplies: true,
+          },
+          {
             id: "ms-tg-1",
             platform: "telegram",
             name: "@AvrigApprovalBot",
@@ -20786,6 +21219,12 @@
               if (!parsed.database) parsed.database = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.database));
               if (!Array.isArray(parsed.controlPlaneHosts)) parsed.controlPlaneHosts = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.controlPlaneHosts));
               if (!Array.isArray(parsed.messagingSenders)) parsed.messagingSenders = JSON.parse(JSON.stringify(DEFAULT_DEPLOY.messagingSenders));
+              if (!parsed.messagingSenders.some(function (s) { return s.platform === "qontak"; })) {
+                parsed.messagingSenders.unshift(JSON.parse(JSON.stringify(DEFAULT_DEPLOY.messagingSenders[0])));
+              }
+              if (!parsed.messagingSenders.some(function (s) { return s.platform === "instagram"; })) {
+                parsed.messagingSenders.splice(1, 0, JSON.parse(JSON.stringify(DEFAULT_DEPLOY.messagingSenders[1])));
+              }
               return parsed;
             }
           }
@@ -21597,6 +22036,14 @@
       }
 
       var INFRA_MSG_PLATFORMS = [
+        { value: "qontak", label: "Mekari Qontak (Omnichannel API)", accent: "#0066FF" },
+        { value: "instagram", label: "Instagram Business / DM", accent: "#E1306C" },
+        { value: "messenger", label: "Facebook Messenger / Page", accent: "#0084FF" },
+        { value: "tiktok", label: "TikTok Business Messaging", accent: "#111827" },
+        { value: "x", label: "X (Twitter) DM & Mentions", accent: "#0F1419" },
+        { value: "youtube", label: "YouTube Comments / Live", accent: "#FF0000" },
+        { value: "linkedin", label: "LinkedIn Page Messaging", accent: "#0A66C2" },
+        { value: "threads", label: "Threads Business Account", accent: "#18181B" },
         { value: "telegram", label: "Telegram Bot API", accent: "#2AABEE" },
         { value: "whatsapp", label: "WhatsApp Business Cloud API", accent: "#25D366" },
         { value: "slack", label: "Slack App / Bot", accent: "#E01E5A" },
@@ -21606,6 +22053,17 @@
         { value: "mattermost", label: "Mattermost Bot", accent: "#1E325C" },
         { value: "line", label: "LINE Messaging API", accent: "#06C755" },
         { value: "gchat", label: "Google Chat App", accent: "#00AC47" },
+        { value: "webhook", label: "Generic Omnichannel Webhook API", accent: "#6366F1" },
+      ];
+      var INFRA_CHANNEL_DIRECTIONS = [
+        { value: "both", label: "Inbound + Outbound" },
+        { value: "inbound", label: "Inbound Only" },
+        { value: "outbound", label: "Outbound Only" },
+      ];
+      var INFRA_MSG_HANDOVER_MODES = [
+        { value: "both", label: "Both (Qontak / Hub Queue + avrig.ai Chat)" },
+        { value: "hub_queue", label: "Omnichannel Hub Agent Queue Only" },
+        { value: "avrig_chat", label: "avrig.ai Chat Inbox Only" },
       ];
 
       function renderDeployMessaging() {
@@ -21616,13 +22074,14 @@
         }
         host.innerHTML = "";
         if (!appDeploy.messagingSenders.length) {
-          host.innerHTML = '<p style="margin:0;font-size:13px;color:var(--muted-fg);">No messaging sender accounts configured. Click <strong>+ Add Sender</strong> to register a Telegram, WhatsApp, Slack, or Discord bot account.</p>';
+          host.innerHTML = '<p style="margin:0;font-size:13px;color:var(--muted-fg);">No channels configured. Click <strong>+ Add Channel</strong> to register an omnichannel hub, messaging bot, or social media account.</p>';
           return;
         }
         appDeploy.messagingSenders.forEach(function (snd, idx) {
           var pKey = "dep-msg:" + snd.id;
           var isExp = expandedMgrPanels[pKey] !== undefined ? !!expandedMgrPanels[pKey] : idx === 0;
           var platMeta = INFRA_MSG_PLATFORMS.filter(function (p) { return p.value === snd.platform; })[0] || INFRA_MSG_PLATFORMS[0];
+          var dirMeta = INFRA_CHANNEL_DIRECTIONS.filter(function (d) { return d.value === (snd.direction || "both"); })[0] || INFRA_CHANNEL_DIRECTIONS[0];
           var card = document.createElement("div");
           card.className = "mgr-card is-collapsible" + (isExp ? " is-expanded" : "");
           card.dataset.msgSenderId = snd.id;
@@ -21632,22 +22091,26 @@
               '<div class="mgr-card-title">' +
                 '<span class="mgr-chev" aria-hidden="true">&#9656;</span>' +
                 '<span class="mgr-pill ' + (snd.active ? "gate" : "") + '">' + esc(platMeta.label) + "</span>" +
-                '<strong>' + esc(snd.name || "New Messaging Sender") + "</strong>" +
+                '<strong>' + esc(snd.name || "New Channel Account") + "</strong>" +
+                '<span class="mgr-pill iam">' + esc(dirMeta.label) + "</span>" +
                 '<span class="mgr-pill">' + (snd.active ? "Active" : "Paused") + "</span>" +
               "</div>" +
               '<div style="display:inline-flex;align-items:center;gap:6px;">' +
-                '<button type="button" class="btn-line" data-ms-test style="height:28px;padding:0 10px;font-size:11.5px;">Test Sender</button>' +
-                '<button type="button" class="set-del" data-ms-del title="Remove sender" aria-label="Remove ' + esc(snd.name || platMeta.label) + '">' + TRASH_SVG + "</button>" +
+                '<button type="button" class="btn-line" data-ms-test style="height:28px;padding:0 10px;font-size:11.5px;">Test Channel</button>' +
+                '<button type="button" class="set-del" data-ms-del title="Remove channel" aria-label="Remove ' + esc(snd.name || platMeta.label) + '">' + TRASH_SVG + "</button>" +
               "</div>" +
             "</div>" +
             '<div class="mgr-card-body"' + (isExp ? "" : " hidden") + ">" +
               '<div class="mgr-grid">' +
-                '<div class="mgr-field"><label>Messaging Platform</label><div data-ms-plat-host></div></div>' +
-                '<div class="mgr-field"><label>Sender Name / Bot Handle</label><input type="text" data-ms="name" value="' + esc(snd.name || "") + '" placeholder="@AvrigApprovalBot"></div>' +
+                '<div class="mgr-field"><label>Channel / Social Media Platform</label><div data-ms-plat-host></div></div>' +
+                '<div class="mgr-field"><label>Channel Direction</label><div data-ms-dir-host></div></div>' +
+                '<div class="mgr-field"><label>Channel Account / Bot / Social Handle</label><input type="text" data-ms="name" value="' + esc(snd.name || "") + '" placeholder="@avrig.ai or @AvrigApprovalBot"></div>' +
                 '<div class="mgr-field"><label>Account / App / Phone ID</label><input type="text" data-ms="accountId" value="' + esc(snd.accountId || "") + '" placeholder="bot-id or phone-number-id" style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
                 '<div class="mgr-field"><label>Bot Token / API Secret</label><input type="password" data-ms="token" value="' + esc(snd.token || "") + '" placeholder="••••••••••••••••" style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
                 '<div class="mgr-field"><label>Inbound Webhook URL</label><input type="url" data-ms="webhookUrl" value="' + esc(snd.webhookUrl || "") + '" placeholder="https://api.avrig.ai/webhooks/messaging/..." style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
                 '<div class="mgr-field"><label>Vault Secret Path</label><input type="text" data-ms="vaultPath" value="' + esc(snd.vaultPath || "") + '" placeholder="secret/data/avrig/messaging/..." style="font-family:ui-monospace,monospace;font-size:12px;"></div>' +
+                '<div class="mgr-field"><label>Target Domain / Bot Scope</label><input type="text" data-ms="targetDomain" value="' + esc(snd.targetDomain || "Customer Support (Chatbot)") + '" placeholder="Customer Support (Chatbot)"></div>' +
+                '<div class="mgr-field"><label>Human Handover Mode</label><div data-ms-handover-host></div></div>' +
               "</div>" +
               '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--muted-fg);">' +
                 '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" data-ms-chk="active"' + (snd.active ? " checked" : "") + '><span>Active (dispatch outbound notifications &amp; approval gates)</span></label>' +
@@ -21672,6 +22135,22 @@
               searchPlaceholder: "Search platform...",
               options: INFRA_MSG_PLATFORMS,
               onChange: function (v) { snd.platform = v; saveDeploy(); renderDeployMessaging(); },
+            }));
+          }
+          var dirHost = card.querySelector("[data-ms-dir-host]");
+          if (dirHost && typeof createShadcnSelect === "function") {
+            dirHost.appendChild(createShadcnSelect({
+              value: snd.direction || "both",
+              options: INFRA_CHANNEL_DIRECTIONS,
+              onChange: function (v) { snd.direction = v; saveDeploy(); renderDeployMessaging(); },
+            }));
+          }
+          var hoHost = card.querySelector("[data-ms-handover-host]");
+          if (hoHost && typeof createShadcnSelect === "function") {
+            hoHost.appendChild(createShadcnSelect({
+              value: snd.handoverMode || "both",
+              options: INFRA_MSG_HANDOVER_MODES,
+              onChange: function (v) { snd.handoverMode = v; saveDeploy(); },
             }));
           }
           [].forEach.call(card.querySelectorAll("[data-ms]"), function (inp) {
@@ -21748,7 +22227,7 @@
           addBtn.tabIndex = showAdd ? 0 : -1;
           addBtn.textContent = deploySubTab === "control_plane"
             ? "+ Add Node"
-            : (deploySubTab === "image" ? "+ Add Registry" : (deploySubTab === "cluster" ? "+ Add Compute" : "+ Add Sender"));
+            : (deploySubTab === "image" ? "+ Add Registry" : (deploySubTab === "cluster" ? "+ Add Compute" : "+ Add Channel"));
         }
         [].forEach.call(document.querySelectorAll("#deploy-sub-tabs [data-deploy-tab]"), function (b) {
           b.setAttribute("aria-selected", String(b.dataset.deployTab === deploySubTab));
@@ -21810,11 +22289,14 @@
           appDeploy.messagingSenders.push({
             id: newSndId,
             platform: nextPlat.value,
-            name: "Avrig " + nextPlat.label.split(" ")[0] + " Sender",
+            name: "Avrig " + nextPlat.label.split(" ")[0] + " Channel",
+            direction: "both",
             accountId: "",
             token: "",
-            webhookUrl: "https://api.avrig.ai/webhooks/messaging/" + nextPlat.value,
-            vaultPath: "secret/data/avrig/messaging/" + nextPlat.value,
+            webhookUrl: "https://api.avrig.ai/webhooks/channels/" + nextPlat.value,
+            vaultPath: "secret/data/avrig/channels/" + nextPlat.value,
+            targetDomain: "Customer Support (Chatbot)",
+            handoverMode: "both",
             active: true,
             inboundReplies: true,
           });
@@ -21856,7 +22338,7 @@
         { code: "platform-provider", parentCode: null, name: "Platform Provider", processMode: "single", desc: "Top-level enterprise domain governing all Engineering, Finance, and Product & Growth domains.", active: true },
         { code: "engineering", parentCode: "platform-provider", name: "Engineering", processMode: "single", desc: "Domain for all software, platform, and infrastructure delivery.", active: true },
         { code: "swe", parentCode: "engineering", name: "Software Engineering", processMode: "single", desc: "End-to-end software development lifecycle from requirements and architecture to deployment and verification.", active: true },
-        { code: "swe-factory", parentCode: "swe", name: "Develop Software Factory", processMode: "repeating", desc: "Repetitive build-out of the autonomous software factory, agentic workflows, and delivery pipelines.", active: true },
+        { code: "swe-factory", parentCode: "swe", name: "Software Factory", processMode: "repeating", desc: "Repetitive build-out of the autonomous software factory, agentic workflows, and delivery pipelines.", active: true },
         { code: "swe-platform", parentCode: "swe", name: "Platform & Core APIs", processMode: "single", desc: "Shared Rust runtime services, Axum gateways, and governance guardrails.", active: true },
         { code: "infra-ops", parentCode: "engineering", name: "Infrastructure & Security", processMode: "single", desc: "Cloud/WSL infrastructure, Vault PKI, IAM, and reverse-proxy operations.", active: true },
         { code: "finance", parentCode: "platform-provider", name: "Finance", processMode: "repeating", desc: "Domain for financial operations, clearing, and regulatory controls.", active: true },
@@ -21865,6 +22347,12 @@
         { code: "treasury", parentCode: "finance", name: "Treasury & Compliance", processMode: "repeating", desc: "Cash management, tax compliance, and statutory audit trails.", active: true },
         { code: "product", parentCode: "platform-provider", name: "Product & Growth", processMode: "single", desc: "Market discovery, product strategy, user research, and go-to-market execution.", active: true },
         { code: "product-discovery", parentCode: "product", name: "User Research & Discovery", processMode: "single", desc: "Customer interviews, opportunity trees, and experimentation.", active: true },
+        { code: "cs-chatbot", parentCode: "platform-provider", name: "Customer Support (Chatbot)", processMode: "repeating", desc: "External customer-facing omnichannel chatbot via Mekari Qontak API for grounded Knowledge Q&A, refund/ticket workstreams, and dual human handover.", active: true },
+        { code: "cs-faq", parentCode: "cs-chatbot", name: "Product & Policy Q&A", processMode: "repeating", desc: "Grounded RAG Q&A resolving customer questions from Approved External Knowledge with high-confidence deflection.", active: true },
+        { code: "cs-refund", parentCode: "cs-chatbot", name: "Refund & Dispute Resolution", processMode: "repeating", desc: "Duplicate charge verification, REC-REFUND creation, mandatory Finance human approval gate (SLA 30m), and Qontak confirmation.", active: true },
+        { code: "cs-billing", parentCode: "cs-chatbot", name: "Billing & Tax Invoice", processMode: "repeating", desc: "Enterprise invoice re-issuance, Faktur Pajak revision, and automated PDF delivery via Mekari Qontak or Email.", active: true },
+        { code: "cs-tech", parentCode: "cs-chatbot", name: "Technical & Account Support", processMode: "repeating", desc: "SSO lockout troubleshooting, webhook diagnostics, privileged unlock guardrails, and dual human handover.", active: true },
+        { code: "erp-migration", parentCode: "platform-provider", name: "ERP Cloud Migration", processMode: "single", desc: "Single-stream enterprise ERP cloud migration lifecycle (Assessment, Data Mapping, Cutover, Verification) started manually by a human lead.", active: true },
       ];
       var appDomains = (function () {
         try {
@@ -21873,6 +22361,7 @@
             var parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.length) {
               var migrated = parsed.map(function (d) {
+                if (d.code === "swe-factory" && d.name === "Develop Software Factory") d.name = "Software Factory";
                 if (d.processMode === "iterative") d.processMode = "repeating";
                 if (!d.processMode) {
                   var defHit = DEFAULT_DOMAINS.filter(function (x) { return x.code === d.code; })[0];
@@ -21894,6 +22383,16 @@
                   else migrated.push(Object.assign({}, factoryDef));
                 }
               }
+              if (!migrated.some(function (d) { return d.code === "cs-chatbot"; })) {
+                var csDef = DEFAULT_DOMAINS.filter(function (x) { return x.code === "cs-chatbot"; })[0];
+                if (csDef) migrated.push(Object.assign({}, csDef));
+              }
+              ["cs-faq", "cs-refund", "cs-billing", "cs-tech", "erp-migration"].forEach(function (subCode) {
+                if (!migrated.some(function (d) { return d.code === subCode; })) {
+                  var subDef = DEFAULT_DOMAINS.filter(function (x) { return x.code === subCode; })[0];
+                  if (subDef) migrated.push(Object.assign({}, subDef));
+                }
+              });
               return migrated;
             }
           }
@@ -21993,6 +22492,25 @@
         var titleEl = document.getElementById("domain-col-title");
         if (!list || !detail) return;
         if (titleEl) titleEl.textContent = "Domains (" + appDomains.length + ")";
+
+        var togAllBtn = document.getElementById("btn-domain-toggle-all");
+        if (togAllBtn) {
+          var parentCodes = [];
+          var childMap = Object.create(null);
+          appDomains.forEach(function (d) {
+            if (d.parentCode && d.parentCode !== d.code) childMap[d.parentCode] = true;
+          });
+          appDomains.forEach(function (d) {
+            if (childMap[d.code]) parentCodes.push(d.code);
+          });
+          var allCollapsed = parentCodes.length > 0 && parentCodes.every(function (c) { return !!domainTreeCollapsed[c]; });
+          togAllBtn.dataset.mode = allCollapsed ? "expand" : "collapse";
+          togAllBtn.title = allCollapsed ? "Expand all" : "Collapse all";
+          togAllBtn.setAttribute("aria-label", allCollapsed ? "Expand all domains" : "Collapse all domains");
+          togAllBtn.innerHTML = allCollapsed
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg>';
+        }
 
         if (!appDomains.length) {
           list.innerHTML = '<p class="set-none">No domains configured.</p>';
@@ -22173,6 +22691,21 @@
           appDomains = appDomains.filter(function (x) { return x.code !== delCode; });
           activeDomainCode = appDomains[0] ? appDomains[0].code : null;
           saveDomains();
+          renderDomainMgr();
+        });
+      }
+
+      var domainToggleAllBtn = document.getElementById("btn-domain-toggle-all");
+      if (domainToggleAllBtn) {
+        domainToggleAllBtn.addEventListener("click", function () {
+          var childMap = Object.create(null);
+          appDomains.forEach(function (d) {
+            if (d.parentCode && d.parentCode !== d.code) childMap[d.parentCode] = true;
+          });
+          var shouldExpand = domainToggleAllBtn.dataset.mode === "expand";
+          appDomains.forEach(function (d) {
+            if (childMap[d.code]) domainTreeCollapsed[d.code] = !shouldExpand;
+          });
           renderDomainMgr();
         });
       }
@@ -23529,6 +24062,11 @@
             return '<button type="button" class="ana-stage-chip" data-doc-st="' + esc(st) + '" aria-pressed="' + String(on) + '"' + (nm ? ' title="' + esc(st + " · " + nm) + '"' : "") + ">" + esc(lbl) + "</button>";
           }).join("");
 
+          var curKnDom = (PROJECTS[current] && (PROJECTS[current].activeDomainCode || PROJECTS[current].domain)) || "";
+          var isEmptyBrandNewDom = curKnDom === "erp-migration";
+          var wsSourceDocs = isEmptyBrandNewDom
+            ? PROJECT_KNOWLEDGE_DOCS.filter(function (d) { return d.domain === "erp-migration"; })
+            : PROJECT_KNOWLEDGE_DOCS;
           var wsFlatNodes = flattenKnTree(appKnTree, 0, []);
           var wsFilter = function (d, n) {
             if (docStageFilter !== "all" && d.stage !== docStageFilter) return false;
@@ -23538,7 +24076,7 @@
           };
           var wsMatchedDocs = [];
           wsFlatNodes.forEach(function (entry) {
-            PROJECT_KNOWLEDGE_DOCS.forEach(function (d) {
+            wsSourceDocs.forEach(function (d) {
               var docKnId = d.knId || "kn-arch";
               if (docKnId === entry.node.id && wsFilter(d, entry.node)) wsMatchedDocs.push(d);
             });
@@ -23554,9 +24092,9 @@
           }
 
           if (!wsMatchedDocs.length) {
-            listBody.innerHTML = '<p style="margin:8px;font-size:12.5px;color:var(--muted-fg);">No workspace knowledge entries match the current filter.</p>';
+            listBody.innerHTML = '<p style="margin:8px;font-size:12.5px;color:var(--muted-fg);">' + (isEmptyBrandNewDom ? "No workspace knowledge entries yet for ERP Cloud Migration." : "No workspace knowledge entries match the current filter.") + "</p>";
           } else {
-            listBody.innerHTML = renderKnowledgeTreeNodes(appKnTree, PROJECT_KNOWLEDGE_DOCS, selected, 0, true, wsFilter);
+            listBody.innerHTML = renderKnowledgeTreeNodes(appKnTree, wsSourceDocs, selected, 0, true, wsFilter);
           }
 
           var pdfBtn = document.getElementById("doc-export-pdf-btn");
@@ -25802,7 +26340,7 @@
           stageCode: "SA",
           stageName: "System & Tech Architecture",
           topic: "Cross-subdomain workstream trigger payload",
-          question: "When Architecture Baseline Sign-off triggers a new workstream in Develop Software Factory, should the handoff attach the full REC-CHANGE record snapshot or only the approved Artifact UID reference?",
+          question: "When Architecture Baseline Sign-off triggers a new workstream in Software Factory, should the handoff attach the full REC-CHANGE record snapshot or only the approved Artifact UID reference?",
           options: [
             "Attach REC-CHANGE snapshot + Artifact UID",
             "Artifact UID reference only",
@@ -26093,6 +26631,49 @@
               : "Executes \"" + act.title + "\" as part of stage " + st.code + " (" + st.name + ")" + (activeWs ? " for workstream " + activeWs.id + " (" + wsDesc + ")" : "") + " under workspace governance guardrails."
         );
         document.getElementById("act-det-desc").textContent = descText;
+
+        // Inbound Channel & Session provenance block (one originating channel per workstream instance)
+        var inListEl = document.getElementById("act-det-inbound-list");
+        var sessPillEl = document.getElementById("act-det-session-pill");
+        if (inListEl) {
+          var activeDomCode = (p && (p.activeDomainCode || p.domain)) || "swe";
+          var isCsDom = activeDomCode.indexOf("cs-") === 0;
+          var wsMeta = (activeWs && activeWs.meta) || "";
+          var wsSrc = (activeWs && activeWs.trigger && activeWs.trigger.source) || "";
+          var singleChannel = { label: "Workspace Web UI", cls: "iam" };
+          if (isCsDom) {
+            if (/instagram/i.test(wsMeta) || /instagram/i.test(wsSrc)) {
+              singleChannel = { label: "@avrig.ai · Instagram DM", cls: "gate" };
+            } else if (/web widget/i.test(wsMeta)) {
+              singleChannel = { label: "Mekari Qontak · Web Widget", cls: "iam" };
+            } else if (/whatsapp business/i.test(wsMeta) || /whatsapp business/i.test(wsSrc)) {
+              singleChannel = { label: "WhatsApp Business Cloud API", cls: "gate" };
+            } else {
+              singleChannel = { label: "Mekari Qontak · WhatsApp", cls: "iam" };
+            }
+            if (sessPillEl) {
+              var roomTag = /QTK-\d+|IG-\d+|WA-\d+/.test(wsMeta)
+                ? wsMeta.match(/QTK-\d+|IG-\d+|WA-\d+/)[0]
+                : "QTK-88412";
+              var chanKey = /instagram/i.test(singleChannel.label) ? "ms-ig-1" : "ms-qontak-1";
+              sessPillEl.textContent = "external · " + chanKey + ":" + roomTag;
+              sessPillEl.className = "mgr-pill iam";
+            }
+          } else {
+            if (/telegram/i.test(wsMeta) || /telegram/i.test(wsSrc)) {
+              singleChannel = { label: "Telegram (@AvrigApprovalBot)", cls: "iam" };
+            } else if (/slack/i.test(wsMeta) || /slack/i.test(wsSrc)) {
+              singleChannel = { label: "Slack (Avrig HQ App)", cls: "iam" };
+            } else {
+              singleChannel = { label: "Workspace Web UI", cls: "iam" };
+            }
+            if (sessPillEl) {
+              sessPillEl.textContent = "internal · " + (activeWs ? activeWs.id : "WS-SWE-001");
+              sessPillEl.className = "mgr-pill";
+            }
+          }
+          inListEl.innerHTML = '<span class="mgr-pill ' + singleChannel.cls + '">' + esc(singleChannel.label) + "</span>";
+        }
 
         // Approval status block (shown whenever approval is required or stage was approved)
         var apprBox = document.getElementById("act-det-approval");
@@ -28733,6 +29314,8 @@
       function getAllStageOutputDocs() {
         var out = [];
         var curP = PROJECTS[current];
+        var curDomCode = (curP && (curP.activeDomainCode || curP.domain)) || "";
+        if (curDomCode === "erp-migration") return out;
         var isRep = !!(curP && workspaceProcessModeOf(curP) === "repeating");
         var activeWs = isRep && Array.isArray(curP.workstreams)
           ? (curP.workstreams.filter(function (w) { return w.id === curP.activeWorkstreamId; })[0] || curP.workstreams[0])

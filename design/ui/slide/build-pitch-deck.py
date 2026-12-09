@@ -415,7 +415,7 @@ def build_deck():
             ("Planning + AI Reviewer + SLA:", "Planning activities support automated peer review by another AI position (Senior Analyst) plus configurable human approval SLAs."),
             ("HTTP API & TUI/CLI Providers:", "Configure cloud APIs and CLI agents (Claude Code, Codex, Gemini CLI, OpenCode, Antigravity) with per-model cost estimators and token optimization."),
             ("Global AI Instructions:", "Maintain organization-wide AI position instructions with one-click Polish, Summarize, Undo, and Reset controls."),
-            ("Full Infrastructure Suite:", "Manage Nodes (odd-quorum HA), Image, Compute (Docker, K8s, Kiri), PostgreSQL Database, IAM, Email, Messaging Senders, and Vault PKI."),
+            ("Full Infrastructure Suite:", "Manage Nodes (odd-quorum HA), Image, Compute (Docker, K8s, Kiri), PostgreSQL, IAM, Email, Channels (Omnichannel APIs & Social Media), and Vault PKI."),
         ],
         size=12.0,
         color=MUTED,
@@ -446,7 +446,7 @@ def build_deck():
         [
             ("3D Virtual Office (DeskRPG):", "Full-width interactive virtual floor with Start Meeting, Restore Cast, Reload, and live presence for 7 specialized AI positions."),
             ("Auto-Refreshing Infra View:", "Real-time server & compute telemetry paired with a time-series root-cause analysis chart correlating service downtime with known errors."),
-            ("Omnichannel Messaging:", "Users connect Telegram, WhatsApp, Slack, Discord, and Google/Apple SSO in their Profile; external human replies appear directly in workspace chats."),
+            ("Omnichannel Chatbot & Handover:", "Connect omnichannel API hubs, messaging apps, and social media accounts with dual human takeover (Omnichannel Queue + avrig.ai Chat) and composite session isolation."),
             ("Searchable Chat & Default Model:", "Search chat threads instantly and designate a default model for automatic chat summarization and thread title synthesis."),
         ],
         size=11.8,
@@ -551,7 +551,7 @@ def build_deck():
     add_rect(s8, 6.78, 1.78, 5.85, 4.95, fill_color=CARD_BG, border_color=BORDER)
     add_text(s8, 7.03, 2.02, 5.35, 0.35, "Production Technology Stack", size=16.5, color=BLUE_LIGHT, bold=True)
     layers = [
-        ("Client & Omnichannel", "TypeScript Web Console, Tauri Desktop, Mobile, Bevy PET & Telegram/WhatsApp/Slack Gateways", BLUE),
+        ("Client & Omnichannel", "Web Console, Tauri Desktop, Mobile, Bevy PET, Omnichannel API Hubs & Social Media Channels", BLUE),
         ("Core Rust Runtime", "avrig-harness, avrig-sdlc, Axum HTTP/WebSocket API, Guardrail Engine & HTTP/CLI Model Router", PURPLE),
         ("Identity & Security", "Rauthy OIDC/IAM, Google & Apple ID SSO, Platform Admin RBAC, Vault PKI & Messaging Senders", EMERALD),
         ("Compute & Data Infra", "Odd-Quorum Nodes, Docker/K8s/Kiri Compute, PostgreSQL 16 EDM, Garage S3 & Token/Cost Telemetry", AMBER),
@@ -596,10 +596,10 @@ def build_deck():
             "Automated evidence collection, policy cross-checking, and version-pinned audit packages with mandatory human officer approval.",
         ),
         (
-            "Enterprise IT & Shared Services",
-            "Portfolio Delivery",
+            "Omnichannel Customer Support & Chatbot",
+            "Intent Sub-Domains",
             PURPLE,
-            "Standardized onboarding, infrastructure provisioning, and vendor reviews governed by reusable workflows and role-based permissions.",
+            "Omnichannel API & social media chatbots answering from Approved Knowledge and triggering governed workstreams across Product Q&A, Refunds, Billing/Tax, and Technical Support with dual human handover.",
         ),
     ]
 

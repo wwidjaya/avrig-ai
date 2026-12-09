@@ -1882,6 +1882,36 @@
         body.className = "wf-col-body";
 
         const dynamicAiPositions = getAiPositions();
+        function loadInboundChannelOptions() {
+          const fallback = [
+            { value: "ms-qontak-1", label: "Mekari Qontak · Customer Support Hub (Omnichannel API)" },
+            { value: "ms-ig-1", label: "@avrig.ai · Instagram Official (Instagram DM)" },
+            { value: "ms-tg-1", label: "@AvrigApprovalBot (Telegram)" },
+            { value: "ms-wa-1", label: "Avrig Ops WhatsApp (WhatsApp Business)" },
+            { value: "ms-sl-1", label: "Avrig HQ App (Slack)" },
+            { value: "ch-fb", label: "Facebook Messenger / Page" },
+            { value: "ch-tt", label: "TikTok Business Messaging" },
+            { value: "ch-x", label: "X (Twitter) DM & Mentions" },
+          ];
+          try {
+            const raw = localStorage.getItem("avrig-deploy-v1");
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && Array.isArray(parsed.messagingSenders) && parsed.messagingSenders.length) {
+                const list = parsed.messagingSenders
+                  .filter((s) => s && s.direction !== "outbound")
+                  .map((s) => ({
+                    value: s.id || s.platform,
+                    label: `${s.name || s.platform} (${String(s.platform || "channel").toUpperCase()})`,
+                  }));
+                if (list.length) return list;
+              }
+            }
+          } catch {}
+          return fallback;
+        }
+        const inboundChannelOptions = loadInboundChannelOptions();
+
         const aiPosOptions = dynamicAiPositions.map((p) => ({
           value: p.id,
           label: `${p.code ? p.code + " · " : ""}${p.name || "Untitled Position"}`,
@@ -1919,6 +1949,13 @@
           const reviewerPos = isPlanning && aiReview.enabled
             ? dynamicAiPositions.find((p) => p.id === aiReview.reviewerPositionId)
             : null;
+
+          const inboundIds = Array.isArray(step.inboundChannels) ? step.inboundChannels : [];
+          const inboundRefs = inboundIds.map((cid) => {
+            const hit = inboundChannelOptions.find((o) => o.value === cid);
+            return { id: cid, label: hit ? hit.label : cid };
+          });
+          const availInboundOpts = inboundChannelOptions.filter((o) => !inboundIds.includes(o.value));
 
           const priorOptions = getPriorStepOptions(stageIdx, idx);
           if (step.onFailReturnTo && !priorOptions.some((o) => o.value === step.onFailReturnTo)) {
@@ -1985,10 +2022,20 @@
               </div>
             </div>
             <div class="wf-step-body" ${isExpanded ? "" : "hidden"}>
-              <div class="field">
+                <div class="field">
                 <label>Activity Code</label>
                 <input type="text" data-field="code" value="${escapeAttr(step.code)}" aria-label="Activity code" style="font-family:ui-monospace,monospace;">
                 <span data-field-err="code" role="alert" hidden style="font-size:11px;color:var(--danger);"></span>
+              </div>
+              <div class="field">
+                <label>Inbound Channels (multiple allowed)</label>
+                <div class="wf-dep-list" data-ch-list>
+                  ${inboundRefs.length
+                    ? inboundRefs.map((ch) => `<span class="wf-dep-chip" title="${escapeAttr(ch.label)}"><span>${escapeHtml(ch.label)}</span><button type="button" class="wf-dep-rm" data-ch-rm="${escapeAttr(ch.id)}" aria-label="Remove inbound channel" title="Remove inbound channel">×</button></span>`).join("")
+                    : `<span style="font-size:11px;color:var(--muted-fg);">No inbound channels bound. Select one or more channels to trigger or feed this activity.</span>`
+                  }
+                </div>
+                <div data-field-host="addInboundChannel"></div>
               </div>
               <div class="field">
                 <label>Activity Title</label>
@@ -2235,6 +2282,41 @@
               renderTrelloWorkflow();
             });
           }
+          const addChHost = card.querySelector('[data-field-host="addInboundChannel"]');
+          if (addChHost) {
+            if (availInboundOpts.length) {
+              addChHost.appendChild(createShadcnSelect({
+                options: [{ value: "", label: "+ Add inbound channel..." }].concat(availInboundOpts),
+                value: "",
+                searchable: true,
+                searchPlaceholder: "Search channel or social account...",
+                wrapText: true,
+                onChange: (val) => {
+                  if (!val) return;
+                  if (!Array.isArray(step.inboundChannels)) step.inboundChannels = [];
+                  if (!step.inboundChannels.includes(val)) {
+                    step.inboundChannels.push(val);
+                    markDirty(true);
+                    renderTrelloWorkflow();
+                  }
+                }
+              }));
+            } else {
+              addChHost.innerHTML = '<span style="font-size:11px;color:var(--muted-fg);">All configured inbound channels are bound.</span>';
+            }
+          }
+          const chListEl = card.querySelector("[data-ch-list]");
+          if (chListEl) {
+            chListEl.addEventListener("click", (e) => {
+              const rm = e.target.closest("[data-ch-rm]");
+              if (!rm) return;
+              const targetId = rm.dataset.chRm;
+              step.inboundChannels = (step.inboundChannels || []).filter((id) => id !== targetId);
+              markDirty(true);
+              renderTrelloWorkflow();
+            });
+          }
+
           card.querySelector('[data-field-host="onFailReturnTo"]').appendChild(createShadcnSelect({
             options: priorOptions,
             value: step.onFailReturnTo || "",
