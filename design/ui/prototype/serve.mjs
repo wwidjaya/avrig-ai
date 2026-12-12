@@ -8,10 +8,32 @@ import { execFile, spawn } from "node:child_process";
 import { homedir, tmpdir } from "node:os";
 
 const DESKRPG_SESSION_FILE = join(homedir(), ".deskrpg-skill", "session.json");
+function isJwtValid(token) {
+  try {
+    const parts = String(token || "").split(".");
+    if (parts.length !== 3) return false;
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+    if (payload && typeof payload.exp === "number" && payload.exp * 1000 <= Date.now() + 60000) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+function hasValidBrowserDeskCookie(req) {
+  try {
+    const raw = String((req && req.headers && req.headers.cookie) || "");
+    const m = raw.match(/(?:^|;\s*)token=([^;]+)/);
+    return !!(m && isJwtValid(m[1]));
+  } catch {
+    return false;
+  }
+}
 function readDeskRpgSessionCookie() {
   try {
     const data = JSON.parse(readFileSync(DESKRPG_SESSION_FILE, "utf8"));
-    if (data && typeof data.token === "string" && data.token.length > 20) {
+    if (data && typeof data.token === "string" && data.token.length > 20 && isJwtValid(data.token)) {
       return `token=${data.token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800`;
     }
   } catch {}
@@ -120,12 +142,30 @@ const types = {
 };
 
 const DESKRPG_HIDE_CHAT_SCRIPT = `<style>
+  :root,
+  .theme-game,
   .conversation-workspace {
-    grid-template-columns: 0px minmax(0, 1fr) 0px !important;
+    --workspace-nav-width: 0px !important;
+    --conversation-pane-width: 0px !important;
   }
+  .conversation-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .conversation-workspace > main {
+    grid-column: 1 / -1 !important;
+  }
+  .office-three-canvas {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+  }
+  .workspace-navigator,
+  .workspace-navigator-toggle,
   .workspace-conversation,
   .workspace-conversation-collapse,
-  .workspace-conversation-toggle {
+  .workspace-conversation-toggle,
+  .workspace-drawer-toggle,
+  .workspace-drawer-backdrop {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;
@@ -209,14 +249,15 @@ function proxyToDeskRpg(req, res, url) {
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   if (req.method === "POST" && url.pathname === "/api/deskrpg/sync-session") {
-    const deskCookie = readDeskRpgSessionCookie();
+    const alreadyValid = hasValidBrowserDeskCookie(req);
+    const deskCookie = alreadyValid ? null : readDeskRpgSessionCookie();
     const headers = {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
     };
     if (deskCookie) headers["set-cookie"] = deskCookie;
-    res.writeHead(deskCookie ? 200 : 404, headers);
-    res.end(JSON.stringify({ ok: !!deskCookie }));
+    res.writeHead((alreadyValid || deskCookie) ? 200 : 401, headers);
+    res.end(JSON.stringify({ ok: !!(alreadyValid || deskCookie), reason: (alreadyValid || deskCookie) ? "ok" : "session_expired" }));
     return;
   }
 
@@ -261,7 +302,7 @@ const server = createServer(async (req, res) => {
       "content-type": types[extname(file)] || "application/octet-stream",
       "cache-control": "no-store",
     };
-    if (extname(file) === ".html") {
+    if (extname(file) === ".html" && !hasValidBrowserDeskCookie(req)) {
       const deskCookie = readDeskRpgSessionCookie();
       if (deskCookie) headers["set-cookie"] = deskCookie;
     }

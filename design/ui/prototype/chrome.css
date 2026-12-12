@@ -5,7 +5,7 @@
   --bg: hsl(210 14% 98%);
   --fg: hsl(210 16% 9%);
   --card: hsl(0 0% 100%);
-  --muted-fg: hsl(210 8% 42%);
+  --muted-fg: hsl(210 8% 36%);
   --border: hsl(210 12% 89%);
   --border-soft: hsl(210 12% 89% / 0.7);
   --primary: #0b5cff;
@@ -13,7 +13,7 @@
   --secondary: hsl(210 13% 94%);
   --accent: hsl(210 13% 94%);
   --ring: hsl(168 48% 30%);
-  --gate: #1c7a63;
+  --gate: #146350;
   --gate-fg: #ffffff;
   --gate-soft: rgb(28 122 99 / 10%);
   --gate-line: rgb(28 122 99 / 30%);
@@ -73,6 +73,13 @@ img { display: block; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 24px; }

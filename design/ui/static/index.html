@@ -242,9 +242,9 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="overline"><span class="dot" aria-hidden="true"></span><span data-i18n="overline">Agentic Businesses</span></p>
+          <p class="overline"><span class="dot" aria-hidden="true"></span><span data-i18n="overline">AI Work Factory</span></p>
           <h1 class="hero-title" data-i18n="title">Automate the work. A person signs it off.</h1>
-          <p class="lede" data-i18n="subtitle">avrig-ai runs configurable lifecycles for engineering, operations, and customer-facing omnichannel chatbots (omnichannel APIs &amp; social media). Specialized AI positions plan, execute, and verify work, with planning reviewed by another AI position before human sign-off or handover, so an agent can never approve its own work.</p>
+          <p class="lede" data-i18n="subtitle">avrig-ai automates configurable use-cases, from software engineering and enterprise operations to omnichannel customer chatbots and personal assistants. Specialized AI positions plan, execute, and verify work across governed lifecycles, with another AI position reviewing plans before human sign-off or handover, so it can never approve its own work.</p>
           <div class="actions">
             <a class="btn-primary" href="./iam.html">
               <span data-i18n="primary">Open the workspace</span>
@@ -435,13 +435,20 @@
 
     <section class="section tint" id="surfaces">
       <div class="wrap section-inner">
-        <div>
-          <h2 class="h2" data-i18n="surfaces.title">The whole agentic company, visible</h2>
-          <p class="sub" data-i18n="surfaces.subtitle">Omnichannel chats, interactive artifacts, virtual office operations, and token cost analytics sit beside the board in one workspace.</p>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+          <div>
+            <h2 class="h2" data-i18n="surfaces.title">The whole agentic company, visible</h2>
+            <p class="sub" data-i18n="surfaces.subtitle">Omnichannel chats, interactive artifacts, virtual office operations, and token cost analytics sit beside the board in one workspace.</p>
+          </div>
+          <div id="surfaces-filter" role="tablist" aria-label="Filter platform surfaces" style="display:inline-flex;gap:4px;padding:4px;border-radius:10px;border:1px solid var(--border);background:var(--card);">
+            <button type="button" role="tab" data-sf="all" aria-selected="true" style="height:28px;padding:0 11px;border-radius:7px;border:0;background:var(--secondary);color:var(--fg);font:inherit;font-size:12px;font-weight:600;cursor:pointer;">All</button>
+            <button type="button" role="tab" data-sf="business" aria-selected="false" style="height:28px;padding:0 11px;border-radius:7px;border:0;background:transparent;color:var(--muted-fg);font:inherit;font-size:12px;font-weight:500;cursor:pointer;">Business Work Factory</button>
+            <button type="button" role="tab" data-sf="personal" aria-selected="false" style="height:28px;padding:0 11px;border-radius:7px;border:0;background:transparent;color:var(--muted-fg);font:inherit;font-size:12px;font-weight:500;cursor:pointer;">Personal Assistant</button>
+          </div>
         </div>
 
-        <div class="cards">
-          <article class="card">
+        <div class="cards" id="surfaces-cards">
+          <article class="card" data-sf-kind="business">
             <h3 data-i18n="surfaces.deliberationsTitle">Omnichannel chatbot &amp; peer review</h3>
             <p class="desc" data-i18n="surfaces.deliberationsBody">Connect omnichannel APIs, messaging apps, and social media accounts as inbound/outbound channels. Bots answer from approved Knowledge, trigger refund or support workstreams, and hand over to humans in the omnichannel queue or avrig.ai Chat.</p>
 
@@ -471,7 +478,7 @@
             </div>
           </article>
 
-          <article class="card">
+          <article class="card" data-sf-kind="business">
             <h3 data-i18n="surfaces.knowledgeTitle">Interactive ERD, artifacts &amp; knowledge</h3>
             <p class="desc" data-i18n="surfaces.knowledgeBody">Design enterprise data models with an interactive Crow's Foot ERD tool, search output artifacts by stage, and label every knowledge claim with its source.</p>
 
@@ -504,7 +511,7 @@
             </div>
           </article>
 
-          <article class="card">
+          <article class="card" data-sf-kind="business">
             <h3 data-i18n="surfaces.officeTitle">Virtual office &amp; live infrastructure</h3>
             <p class="desc" data-i18n="surfaces.officeBody">Watch AI positions collaborate in the 3D Virtual Office alongside auto-refreshing server metrics, root-cause error charts, Vault PKI, Database, and Compute.</p>
 
@@ -529,7 +536,7 @@
             </div>
           </article>
 
-          <article class="card">
+          <article class="card" data-sf-kind="business">
             <h3 data-i18n="surfaces.costTitle">Token, cache &amp; cost observability</h3>
             <p class="desc" data-i18n="surfaces.costBody">Route models across HTTP API and TUI/CLI providers (Claude Code, Codex, Gemini CLI, OpenCode), toggle token optimization, and track USD costs by stage and job.</p>
 
@@ -552,6 +559,39 @@
               </div>
               <p class="example" data-i18n="example.cost">Example analytics · live cost rollup linked to model pricing</p>
             </div>
+          </article>
+
+          <article class="card" data-sf-kind="personal" style="grid-column: 1 / -1;">
+            <h3 data-i18n="surfaces.personalTitle">Personal assistant workspace &amp; routines</h3>
+            <p class="desc" data-i18n="surfaces.personalBody">Every user gets one dedicated Personal Workspace isolated from Business domains, with a configurable assistant persona, Brief, Calendar (list and monthly grid), and Personal Analytics. Configure scheduled or on-demand routines, personal connectors, tools, skills, repositories, knowledge, and artifacts via the Configuration Agent using masked Vault credential entry so secrets never enter chat history.</p>
+
+            <div class="results" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+              <div class="result">
+                <span class="bullet on" aria-hidden="true"></span>
+                <div class="text">
+                  <p>Brief, Calendar &amp; Personal Analytics</p>
+                  <p>Routine briefings, alerts, to-dos, schedule grid &amp; cost tracking</p>
+                </div>
+                <span class="chip gate">Personal</span>
+              </div>
+              <div class="result">
+                <span class="bullet on" aria-hidden="true"></span>
+                <div class="text">
+                  <p>Scheduled &amp; On-Demand Routines</p>
+                  <p>07:30 weekday inbox briefings delivered to Telegram &amp; WhatsApp</p>
+                </div>
+                <span class="chip gate">Automated</span>
+              </div>
+              <div class="result">
+                <span class="bullet on" aria-hidden="true"></span>
+                <div class="text">
+                  <p>Safe Vault Credential Handoff</p>
+                  <p>Configuration Agent sets up connectors, tools &amp; draft-only guardrails</p>
+                </div>
+                <span class="chip">Zero-Leak</span>
+              </div>
+            </div>
+            <p class="example" data-i18n="example.personal" style="margin-top:10px;">Example personal assistant · isolated personal data, safe Vault credentials &amp; human confirmation before outbound send</p>
           </article>
         </div>
       </div>
@@ -605,10 +645,10 @@
       "theme.light": "Light",
       "theme.dark": "Dark",
       "theme.system": "System",
-      overline: "Agentic Businesses",
+      overline: "AI Work Factory",
       title: "Automate the work. A person signs it off.",
       subtitle:
-        "avrig-ai runs configurable lifecycles for engineering, operations, and customer-facing omnichannel chatbots (omnichannel APIs & social media). Specialized AI positions plan, execute, and verify work, with planning reviewed by another AI position before human sign-off or handover, so an agent can never approve its own work.",
+        "avrig-ai automates configurable use-cases, from software engineering and enterprise operations to omnichannel customer chatbots and personal assistants. Specialized AI positions plan, execute, and verify work across governed lifecycles, with another AI position reviewing plans before human sign-off or handover, so it can never approve its own work.",
       primary: "Open the workspace",
     "nav.workspace": "Workspace",
       secondary: "See a lifecycle run",
@@ -650,6 +690,7 @@
       "example.knowledge": "Example artifacts · unsourced answers are flagged, never merged",
       "example.office": "Example operations · virtual presence paired with live infra telemetry",
       "example.cost": "Example analytics · live cost rollup linked to model pricing",
+      "example.personal": "Example personal assistant · isolated personal data, safe Vault credentials & human confirmation before outbound send",
       "surfaces.title": "The whole agentic company, visible",
       "surfaces.subtitle":
         "Omnichannel chats, interactive artifacts, virtual office operations, and token cost analytics sit beside the board in one workspace.",
@@ -665,6 +706,9 @@
       "surfaces.costTitle": "Token, cache & cost observability",
       "surfaces.costBody":
         "Route models across HTTP API and TUI/CLI providers (Claude Code, Codex, Gemini CLI, OpenCode), toggle token optimization, and track USD costs by stage and job.",
+      "surfaces.personalTitle": "Personal assistant workspace & routines",
+      "surfaces.personalBody":
+        "Every user gets one dedicated Personal Workspace isolated from Business domains, with a configurable assistant persona, Brief, Calendar (list and monthly grid), and Personal Analytics. Configure scheduled or on-demand routines, personal connectors, tools, skills, repositories, knowledge, and artifacts via the Configuration Agent using masked Vault credential entry so secrets never enter chat history.",
       "closing.title": "Start with one workspace",
       "closing.body": "Open the workspace to explore live boards, workstreams, interactive ERD diagrams, token cost analytics, and the virtual office.",
       "closing.primary": "Open the workspace",
@@ -683,10 +727,10 @@
       "theme.light": "Terang",
       "theme.dark": "Gelap",
       "theme.system": "Sistem",
-      overline: "Agentic Businesses",
+      overline: "AI Work Factory",
       title: "Otomatiskan pekerjaan. Manusia menyetujui.",
       subtitle:
-        "avrig-ai menjalankan siklus hidup yang dapat dikonfigurasi untuk rekayasa, operasional, dan chatbot omnichannel pelanggan (API omnichannel & media sosial). Posisi AI khusus merencanakan, mengeksekusi, dan memverifikasi pekerjaan dengan tinjauan AI sebelum persetujuan atau alih tangan ke manusia.",
+        "avrig-ai mengotomatiskan beragam kasus penggunaan yang dapat dikonfigurasi, mulai dari rekayasa perangkat lunak dan operasional perusahaan hingga chatbot omnichannel pelanggan dan asisten pribadi. Posisi AI khusus merencanakan, mengeksekusi, dan memverifikasi pekerjaan dalam siklus hidup terkelola, dengan tinjauan posisi AI lain sebelum persetujuan atau alih tangan ke manusia.",
       primary: "Buka ruang kerja",
     "nav.workspace": "Ruang kerja",
       secondary: "Lihat satu siklus",
@@ -743,6 +787,10 @@
       "surfaces.costTitle": "Observabilitas token, cache & biaya",
       "surfaces.costBody":
         "Arahkan model melalui penyedia HTTP API maupun TUI/CLI (Claude Code, Codex, Gemini CLI, OpenCode), aktifkan optimasi token, dan pantau biaya USD per tahap dan pekerjaan.",
+      "surfaces.personalTitle": "Ruang kerja asisten pribadi & rutinitas",
+      "surfaces.personalBody":
+        "Setiap pengguna memiliki satu Ruang Kerja Pribadi yang terisolasi dari domain bisnis, lengkap dengan persona asisten yang dapat diatur, Brief, Kalender (daftar dan grid bulanan), serta Analitik Pribadi. Atur rutinitas terjadwal atau on-demand, konektor, alat, keterampilan, repositori, pengetahuan, dan artefak pribadi melalui Agen Konfigurasi dengan entri kredensial Vault yang aman.",
+      "example.personal": "Contoh asisten pribadi · data pribadi terisolasi, kredensial Vault aman & konfirmasi manusia sebelum kirim pesan",
       "closing.title": "Mulai dari satu ruang kerja",
       "closing.body": "Buka ruang kerja untuk melihat papan kerja langsung, workstream, diagram ERD interaktif, analitik biaya token, dan kantor virtual.",
       "closing.primary": "Buka ruang kerja",
@@ -899,6 +947,25 @@
   for (const node of document.querySelectorAll("[data-goto]")) {
     node.addEventListener("click", () => {
       document.getElementById(node.dataset.goto)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  const sfWrap = document.getElementById("surfaces-filter");
+  if (sfWrap) {
+    sfWrap.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-sf]");
+      if (!btn) return;
+      const mode = btn.dataset.sf;
+      for (const b of sfWrap.querySelectorAll("[data-sf]")) {
+        const on = b === btn;
+        b.setAttribute("aria-selected", String(on));
+        b.style.background = on ? "var(--secondary)" : "transparent";
+        b.style.color = on ? "var(--fg)" : "var(--muted-fg)";
+        b.style.fontWeight = on ? "600" : "500";
+      }
+      for (const card of document.querySelectorAll("#surfaces-cards [data-sf-kind]")) {
+        card.hidden = mode !== "all" && card.dataset.sfKind !== mode;
+      }
     });
   }
 

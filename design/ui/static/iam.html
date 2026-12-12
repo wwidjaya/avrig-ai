@@ -123,6 +123,70 @@
     </p>
   </main>
 
+  <dialog id="passkey-dialog" aria-labelledby="pk-title" style="max-width:400px;width:calc(100% - 32px);padding:22px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--fg);box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+      <div style="display:inline-flex;align-items:center;gap:8px;">
+        <span style="width:28px;height:28px;border-radius:8px;background:rgba(59,130,246,0.14);color:#60a5fa;display:inline-flex;align-items:center;justify-content:center;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:16px;height:16px;" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 11-4.6"/><path d="M16 14l4 4m0-4l-1.5 1.5M18 16l-1.5 1.5"/><circle cx="15" cy="13" r="1.5"/></svg>
+        </span>
+        <div>
+          <strong id="pk-title" style="font-size:15px;display:block;line-height:1.2;">Sign in with Passkey</strong>
+          <span style="font-size:11.5px;color:var(--muted-fg);font-family:ui-monospace,monospace;">iam.avrig.ai · WebAuthn FIDO2</span>
+        </div>
+      </div>
+      <button type="button" id="pk-close" aria-label="Close passkey prompt" style="border:0;background:transparent;color:var(--muted-fg);font-size:18px;cursor:pointer;padding:2px 6px;">&times;</button>
+    </div>
+
+    <div style="padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <span style="width:36px;height:36px;border-radius:999px;background:var(--secondary);color:var(--fg);font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">WW</span>
+      <div style="min-width:0;">
+        <div style="font-size:13.5px;font-weight:600;color:var(--fg);">Wirianto Widjaja</div>
+        <div style="font-size:12px;color:var(--muted-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">wirianto.widjaja@avrig.ai</div>
+        <div style="font-size:11px;color:var(--muted-fg);margin-top:2px;">Windows Hello / Platform Authenticator · ES256</div>
+      </div>
+    </div>
+
+    <div id="pk-status-box" style="padding:12px 14px;border-radius:10px;border:1px dashed var(--border);background:var(--bg);text-align:center;margin-bottom:16px;">
+      <div id="pk-icon" style="font-size:24px;line-height:1;margin-bottom:6px;color:#60a5fa;">&#128273;</div>
+      <div id="pk-status-title" style="font-size:13px;font-weight:600;color:var(--fg);">Touch your fingerprint sensor or confirm with Windows Hello</div>
+      <div id="pk-status-sub" style="font-size:11.5px;color:var(--muted-fg);margin-top:3px;">Demo illustration: no password is sent over the network.</div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" id="pk-cancel" class="btn-line" style="height:36px;padding:0 14px;font-size:13px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);cursor:pointer;">Cancel</button>
+      <button type="button" id="pk-verify" class="btn-primary" style="height:36px;padding:0 16px;font-size:13px;border-radius:8px;border:0;background:var(--primary, #3b82f6);color:#fff;font-weight:600;cursor:pointer;">Verify Passkey</button>
+    </div>
+  </dialog>
+
+  <dialog id="totp-dialog" aria-labelledby="totp-title" style="max-width:400px;width:calc(100% - 32px);padding:22px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--fg);box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+      <div style="display:inline-flex;align-items:center;gap:8px;">
+        <span style="width:28px;height:28px;border-radius:8px;background:rgba(16,185,129,0.14);color:#10b981;display:inline-flex;align-items:center;justify-content:center;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:16px;height:16px;" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+        </span>
+        <div>
+          <strong id="totp-title" style="font-size:15px;display:block;line-height:1.2;">Two-Factor Verification (TOTP)</strong>
+          <span id="totp-acct" style="font-size:11.5px;color:var(--muted-fg);font-family:ui-monospace,monospace;">wirianto.widjaja@avrig.ai</span>
+        </div>
+      </div>
+      <button type="button" id="totp-close" aria-label="Close TOTP verification" style="border:0;background:transparent;color:var(--muted-fg);font-size:18px;cursor:pointer;padding:2px 6px;">&times;</button>
+    </div>
+
+    <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted-fg);line-height:1.45;">Enter the 6-digit code from your authenticator app (1Password, Google Authenticator, or Authy) to complete sign-in.</p>
+
+    <form id="totp-form" novalidate style="display:grid;gap:10px;">
+      <input type="text" id="totp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-family:ui-monospace,monospace;font-size:20px;letter-spacing:0.35em;text-align:center;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span id="totp-msg" style="font-size:11.5px;color:var(--muted-fg);">Any 6 digits accepted in demo mode.</span>
+        <button type="button" id="totp-demo-fill" style="border:0;background:transparent;color:#60a5fa;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:0;">Fill demo code (482916)</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button type="button" id="totp-cancel" class="btn-line" style="height:36px;padding:0 14px;font-size:13px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);cursor:pointer;">Back</button>
+        <button type="submit" id="totp-verify" class="btn-primary" style="height:36px;padding:0 16px;font-size:13px;border-radius:8px;border:0;background:var(--primary, #3b82f6);color:#fff;font-weight:600;cursor:pointer;">Verify Code</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     window.PAGE_COPY = {
       en: {
@@ -278,6 +342,23 @@
         password.focus();
       });
 
+      var totpDialog = document.getElementById("totp-dialog");
+      var totpForm = document.getElementById("totp-form");
+      var totpInput = document.getElementById("totp-input");
+      var totpAcct = document.getElementById("totp-acct");
+      var totpMsg = document.getElementById("totp-msg");
+      var totpVerifyBtn = document.getElementById("totp-verify");
+      var totpCancelBtn = document.getElementById("totp-cancel");
+      var totpCloseBtn = document.getElementById("totp-close");
+      var totpDemoFill = document.getElementById("totp-demo-fill");
+
+      function resetFormBusy() {
+        busy = false;
+        submit.removeAttribute("aria-busy");
+        submit.disabled = false;
+        submitLabel.textContent = t("iam.submit");
+      }
+
       form.addEventListener("submit", function (event) {
         event.preventDefault();
         if (busy) return;
@@ -285,12 +366,89 @@
         submit.setAttribute("aria-busy", "true");
         submit.disabled = true;
         submitLabel.textContent = t("iam.busy");
-        window.setTimeout(function () { window.location.href = "./workspace.html"; }, 1100);
+        window.setTimeout(function () {
+          if (totpDialog) {
+            if (totpAcct) totpAcct.textContent = (email.value || "").trim() || "wirianto.widjaja@avrig.ai";
+            if (totpInput) totpInput.value = "";
+            if (totpMsg) { totpMsg.style.color = "var(--muted-fg)"; totpMsg.textContent = "Any 6 digits accepted in demo mode."; }
+            if (totpVerifyBtn) { totpVerifyBtn.disabled = false; totpVerifyBtn.textContent = "Verify Code"; }
+            totpDialog.showModal();
+            if (totpInput) totpInput.focus();
+          } else {
+            window.location.href = "./workspace.html";
+          }
+        }, 450);
       });
 
+      if (totpDemoFill && totpInput) {
+        totpDemoFill.addEventListener("click", function () {
+          totpInput.value = "482916";
+          totpInput.focus();
+        });
+      }
+      if (totpCancelBtn) totpCancelBtn.addEventListener("click", function () { totpDialog.close(); resetFormBusy(); });
+      if (totpCloseBtn) totpCloseBtn.addEventListener("click", function () { totpDialog.close(); resetFormBusy(); });
+      if (totpDialog) totpDialog.addEventListener("cancel", function () { resetFormBusy(); });
+      if (totpForm) {
+        totpForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var code = (totpInput ? totpInput.value : "").replace(/\D/g, "");
+          if (code.length !== 6) {
+            if (totpMsg) { totpMsg.style.color = "#ef4444"; totpMsg.textContent = "Please enter a valid 6-digit TOTP code."; }
+            if (totpInput) totpInput.focus();
+            return;
+          }
+          if (totpVerifyBtn) { totpVerifyBtn.disabled = true; totpVerifyBtn.textContent = "Verifying..."; }
+          if (totpMsg) { totpMsg.style.color = "#10b981"; totpMsg.textContent = "TOTP verified · Opening workspace..."; }
+          window.setTimeout(function () { window.location.href = "./workspace.html"; }, 650);
+        });
+      }
+
+      var pkDialog = document.getElementById("passkey-dialog");
+      var pkVerifyBtn = document.getElementById("pk-verify");
+      var pkCancelBtn = document.getElementById("pk-cancel");
+      var pkCloseBtn = document.getElementById("pk-close");
+      var pkStatusTitle = document.getElementById("pk-status-title");
+      var pkStatusSub = document.getElementById("pk-status-sub");
+      var pkIcon = document.getElementById("pk-icon");
+      var pkBusy = false;
+
+      function resetPasskeyDialog() {
+        pkBusy = false;
+        if (pkVerifyBtn) { pkVerifyBtn.disabled = false; pkVerifyBtn.textContent = "Verify Passkey"; }
+        if (pkIcon) { pkIcon.textContent = "\uD83D\uDD11"; pkIcon.style.color = "#60a5fa"; }
+        if (pkStatusTitle) pkStatusTitle.textContent = "Touch your fingerprint sensor or confirm with Windows Hello";
+        if (pkStatusSub) pkStatusSub.textContent = "Demo illustration: no password is sent over the network.";
+      }
+
       document.getElementById("passkey").addEventListener("click", function () {
-        show("status", "iam.passkeyNoteTitle", "iam.passkeyNoteBody");
+        if (!pkDialog) {
+          show("status", "iam.passkeyNoteTitle", "iam.passkeyNoteBody");
+          return;
+        }
+        resetPasskeyDialog();
+        pkDialog.showModal();
       });
+
+      if (pkCancelBtn) pkCancelBtn.addEventListener("click", function () { if (!pkBusy) pkDialog.close(); });
+      if (pkCloseBtn) pkCloseBtn.addEventListener("click", function () { if (!pkBusy) pkDialog.close(); });
+      if (pkVerifyBtn) {
+        pkVerifyBtn.addEventListener("click", function () {
+          if (pkBusy) return;
+          pkBusy = true;
+          pkVerifyBtn.disabled = true;
+          pkVerifyBtn.textContent = "Verifying...";
+          if (pkStatusTitle) pkStatusTitle.textContent = "Verifying WebAuthn assertion (ES256)...";
+          if (pkStatusSub) pkStatusSub.textContent = "Checking cryptographic signature against iam.avrig.ai challenge.";
+          window.setTimeout(function () {
+            if (pkIcon) { pkIcon.textContent = "\u2713"; pkIcon.style.color = "#10b981"; }
+            if (pkStatusTitle) pkStatusTitle.textContent = "Passkey verified · Wirianto Widjaja";
+            if (pkStatusSub) pkStatusSub.textContent = "Session issued by iam.avrig.ai. Opening workspace...";
+            pkVerifyBtn.textContent = "Signed in";
+            window.setTimeout(function () { window.location.href = "./workspace.html"; }, 700);
+          }, 650);
+        });
+      }
 
       // The providers are not wired to anything, so pressing one says so rather
       // than pretending a hand-off happened and landing on the workspace.

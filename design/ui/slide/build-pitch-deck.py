@@ -9,7 +9,7 @@ from pptx.enum.shapes import MSO_SHAPE
 SLIDE_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = SLIDE_DIR / "assets"
 OUT_PPTX = SLIDE_DIR / "avrig-ai-sponsor-pitch.pptx"
-VERSIONED_PPTX = SLIDE_DIR / "2026.12.09 avrig-ai-sponsor-pitch v1.0.2.pptx"
+VERSIONED_PPTX = SLIDE_DIR / "2026.12.10 avrig-ai-sponsor-pitch v1.0.3.pptx"
 
 # Brand Palette (Dark Mode Executive Theme matching avrig.ai)
 BG_DARK = RGBColor(0x0B, 0x0E, 0x14)
@@ -154,9 +154,9 @@ def add_header(slide, kicker, title, subtitle=None, page_num=None):
         add_text(slide, 0.7, 1.18, 11.8, 0.40, subtitle, size=13.5, color=MUTED)
     # Footer
     add_rect(slide, 0.7, 7.02, 11.933, 0.015, fill_color=BORDER, border_color=None, radius=False)
-    add_text(slide, 0.7, 7.10, 5.5, 0.25, "avrig.ai  |  Agentic Businesses  |  Sponsor Pitch Deck", size=9.5, color=MUTED)
+    add_text(slide, 0.7, 7.10, 5.5, 0.25, "avrig.ai  |  AI Work Factory  |  Sponsor Pitch Deck", size=9.5, color=MUTED)
     if page_num is not None:
-        add_text(slide, 11.4, 7.10, 1.23, 0.25, f"{page_num} / 11", size=9.5, color=MUTED, align=PP_ALIGN.RIGHT)
+        add_text(slide, 11.4, 7.10, 1.23, 0.25, f"{page_num} / 12", size=9.5, color=MUTED, align=PP_ALIGN.RIGHT)
 
 
 def add_framed_image(slide, img_path, left, top, width, height, caption=None):
@@ -191,7 +191,7 @@ def build_deck():
         3.30,
         5.55,
         1.55,
-        "A virtual company platform where specialized AI positions plan, review, execute, and verify configurable domain lifecycles, with strict human sign-off, omnichannel messaging, interactive ERD modeling, and live token cost observability.",
+        "Automates configurable use-cases from software engineering and enterprise operations to omnichannel customer chatbots and personal assistants, with AI peer review, strict human sign-off, safe Vault credentials, and live token cost observability.",
         size=14.0,
         color=MUTED,
         line_spacing=1.35,
@@ -616,6 +616,56 @@ def build_deck():
     # -------------------------------------------------------------------------
     # SLIDE 10: ROADMAP & MILESTONES
     # -------------------------------------------------------------------------
+    # -------------------------------------------------------------------------
+    # SLIDE 10: PERSONAL ASSISTANT WORKSPACE
+    # -------------------------------------------------------------------------
+    s_pa = prs.slides.add_slide(blank)
+    set_bg(s_pa)
+    add_header(
+        s_pa,
+        "Personal Productivity Use Case",
+        "Dedicated Personal Assistant Workspace & Governed Routines",
+        "Every user gets one isolated Personal Workspace with Brief, Calendar, Personal Analytics, configurable Persona, and safe Vault credential handoff.",
+        page_num=10,
+    )
+
+    add_rect(s_pa, 0.7, 1.82, 5.45, 4.92, fill_color=CARD_BG, border_color=BORDER)
+    add_text(s_pa, 0.95, 2.02, 4.95, 0.34, "Isolated Personal Scope & Automation", size=16.5, color=BLUE_LIGHT, bold=True)
+    add_bullets(
+        s_pa,
+        0.95,
+        2.48,
+        4.95,
+        4.10,
+        [
+            ("One Personal Workspace per User:", "Strictly isolated from Business domains under the Personal User role, with one-click switching back to Business Workspaces."),
+            ("Brief, Calendar & Analytics:", "Morning routine briefings, alerts, interactive to-dos, list and monthly calendar views, and personal token/cost telemetry."),
+            ("Scheduled & On-Demand Routines:", "Automated weekday briefings delivered to Telegram and WhatsApp, plus ad-hoc meeting prep and travel research."),
+            ("Configuration Agent & Safe Vault Entry:", "Conversational setup of Persona, Connectors, Tools, Skills, Repositories, Knowledge, and Artifacts without secrets ever entering chat history."),
+            ("Human-Only Outbound Guardrail:", "Read-only triage runs automatically while outbound replies stay draft-only until explicitly approved."),
+        ],
+        size=12.0,
+        color=MUTED,
+        space_after=9,
+    )
+
+    add_framed_image(
+        s_pa,
+        ASSETS_DIR / "slide-personal.png",
+        left=6.42,
+        top=1.88,
+        width=6.20,
+        height=3.49,
+        caption="Live Personal Workspace Overview: Routine Briefings, Alerts & Personal To-Do",
+    )
+    add_rect(s_pa, 6.42, 5.82, 6.20, 0.92, fill_color=CARD_BG_ALT, border_color=BORDER)
+    add_pill(s_pa, 6.62, 6.08, "Persona & Routines", bg_color=EMERALD_BG, text_color=EMERALD, width=1.85)
+    add_pill(s_pa, 8.60, 6.08, "List & Calendar Grid", bg_color=RGBColor(0x17, 0x25, 0x54), text_color=BLUE_LIGHT, width=1.90)
+    add_pill(s_pa, 10.63, 6.08, "Vault Zero-Leak", bg_color=CARD_BG, text_color=AMBER, width=1.78)
+
+    # -------------------------------------------------------------------------
+    # SLIDE 11: ROADMAP
+    # -------------------------------------------------------------------------
     s10 = prs.slides.add_slide(blank)
     set_bg(s10)
     add_header(
@@ -623,7 +673,7 @@ def build_deck():
         "Execution Plan",
         "Product Roadmap & Delivery Milestones",
         "De-risked progression from working interactive prototype and Rust core foundation to enterprise pilot and scale.",
-        page_num=10,
+        page_num=11,
     )
 
     phases = [
@@ -695,7 +745,7 @@ def build_deck():
         "Partnership & Sponsorship",
         "Partner with avrig.ai to Shape Governed Agentic Delivery",
         "We are inviting strategic sponsors and design partners to accelerate production rollout and co-define domain blueprints.",
-        page_num=11,
+        page_num=12,
     )
 
     # Left card: What Sponsors Gain
