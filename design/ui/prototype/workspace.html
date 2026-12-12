@@ -2131,6 +2131,53 @@
     border-top: 1px solid var(--border);
     border-radius: 0 0 12px 12px;
   }
+  .notice-drawer-backdrop {
+    position: fixed; inset: 0; z-index: 70;
+    background: rgb(15 23 42 / 36%);
+    backdrop-filter: blur(2px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+  .notice-drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
+  .notice-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 71;
+    width: min(480px, 94vw);
+    background: var(--card); color: var(--fg);
+    border-left: 1px solid var(--border);
+    box-shadow: -16px 0 48px rgb(0 0 0 / 24%);
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .notice-drawer.is-open { transform: translateX(0); }
+  .notice-drawer-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+  }
+  .notice-drawer-body {
+    flex: 1 1 auto; overflow-y: auto; padding: 20px;
+    display: grid; gap: 16px; align-content: start;
+  }
+  .notice-drawer-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 14px 20px; border-top: 1px solid var(--border); background: var(--card);
+  }
+  .msg-react-bar {
+    display: inline-flex; align-items: center; gap: 4px; margin-left: 4px;
+  }
+  .msg-react-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: 26px; padding: 0 7px; border-radius: 999px;
+    border: 1px solid transparent; background: transparent; color: var(--muted-fg);
+    font-size: 12px; line-height: 1; cursor: pointer;
+    transition: background-color 140ms, border-color 140ms, color 140ms;
+  }
+  .msg-react-btn:hover { background: var(--accent); color: var(--fg); border-color: var(--border); }
+  .msg-react-btn[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--card)); color: var(--primary); font-weight: 600; }
+  .msg-react-btn[data-react="up"][aria-pressed="true"] { border-color: var(--gate-line); background: var(--gate-soft); color: var(--gate); }
+  .msg-react-btn[data-react="down"][aria-pressed="true"] { border-color: var(--danger-line); background: var(--danger-soft); color: var(--danger); }
+  .msg-react-btn svg { width: 13px; height: 13px; display: block; }
+  .msg-wrap.has-reaction .msg-tools { opacity: 1; }
 
   /* 6-Month Weekly Timeseries Stacked Bar Chart by Stage */
   .ts-chart-wrap { display: flex; flex-direction: column; gap: 8px; }
@@ -11106,14 +11153,33 @@
               }).join("") +
             "</div>";
         }
-        return '<li class="msg-wrap ' + msg.role + '">' +
+        var reactHtml = "";
+        var hasReaction = false;
+        if (msg.role === "them") {
+          var rx = msg.reactions || {};
+          hasReaction = !!(rx.up || rx.down || rx.spot || rx.idea);
+          reactHtml =
+            '<span class="msg-react-bar" role="group" aria-label="React to answer">' +
+              '<button class="msg-react-btn" type="button" data-react-idx="' + index + '" data-react="up" aria-pressed="' + String(!!rx.up) + '" aria-label="Helpful" title="Helpful">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>' +
+                (rx.up ? '<span>Helpful</span>' : '') +
+              '</button>' +
+              '<button class="msg-react-btn" type="button" data-react-idx="' + index + '" data-react="down" aria-pressed="' + String(!!rx.down) + '" aria-label="Needs improvement" title="Needs improvement">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>' +
+                (rx.down ? '<span>Flagged</span>' : '') +
+              '</button>' +
+              '<button class="msg-react-btn" type="button" data-react-idx="' + index + '" data-react="spot" aria-pressed="' + String(!!rx.spot) + '" aria-label="Spot on" title="Spot on">&#127919;' + (rx.spot ? '<span>1</span>' : '') + '</button>' +
+              '<button class="msg-react-btn" type="button" data-react-idx="' + index + '" data-react="idea" aria-pressed="' + String(!!rx.idea) + '" aria-label="Insightful" title="Insightful">&#128161;' + (rx.idea ? '<span>1</span>' : '') + '</button>' +
+            '</span>';
+        }
+        return '<li class="msg-wrap ' + msg.role + (hasReaction ? ' has-reaction' : '') + '">' +
           '<div class="msg ' + msg.role + '">' + channelHtml + think +
             "<p>" + citeText(msg) + "</p>" + files + cites + actionsHtml +
           "</div>" +
           '<div class="msg-tools"><button class="copy-btn" type="button" data-copy="' + index +
             '" aria-label="' + esc(t("chat.copy")) + '" title="' + esc(t("chat.copy")) + '">' +
             ICON_COPY +
-          "</button></div>" +
+          "</button>" + reactHtml + "</div>" +
         "</li>";
       }
 
@@ -11296,6 +11362,22 @@
 
       chatPageLog.addEventListener("scroll", syncChatPoints, { passive: true });
       chatPageLog.addEventListener("click", function (event) {
+        var reactBtn = event.target.closest("[data-react-idx]");
+        if (reactBtn) {
+          var rIdx = Number(reactBtn.dataset.reactIdx);
+          var rKind = reactBtn.dataset.react;
+          var th = threads[threadAt];
+          if (th && th.msgs && th.msgs[rIdx]) {
+            var m = th.msgs[rIdx];
+            if (!m.reactions) m.reactions = {};
+            var nextVal = !m.reactions[rKind];
+            m.reactions[rKind] = nextVal;
+            if (rKind === "up" && nextVal) m.reactions.down = false;
+            if (rKind === "down" && nextVal) m.reactions.up = false;
+            renderChat();
+          }
+          return;
+        }
         var actBtn = event.target.closest("[data-open-settings-panel]");
         if (!actBtn) return;
         var panelKey = actBtn.dataset.openSettingsPanel;
@@ -13557,15 +13639,107 @@
       var noticesQuery = "";
       var selectedNotice = null;
 
+      function closeNoticeDrawer() {
+        selectedNotice = null;
+        var bd = document.getElementById("notice-drawer-backdrop");
+        var dr = document.getElementById("notice-drawer");
+        if (bd) bd.classList.remove("is-open");
+        if (dr) dr.classList.remove("is-open");
+      }
+
       function openNoticeDetail(item) {
-        selectedNotice = item || null;
-        domain = "notices";
-        paint();
+        if (!item) return;
+        selectedNotice = item;
+        var bd = document.getElementById("notice-drawer-backdrop");
+        var dr = document.getElementById("notice-drawer");
+        if (!bd) {
+          bd = document.createElement("div");
+          bd.id = "notice-drawer-backdrop";
+          bd.className = "notice-drawer-backdrop";
+          bd.addEventListener("click", closeNoticeDrawer);
+          document.body.appendChild(bd);
+        }
+        if (!dr) {
+          dr = document.createElement("aside");
+          dr.id = "notice-drawer";
+          dr.className = "notice-drawer";
+          dr.setAttribute("role", "dialog");
+          dr.setAttribute("aria-modal", "true");
+          dr.setAttribute("aria-label", "Notice detail");
+          document.body.appendChild(dr);
+          document.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape" && dr.classList.contains("is-open")) closeNoticeDrawer();
+          });
+        }
+
+        var statusLabels = {
+          needs: { text: "Action Needed", cls: "mgr-pill iam" },
+          work: { text: "In Progress", cls: "mgr-pill" },
+          done: { text: "Approved", cls: "mgr-pill ok" },
+          wait: { text: "Pending", cls: "mgr-pill" },
+        };
+        var st = statusLabels[item.kind] || statusLabels.wait;
+        var sourceLabel = item.aiReq ? "Open Chat Request" : "Open Stage in Overview";
+        var sourceType = item.aiReq ? "AI Chat Clarification Request" : (item.stage ? "Lifecycle Stage Event" : "Workspace Audit Notice");
+        var detailBody = item.aiReq
+          ? (item.aiReq.employee + " (" + item.aiReq.agent + ") requested human clarification on \"" + item.aiReq.topic + "\" during stage " + item.aiReq.stageCode + ". Review the request in Chat to unblock the workstream.")
+          : (item.stage
+              ? ("Stage " + item.stage.code + " (" + item.stage.name + ") is currently marked as \"" + st.text + "\" under owner " + (item.stage.owner || "System") + ". Open the stage in Overview to inspect artifacts, checklist items, or sign-off gates.")
+              : (item.title + ". Recorded under " + item.ref + " by " + item.owner + " (" + item.time + ")."));
+
+        dr.innerHTML =
+          '<div class="notice-drawer-head">' +
+            '<div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<span class="' + st.cls + '">' + esc(st.text) + '</span>' +
+              '<code style="font-size:12px;padding:2px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--border);">' + esc(item.ref) + '</code>' +
+            '</div>' +
+            '<button type="button" id="notice-drawer-close" aria-label="Close notice" style="border:0;background:transparent;color:var(--muted-fg);font-size:20px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:6px;">&times;</button>' +
+          '</div>' +
+          '<div class="notice-drawer-body">' +
+            '<div>' +
+              '<div style="font-size:12px;color:var(--muted-fg);margin-bottom:6px;">' + esc(item.time) + '</div>' +
+              '<h2 style="margin:0;font-size:18px;font-weight:600;letter-spacing:-0.015em;line-height:1.35;">' + esc(item.title) + '</h2>' +
+            '</div>' +
+            '<p style="margin:0;font-size:13.5px;line-height:1.65;color:var(--muted-fg);">' + esc(detailBody) + '</p>' +
+            '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);">' +
+              '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted-fg);font-weight:600;">Source Type</div><div style="font-size:13px;font-weight:500;margin-top:3px;">' + esc(sourceType) + '</div></div>' +
+              '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted-fg);font-weight:600;">Owner / Actor</div><div style="font-size:13px;font-weight:500;margin-top:3px;">' + esc(item.owner) + '</div></div>' +
+              '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted-fg);font-weight:600;">Stage / Ref</div><div style="font-size:13px;font-weight:500;margin-top:3px;">' + esc(item.ref) + '</div></div>' +
+              '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted-fg);font-weight:600;">Recorded</div><div style="font-size:13px;font-weight:500;margin-top:3px;">' + esc(item.time) + '</div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="notice-drawer-foot">' +
+            (domain !== "notices"
+              ? '<button type="button" class="btn-line" id="notice-drawer-all" style="height:34px;padding:0 12px;font-size:12.5px;">All Notices</button>'
+              : '<button type="button" class="btn-line" id="notice-drawer-dismiss" style="height:34px;padding:0 12px;font-size:12.5px;">Close</button>') +
+            '<button type="button" class="btn-primary compact" id="notice-drawer-open-src" style="height:34px;padding:0 14px;font-size:12.5px;">' + esc(sourceLabel) + ' &rarr;</button>' +
+          '</div>';
+
+        var closeBtn = dr.querySelector("#notice-drawer-close");
+        if (closeBtn) closeBtn.addEventListener("click", closeNoticeDrawer);
+        var dismissBtn = dr.querySelector("#notice-drawer-dismiss");
+        if (dismissBtn) dismissBtn.addEventListener("click", closeNoticeDrawer);
+        var allBtn = dr.querySelector("#notice-drawer-all");
+        if (allBtn) {
+          allBtn.addEventListener("click", function () {
+            closeNoticeDrawer();
+            noticesPage = 1;
+            domain = "notices";
+            paint();
+          });
+        }
+        var openSrcBtn = dr.querySelector("#notice-drawer-open-src");
+        if (openSrcBtn) openSrcBtn.addEventListener("click", function () { openNoticeSource(item); });
+
+        requestAnimationFrame(function () {
+          bd.classList.add("is-open");
+          dr.classList.add("is-open");
+        });
       }
 
       function openNoticeSource(item) {
         if (!item) return;
-        selectedNotice = null;
+        closeNoticeDrawer();
         if (item.aiReq && typeof openAiChatRequest === "function") {
           openAiChatRequest(item.aiReq.id);
         } else if (item.stage) {
@@ -13639,57 +13813,6 @@
           done: { text: "Approved", cls: "mgr-pill ok" },
           wait: { text: "Pending", cls: "mgr-pill" },
         };
-
-        if (selectedNotice && detailPanel) {
-          if (listPanel) listPanel.hidden = true;
-          detailPanel.hidden = false;
-          var item = selectedNotice;
-          var st = statusLabels[item.kind] || statusLabels.wait;
-          var sourceLabel = item.aiReq ? "Open Chat Request" : "Open Stage in Overview";
-          var sourceType = item.aiReq ? "AI Chat Clarification Request" : (item.stage ? "Lifecycle Stage Event" : "Workspace Audit Notice");
-          var detailBody = item.aiReq
-            ? (item.aiReq.employee + " (" + item.aiReq.agent + ") requested human clarification on \"" + item.aiReq.topic + "\" during stage " + item.aiReq.stageCode + ". Review the request in Chat to unblock the workstream.")
-            : (item.stage
-                ? ("Stage " + item.stage.code + " (" + item.stage.name + ") is currently marked as \"" + st.text + "\" under owner " + (item.stage.owner || "System") + ". Open the stage in Overview to inspect artifacts, checklist items, or sign-off gates.")
-                : (item.title + ". Recorded under " + item.ref + " by " + item.owner + " (" + item.time + ")."));
-
-          detailPanel.innerHTML =
-            '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
-              '<div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                '<button type="button" class="btn-line" id="notice-detail-back-list" style="height:34px;padding:0 12px;font-size:12.5px;">&larr; All Notices</button>' +
-                '<button type="button" class="btn-line" id="notice-detail-back-ov" style="height:34px;padding:0 12px;font-size:12.5px;">Back to Overview</button>' +
-              '</div>' +
-              '<button type="button" class="btn-primary compact" id="notice-detail-open-src" style="height:34px;padding:0 14px;font-size:12.5px;">' + esc(sourceLabel) + ' &rarr;</button>' +
-            '</div>' +
-            '<div class="ana-card" style="gap:16px;">' +
-              '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
-                '<span class="' + st.cls + '">' + esc(st.text) + '</span>' +
-                '<code style="font-size:12px;padding:2px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--border);">' + esc(item.ref) + '</code>' +
-                '<span style="font-size:12px;color:var(--muted-fg);margin-left:auto;">' + esc(item.time) + '</span>' +
-              '</div>' +
-              '<h2 style="margin:0;font-size:19px;font-weight:600;letter-spacing:-0.015em;line-height:1.3;">' + esc(item.title) + '</h2>' +
-              '<p style="margin:0;font-size:13.5px;line-height:1.6;color:var(--muted-fg);max-width:74ch;">' + esc(detailBody) + '</p>' +
-              '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);">' +
-                '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted-fg);font-weight:600;">Source Type</div><div style="font-size:13px;font-weight:500;margin-top:3px;">' + esc(sourceType) + '</div></div>' +
-                '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted-fg);font-weight:600;">Owner / Actor</div><div style="font-size:13px;font-weight:500;margin-top:3px;">' + esc(item.owner) + '</div></div>' +
-                '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted-fg);font-weight:600;">Stage / Ref</div><div style="font-size:13px;font-weight:500;margin-top:3px;">' + esc(item.ref) + '</div></div>' +
-                '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted-fg);font-weight:600;">Recorded</div><div style="font-size:13px;font-weight:500;margin-top:3px;">' + esc(item.time) + '</div></div>' +
-              '</div>' +
-              '<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:4px;">' +
-                '<button type="button" class="btn-primary compact" id="notice-detail-open-src-foot" style="height:34px;padding:0 14px;font-size:12.5px;">' + esc(sourceLabel) + ' &rarr;</button>' +
-              '</div>' +
-            '</div>';
-
-          var backListBtn = document.getElementById("notice-detail-back-list");
-          if (backListBtn) backListBtn.addEventListener("click", function () { selectedNotice = null; renderAllNoticesPage(); });
-          var backOvBtn = document.getElementById("notice-detail-back-ov");
-          if (backOvBtn) backOvBtn.addEventListener("click", function () { selectedNotice = null; domain = "overview"; paint(); });
-          ["notice-detail-open-src", "notice-detail-open-src-foot"].forEach(function (bid) {
-            var b = document.getElementById(bid);
-            if (b) b.addEventListener("click", function () { openNoticeSource(item); });
-          });
-          return;
-        }
 
         if (listPanel) listPanel.hidden = false;
         if (detailPanel) detailPanel.hidden = true;

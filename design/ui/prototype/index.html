@@ -97,6 +97,146 @@
   .h2 { margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.15rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; }
   .sub { margin-top: 12px; max-width: 54ch; font-size: 16px; line-height: 1.65; color: var(--muted-fg); }
 
+  /* Evolution Slider */
+  .evo-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .evo-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .evo-ctrl-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    width: 34px; height: 34px; padding: 0; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: background-color 150ms, border-color 150ms;
+  }
+  .evo-ctrl-btn svg { width: 16px; height: 16px; display: block; }
+  .evo-ctrl-btn:hover { background: var(--accent); }
+  .evo-ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .evo-ctrl-btn[aria-pressed="true"] { border-color: var(--gate-line); color: var(--gate); background: var(--gate-soft); }
+  .evo-play-btn {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 34px; padding: 0 12px 0 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    font-size: 12.5px; font-weight: 500; cursor: pointer;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  .evo-play-btn:hover { background: var(--accent); }
+  .evo-play-btn.is-rolling { border-color: var(--gate-line); background: var(--gate-soft); color: var(--gate); }
+  .evo-play-btn.is-hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--card)); color: var(--primary); }
+  .evo-ring { width: 18px; height: 18px; flex: 0 0 auto; display: block; }
+  .evo-ring-bg { fill: none; stroke: currentColor; stroke-opacity: 0.22; stroke-width: 2; }
+  .evo-ring-fg {
+    fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+    stroke-dasharray: 44; stroke-dashoffset: 44;
+    transform: rotate(-90deg); transform-origin: 50% 50%;
+  }
+  @keyframes evoRingFill { from { stroke-dashoffset: 44; } to { stroke-dashoffset: 0; } }
+  .evo-ring-fg.is-running { animation: evoRingFill 5000ms linear infinite; }
+  .evo-ring-fg.is-paused { animation-play-state: paused; }
+  .evo-progress { height: 2px; width: 100%; background: var(--track); overflow: hidden; }
+  .evo-progress-bar { height: 100%; width: 0%; background: var(--gate); transform-origin: left; }
+  @keyframes evoRollBar { from { width: 0%; } to { width: 100%; } }
+  .evo-progress-bar.is-running { animation: evoRollBar 5000ms linear infinite; }
+  .evo-progress-bar.is-paused { animation-play-state: paused; }
+
+  .evo-rail { margin-top: 28px; display: grid; gap: 14px; }
+  .evo-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 720px) { .evo-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .evo-step {
+    display: flex; align-items: center; gap: 10px; padding: 11px 13px;
+    border-radius: 12px; border: 1px solid var(--border); background: var(--card);
+    text-align: left; cursor: pointer;
+    transition: border-color 180ms, background-color 180ms, transform 180ms;
+  }
+  .evo-step:hover { background: var(--accent); }
+  .evo-step[aria-selected="true"] {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 8%, var(--card));
+  }
+  .evo-step[data-evo-idx="3"][aria-selected="true"] {
+    border-color: var(--gate);
+    background: var(--gate-soft);
+  }
+  .evo-num {
+    display: grid; place-items: center; width: 26px; height: 26px; flex: 0 0 auto;
+    border-radius: 7px; background: var(--secondary); color: var(--muted-fg);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 11.5px; font-weight: 600;
+  }
+  .evo-step[aria-selected="true"] .evo-num { background: var(--primary); color: var(--primary-fg); }
+  .evo-step[data-evo-idx="3"][aria-selected="true"] .evo-num { background: var(--gate); color: var(--gate-fg); }
+  .evo-step-lbl { min-width: 0; }
+  .evo-step-lbl b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+  .evo-step-lbl span { display: block; font-size: 12px; color: var(--muted-fg); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .evo-range-wrap { position: relative; display: flex; align-items: center; padding: 4px 0; }
+  .evo-range {
+    width: 100%; height: 6px; border-radius: 999px; appearance: none; -webkit-appearance: none;
+    background: linear-gradient(to right, var(--primary) 0%, var(--primary) var(--evo-pct, 0%), var(--track) var(--evo-pct, 0%), var(--track) 100%);
+    outline: none; cursor: pointer;
+  }
+  .evo-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--card); border: 2px solid var(--primary); cursor: pointer;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 18%);
+  }
+  .evo-range::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--card); border: 2px solid var(--primary); cursor: pointer;
+  }
+
+  .evo-viewport {
+    margin-top: 18px; overflow: hidden; border-radius: 16px;
+    border: 1px solid var(--border); background: var(--card);
+  }
+  .evo-track {
+    display: flex; width: 100%;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .evo-slide {
+    flex: 0 0 100%; width: 100%; padding: 28px;
+    display: grid; gap: 22px;
+  }
+  @media (min-width: 900px) {
+    .evo-slide { padding: 34px 36px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 32px; align-items: start; }
+  }
+  .evo-badge {
+    display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px;
+    border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--secondary); color: var(--muted-fg);
+  }
+  .evo-badge.factory { background: var(--gate-soft); color: var(--gate); border: 1px solid var(--gate-line); }
+  .evo-slide h3 { margin: 12px 0 0; font-size: clamp(1.3rem, 2vw, 1.65rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+  .evo-slide p.evo-desc { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: var(--muted-fg); max-width: 58ch; }
+  .evo-compare { margin-top: 16px; display: grid; gap: 10px; }
+  .evo-box { padding: 13px 15px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); }
+  .evo-box b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-fg); margin-bottom: 4px; }
+  .evo-box p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--fg); }
+  .evo-box.highlight { border-color: var(--gate-line); background: var(--gate-soft); }
+  .evo-box.highlight b { color: var(--gate); }
+
+  .evo-metrics {
+    display: grid; gap: 10px; padding: 18px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--bg);
+  }
+  .evo-metric { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
+  .evo-metric:last-child { padding-bottom: 0; border-bottom: 0; }
+  .evo-metric span { font-size: 12.5px; color: var(--muted-fg); }
+  .evo-metric strong { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .evo-metric strong.ok { color: var(--gate); }
+
+  .evo-why {
+    margin-top: 22px; padding: 22px 24px; border-radius: 14px;
+    border: 1px solid var(--gate-line); background: var(--gate-soft);
+    display: grid; gap: 16px;
+  }
+  .evo-why-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .evo-why-head h3 { margin: 0; font-size: 16.5px; font-weight: 600; color: var(--fg); }
+  .evo-why-head span { font-size: 12.5px; font-weight: 600; color: var(--gate); }
+  .evo-why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .evo-why-item { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); }
+  .evo-why-item b { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 4px; color: var(--fg); }
+  .evo-why-item p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted-fg); }
+
   /* Lifecycle */
   .lifecycle { margin-top: 40px; display: grid; gap: 24px; }
   @media (min-width: 1024px) { .lifecycle { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 40px; } }
@@ -349,6 +489,168 @@
                   <span class="count" data-i18n="board.awaiting">1 gate awaiting · SLA 30m</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="evolution">
+      <div class="wrap section-inner">
+        <div class="evo-head">
+          <div>
+            <h2 class="h2">From Craft AI to an AI Work Factory</h2>
+            <p class="sub">AI adoption matures in four stages. Slide through the evolution to see why moving past ad-hoc prompting and raw automation into a governed Factory model is what makes AI dependable at scale.</p>
+          </div>
+          <div class="evo-controls">
+            <button type="button" class="evo-ctrl-btn" id="evo-prev" aria-label="Previous stage" title="Previous stage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="evo-ctrl-btn" id="evo-next" aria-label="Next stage" title="Next stage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="evo-play-btn is-rolling" id="evo-play" aria-pressed="true" aria-label="Pause auto-roll" title="Auto-rolling every 5s (hover slide to pause)">
+              <svg class="evo-ring" viewBox="0 0 20 20" aria-hidden="true">
+                <circle class="evo-ring-bg" cx="10" cy="10" r="7" />
+                <circle class="evo-ring-fg is-running" id="evo-ring-fg" cx="10" cy="10" r="7" />
+                <g id="evo-ico-pause"><rect x="7.5" y="7" width="1.8" height="6" rx="0.6" fill="currentColor"/><rect x="10.7" y="7" width="1.8" height="6" rx="0.6" fill="currentColor"/></g>
+                <polygon id="evo-ico-play" points="8.3,6.8 13.4,10 8.3,13.2" fill="currentColor" hidden />
+              </svg>
+              <span id="evo-play-label">5s</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="evo-rail">
+          <div class="evo-steps" role="tablist" aria-label="AI adoption evolution stages" id="evo-steps">
+            <button type="button" class="evo-step" role="tab" data-evo-idx="0" aria-selected="true">
+              <span class="evo-num">01</span>
+              <span class="evo-step-lbl"><b>Craft / Vibe AI</b><span>Ad-hoc prompting</span></span>
+            </button>
+            <button type="button" class="evo-step" role="tab" data-evo-idx="1" aria-selected="false">
+              <span class="evo-num">02</span>
+              <span class="evo-step-lbl"><b>Standardization</b><span>Shared skills &amp; rules</span></span>
+            </button>
+            <button type="button" class="evo-step" role="tab" data-evo-idx="2" aria-selected="false">
+              <span class="evo-num">03</span>
+              <span class="evo-step-lbl"><b>Automation</b><span>Chained agent runs</span></span>
+            </button>
+            <button type="button" class="evo-step" role="tab" data-evo-idx="3" aria-selected="false">
+              <span class="evo-num">04</span>
+              <span class="evo-step-lbl"><b>AI Work Factory</b><span>Governed production</span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="evo-viewport" id="evo-viewport" aria-live="polite">
+          <div class="evo-track" id="evo-track">
+            <!-- Stage 01 -->
+            <article class="evo-slide" data-evo-slide="0">
+              <div>
+                <span class="evo-badge">Stage 01 · Craft / Vibe AI</span>
+                <h3>Individual prompting with zero institutional memory</h3>
+                <p class="evo-desc">People chat with models one-on-one, copy outputs by hand, and re-explain context every session. It feels fast for a single person, but it cannot be repeated reliably across a team.</p>
+                <div class="evo-compare">
+                  <div class="evo-box">
+                    <b>Where it breaks</b>
+                    <p>Output quality depends entirely on who wrote the prompt. Decisions, constraints, and lessons vanish the moment the chat tab closes.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="evo-metrics">
+                <div class="evo-metric"><span>Repeatability</span><strong>Low (person-dependent)</strong></div>
+                <div class="evo-metric"><span>Quality Check</span><strong>Manual eyeballing</strong></div>
+                <div class="evo-metric"><span>Governance</span><strong>None</strong></div>
+                <div class="evo-metric"><span>Throughput</span><strong>1x (single operator)</strong></div>
+              </div>
+            </article>
+
+            <!-- Stage 02 -->
+            <article class="evo-slide" data-evo-slide="1">
+              <div>
+                <span class="evo-badge">Stage 02 · Standardization</span>
+                <h3>Shared prompts, skills, and domain playbooks</h3>
+                <p class="evo-desc">Teams codify conventions, templates, and reference docs into reusable skills and knowledge vaults so every session starts from the same baseline.</p>
+                <div class="evo-compare">
+                  <div class="evo-box">
+                    <b>Where it breaks</b>
+                    <p>Consistency improves, but humans are still the glue: manually triggering steps, copying context between tools, and chasing reviews across channels.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="evo-metrics">
+                <div class="evo-metric"><span>Repeatability</span><strong>Moderate (template-led)</strong></div>
+                <div class="evo-metric"><span>Quality Check</span><strong>Checklist-assisted</strong></div>
+                <div class="evo-metric"><span>Governance</span><strong>Advisory</strong></div>
+                <div class="evo-metric"><span>Throughput</span><strong>2x (human-orchestrated)</strong></div>
+              </div>
+            </article>
+
+            <!-- Stage 03 -->
+            <article class="evo-slide" data-evo-slide="2">
+              <div>
+                <span class="evo-badge">Stage 03 · Automation</span>
+                <h3>Chained agents and scheduled execution</h3>
+                <p class="evo-desc">Multi-step workflows run tools, APIs, and routines automatically on triggers or schedules, removing manual handoffs between steps.</p>
+                <div class="evo-compare">
+                  <div class="evo-box">
+                    <b>Where it breaks</b>
+                    <p>Speed without separation of duties is risky: when the same agent plans, executes, and signs off its own output, subtle errors scale just as fast as valid work.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="evo-metrics">
+                <div class="evo-metric"><span>Repeatability</span><strong>High (scripted flows)</strong></div>
+                <div class="evo-metric"><span>Quality Check</span><strong>Self-reported by agent</strong></div>
+                <div class="evo-metric"><span>Governance</span><strong>Partial / implicit</strong></div>
+                <div class="evo-metric"><span>Throughput</span><strong>5x (unbounded risk)</strong></div>
+              </div>
+            </article>
+
+            <!-- Stage 04 -->
+            <article class="evo-slide" data-evo-slide="3">
+              <div>
+                <span class="evo-badge factory">Stage 04 · AI Work Factory (avrig.ai)</span>
+                <h3>Governed production lines with independent review and human sign-off</h3>
+                <p class="evo-desc">Specialized AI positions plan, execute, and verify work across configurable lifecycles. Another AI position independently reviews plans, performs quality checks, and measures goal achievement before a human signs off.</p>
+                <div class="evo-compare">
+                  <div class="evo-box highlight">
+                    <b>Why Factory really matters</b>
+                    <p>A factory turns AI from an unpredictable personal assistant into reliable organizational capacity: consistent quality, enforced separation of duties, compounding institutional knowledge, and measurable cost per outcome.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="evo-metrics">
+                <div class="evo-metric"><span>Repeatability</span><strong class="ok">Industrial (versioned)</strong></div>
+                <div class="evo-metric"><span>Quality Check</span><strong class="ok">Independent AI + Goal Audit</strong></div>
+                <div class="evo-metric"><span>Governance</span><strong class="ok">Human Sign-Off + SLA</strong></div>
+                <div class="evo-metric"><span>Throughput</span><strong class="ok">10x+ (controlled)</strong></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="evo-why">
+          <div class="evo-why-head">
+            <h3>Why the Factory Model Really Matters</h3>
+            <span>Craft demos impress. Factories deliver every week.</span>
+          </div>
+          <div class="evo-why-grid">
+            <div class="evo-why-item">
+              <b>Predictable Quality</b>
+              <p>Every plan and output passes independent AI quality checks and goal-achievement measurement before release.</p>
+            </div>
+            <div class="evo-why-item">
+              <b>Separation of Duties</b>
+              <p>Execution is split across specialized AI positions while approval authority stays strictly with accountable humans.</p>
+            </div>
+            <div class="evo-why-item">
+              <b>Compounding Memory</b>
+              <p>Artifacts, decisions, and retrospectives feed back into the Knowledge graph so every run makes the next one smarter.</p>
+            </div>
+            <div class="evo-why-item">
+              <b>Measurable Unit Economics</b>
+              <p>Track tokens, cache hit rates, SLA latency, and USD cost per workstream like a real production line.</p>
             </div>
           </div>
         </div>
@@ -968,6 +1270,133 @@
       }
     });
   }
+
+  // AI Adoption Evolution transitioned slider (5s auto-roll + freeze on hover)
+  (() => {
+    const evoSection = document.getElementById("evolution");
+    const viewport = document.getElementById("evo-viewport");
+    const track = document.getElementById("evo-track");
+    const stepsWrap = document.getElementById("evo-steps");
+    const prevBtn = document.getElementById("evo-prev");
+    const nextBtn = document.getElementById("evo-next");
+    const playBtn = document.getElementById("evo-play");
+    const playLabel = document.getElementById("evo-play-label");
+    const ringFg = document.getElementById("evo-ring-fg");
+    const icoPause = document.getElementById("evo-ico-pause");
+    const icoPlay = document.getElementById("evo-ico-play");
+    if (!track || !stepsWrap) return;
+
+    let evoIdx = 0;
+    const total = 4;
+    const ROLL_MS = 5000;
+    let autoEnabled = true;
+    let isHovering = false;
+    let playTimer = null;
+
+    function restartRing() {
+      if (!ringFg) return;
+      ringFg.classList.remove("is-running", "is-paused");
+      void ringFg.getBoundingClientRect();
+      if (autoEnabled) {
+        ringFg.classList.add("is-running");
+        if (isHovering) ringFg.classList.add("is-paused");
+      }
+    }
+
+    function syncPlayBtn() {
+      if (playBtn) {
+        playBtn.setAttribute("aria-pressed", String(autoEnabled));
+        playBtn.classList.remove("is-rolling", "is-hover");
+        if (autoEnabled) {
+          playBtn.classList.add(isHovering ? "is-hover" : "is-rolling");
+          playBtn.setAttribute("aria-label", isHovering ? "Paused on hover" : "Pause auto-roll");
+          playBtn.title = isHovering ? "Paused while hovering slide" : "Auto-rolling every 5s (click to pause)";
+        } else {
+          playBtn.setAttribute("aria-label", "Resume auto-roll");
+          playBtn.title = "Auto-roll paused (click to resume)";
+        }
+      }
+      if (playLabel) playLabel.textContent = !autoEnabled ? "Paused" : (isHovering ? "Hover" : "5s");
+      if (icoPause) icoPause.hidden = !autoEnabled;
+      if (icoPlay) icoPlay.hidden = autoEnabled;
+      if (ringFg) {
+        if (!autoEnabled) ringFg.classList.remove("is-running", "is-paused");
+        else {
+          ringFg.classList.add("is-running");
+          ringFg.classList.toggle("is-paused", isHovering);
+        }
+      }
+    }
+
+    function stopTimer() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!autoEnabled || isHovering) return;
+      playTimer = setInterval(() => {
+        setEvo((evoIdx + 1) % total, false);
+        restartRing();
+      }, ROLL_MS);
+    }
+
+    function setEvo(idx, resetTimer) {
+      evoIdx = Math.max(0, Math.min(total - 1, Number(idx) || 0));
+      track.style.transform = `translateX(-${evoIdx * 100}%)`;
+      for (const b of stepsWrap.querySelectorAll("[data-evo-idx]")) {
+        b.setAttribute("aria-selected", String(Number(b.dataset.evoIdx) === evoIdx));
+      }
+      if (prevBtn) prevBtn.disabled = evoIdx === 0;
+      if (nextBtn) nextBtn.disabled = evoIdx === total - 1;
+      if (resetTimer && autoEnabled) {
+        restartRing();
+        startTimer();
+      }
+    }
+
+    stepsWrap.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-evo-idx]");
+      if (!btn) return;
+      setEvo(btn.dataset.evoIdx, true);
+    });
+    if (prevBtn) prevBtn.addEventListener("click", () => { setEvo(evoIdx - 1, true); });
+    if (nextBtn) nextBtn.addEventListener("click", () => { setEvo(evoIdx + 1, true); });
+    if (playBtn) {
+      playBtn.addEventListener("click", () => {
+        autoEnabled = !autoEnabled;
+        if (autoEnabled) {
+          restartRing();
+          startTimer();
+        } else {
+          stopTimer();
+        }
+        syncPlayBtn();
+      });
+    }
+
+    const hoverTarget = viewport || evoSection;
+    if (hoverTarget) {
+      hoverTarget.addEventListener("mouseenter", () => {
+        isHovering = true;
+        stopTimer();
+        syncPlayBtn();
+      });
+      hoverTarget.addEventListener("mouseleave", () => {
+        isHovering = false;
+        syncPlayBtn();
+        if (autoEnabled) {
+          restartRing();
+          startTimer();
+        }
+      });
+    }
+
+    setEvo(0, false);
+    syncPlayBtn();
+    restartRing();
+    startTimer();
+  })();
 
   // The chrome owns theme and language; the stage list re-renders whenever the
   // copy changes, because the state chips are translated.
